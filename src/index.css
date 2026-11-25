@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", system-ui, -apple-system, sans-serif;
+  --font-display: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Noto Sans JP", sans-serif;
+  --font-numeral: "Outfit", "M PLUS Rounded 1c", sans-serif;
+
+  /* Sunlit Pop Japanese Pet App Palette */
+  --color-canvas: #FBF9F6;
+  --color-surface: #FFFFFF;
+  --color-surface-soft: #F7F2EC;
+  --color-ink: #2E231D;
+  --color-ink-soft: #6D5B50;
+  --color-ink-mute: #948276;
+  --color-line: #EFE6DD;
+  --color-line-subtle: #F5EEE7;
+
+  /* Vibrant Tangerine Primary Accent */
+  --color-accent: #EB6824;
+  --color-accent-hover: #D45616;
+  --color-accent-bright: #FF823A;
+  --color-accent-soft: #FFF3E8;
+  --color-accent-deep: #C44A0E;
+
+  /* Fresh Mint Secondary (Healthy / Food) */
+  --color-mint: #169C72;
+  --color-mint-soft: #E8F8F2;
+
+  /* Friendly Sky Blue (Gain / Info) */
+  --color-sky-brand: #2B77C9;
+  --color-sky-soft: #EBF4FE;
+
+  /* Warm Amber (Safety Warning) */
+  --color-amber-brand: #B85C0A;
+  --color-amber-soft: #FFF5E5;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(960px 460px at 8% -4%, rgba(255, 224, 194, 0.55) 0%, rgba(255, 224, 194, 0) 64%),
+      radial-gradient(860px 440px at 96% 2%, rgba(212, 244, 231, 0.55) 0%, rgba(212, 244, 231, 0) 60%),
+      var(--color-canvas);
+    background-repeat: no-repeat;
+    color: var(--color-ink);
+    line-height: 1.7;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgba(235, 104, 36, 0.45);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-numeral {
+  font-family: var(--font-numeral);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #2E231D !important;
+    padding-bottom: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-stack {
+    display: block !important;
+  }
+  .print-card {
+    box-shadow: none !important;
+    border: 1px solid #dfd5cb !important;
+    background: #ffffff !important;
+    break-inside: avoid;
+    margin-bottom: 14px !important;
+  }
+}
