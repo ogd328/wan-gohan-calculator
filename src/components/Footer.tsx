@@ -99,7 +99,7 @@ export const Footer: React.FC = () => {
               広告掲載と計算の中立性について
             </p>
             <p className="mt-2.5 text-[11.5px] leading-relaxed text-ink-mute">
-              当サイトはGoogle AdSenseおよび各種アフィリエイトプログラム（Amazon・楽天市場・Yahoo!ショッピング・ASP）の広告（PR）を利用しています。ただし、カロリー計算結果およびおすすめフード候補の抽出ロジックは広告の有無に関わらず中立に算出しています。
+              当サイトはGoogle AdSenseおよび各種アフィリエイトプログラム（Amazon・楽天市場・Yahoo!ショッピング・ASP）の広告（PR）を利用しています。ただし、カロリー計算結果およびおすすめフード候補の抽出ロジックは広告の有無に関わらず中立に算出しています。Amazonのアソシエイトとして、しっぽごはん計算機は適格販売により収入を得ています。
             </p>
           </div>
         </div>
