@@ -5,6 +5,7 @@ export interface AffiliateLinkItem {
   provider: 'custom' | 'amazon' | 'rakuten' | 'yahoo';
   label: string;
   url: string;
+  pixelUrl?: string;
   badge?: string;
 }
 
@@ -46,6 +47,7 @@ export function getFoodAffiliateLinks(food: FoodItem): AffiliateLinkItem[] {
       provider: 'custom',
       label: custom.label,
       url: custom.url,
+      pixelUrl: custom.pixelUrl,
       badge: custom.badge || '公式',
     });
   }

@@ -71,6 +71,24 @@ export const AffiliateLinks: React.FC<AffiliateLinksProps> = ({
           ))}
         </div>
 
+        {links.some((item) => Boolean(item.pixelUrl)) && (
+          <div className="sr-only" aria-hidden="true">
+            {links.map((item) =>
+              item.pixelUrl ? (
+                <img
+                  key={`${item.provider}-px`}
+                  src={item.pixelUrl}
+                  alt=""
+                  width={1}
+                  height={1}
+                  className="pointer-events-none h-px w-px border-0 opacity-0"
+                  loading="lazy"
+                />
+              ) : null
+            )}
+          </div>
+        )}
+
         {showPrBadge && (
           <p className="mt-2.5 text-[10.5px] leading-relaxed text-ink-mute">
             ※上記の外部ショップリンクはアフィリエイト広告（PR）を含みます。内容量や価格は各販売店ページでご確認ください。
@@ -99,6 +117,19 @@ export const AffiliateLinks: React.FC<AffiliateLinksProps> = ({
           <ExternalLink className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
         </a>
       ))}
+      {links.map((item) =>
+        item.pixelUrl ? (
+          <img
+            key={`${item.provider}-px`}
+            src={item.pixelUrl}
+            alt=""
+            width={1}
+            height={1}
+            className="pointer-events-none h-px w-px border-0 opacity-0"
+            loading="lazy"
+          />
+        ) : null
+      )}
     </div>
   );
 };

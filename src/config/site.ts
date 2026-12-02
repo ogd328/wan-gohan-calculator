@@ -1,6 +1,7 @@
 export interface CustomAffiliateLink {
   label: string;
   url: string;
+  pixelUrl?: string;
   badge?: string;
 }
 
@@ -67,4 +68,23 @@ export function getSiteUrl(): string {
  *     badge: '公式',
  *   },
  */
-export const CUSTOM_FOOD_AFFILIATE_LINKS: Record<string, CustomAffiliateLink> = {};
+export const CUSTOM_FOOD_AFFILIATE_LINKS: Record<string, CustomAffiliateLink> = {
+  'food-22': {
+    label: '公式サイト（定期コース）を見る',
+    url: 'https://px.a8.net/svt/ejp?a8mat=4BIHVG+JNBQQ+3J8+64JDWI',
+    pixelUrl: 'https://www10.a8.net/0.gif?a8mat=4BIHVG+JNBQQ+3J8+64JDWI',
+    badge: '公式',
+  },
+  'food-40': {
+    label: '公式サイト（定期コース）を見る',
+    url: 'https://px.a8.net/svt/ejp?a8mat=4BIHVG+K8RCI+3J8+4ASX02',
+    pixelUrl: 'https://www10.a8.net/0.gif?a8mat=4BIHVG+K8RCI+3J8+4ASX02',
+    badge: '公式',
+  },
+  'cat-food-2': {
+    label: '公式サイト（定期コース）を見る',
+    url: 'https://px.a8.net/svt/ejp?a8mat=4BIHVG+JNBQQ+3J8+64LBCI',
+    pixelUrl: 'https://www14.a8.net/0.gif?a8mat=4BIHVG+JNBQQ+3J8+64LBCI',
+    badge: '公式',
+  },
+};
