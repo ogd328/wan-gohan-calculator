@@ -1,5 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { Search, X, ExternalLink, Check, RotateCcw, BookOpen } from 'lucide-react';
+import {
+  Search,
+  X,
+  ExternalLink,
+  Check,
+  RotateCcw,
+  BookOpen,
+  Utensils,
+  Coins,
+} from 'lucide-react';
+import { CAT_FOODS, catFoodById } from '../data/catFoods';
 import { FOODS, foodById } from '../data/foods';
 import { filterFoods, pickCandidates } from '../lib/calc';
 import { AppLink } from '../lib/router';
@@ -27,12 +37,32 @@ const SIZE_FILTERS: { value: FoodFilterOptions['sizeFilter']; label: string }[] 
   { value: '大型犬', label: '大型犬' },
 ];
 
-const STAGE_FILTERS: { value: FoodFilterOptions['stageFilter']; label: string }[] = [
+const DOG_STAGE_FILTERS: { value: FoodFilterOptions['stageFilter']; label: string }[] = [
   { value: 'auto', label: '愛犬の年齢' },
   { value: 'all', label: '全年齢' },
   { value: '子犬', label: '子犬' },
   { value: '成犬', label: '成犬' },
   { value: '高齢犬', label: '高齢犬' },
+];
+
+const CAT_STAGE_FILTERS: { value: FoodFilterOptions['stageFilter']; label: string }[] = [
+  { value: 'auto', label: '愛猫の年齢' },
+  { value: 'all', label: '全年齢' },
+  { value: '子猫', label: '子猫' },
+  { value: '成猫', label: '成猫' },
+  { value: '高齢猫', label: '高齢猫' },
+];
+
+const WET_PRESETS_DOG = [
+  { label: '一般パウチ (80kcal)', kcal: 80 },
+  { label: 'ココグルメ (116kcal)', kcal: 116 },
+  { label: 'ペトコト (130kcal)', kcal: 130 },
+];
+
+const WET_PRESETS_CAT = [
+  { label: '一般パウチ (70kcal)', kcal: 70 },
+  { label: '総合栄養食ウェット (90kcal)', kcal: 90 },
+  { label: 'スープ・缶詰 (60kcal)', kcal: 60 },
 ];
 
 export const FoodSection: React.FC<FoodSectionProps> = ({
@@ -41,6 +71,11 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
   onChange,
   onNotify,
 }) => {
+  const isCat = profile.species === 'cat';
+  const catalog = isCat ? CAT_FOODS : FOODS;
+  const stageFilters = isCat ? CAT_STAGE_FILTERS : DOG_STAGE_FILTERS;
+  const wetPresets = isCat ? WET_PRESETS_CAT : WET_PRESETS_DOG;
+
   const [query, setQuery] = useState('');
   const [showAll, setShowAll] = useState(false);
   const [sizeFilter, setSizeFilter] = useState<FoodFilterOptions['sizeFilter']>('auto');
@@ -48,7 +83,9 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
   const [dietOnly, setDietOnly] = useState(false);
   const [listExpanded, setListExpanded] = useState(false);
 
-  const selectedFood = foodById(profile.foodId);
+  const selectedFood = isCat
+    ? catFoodById(profile.foodId)
+    : foodById(profile.foodId);
 
   const filteredList = useMemo(
     () =>
@@ -70,7 +107,7 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
   const hasCustomFilter =
     query.trim() !== '' ||
     showAll ||
-    sizeFilter !== 'auto' ||
+    (!isCat && sizeFilter !== 'auto') ||
     stageFilter !== 'auto' ||
     dietOnly;
 
@@ -104,13 +141,16 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
     });
   };
 
-  const handleBagChange = (raw: string) => {
+  const handleOptionalPositive = (
+    key: 'bag' | 'bagPrice' | 'bagSizeG' | 'wetKcal' | 'wetGrams',
+    raw: string
+  ) => {
     if (raw === '') {
-      onChange({ bag: null });
+      onChange({ [key]: null });
       return;
     }
     const parsed = parseFloat(raw);
-    onChange({ bag: Number.isFinite(parsed) && parsed > 0 ? parsed : null });
+    onChange({ [key]: Number.isFinite(parsed) && parsed > 0 ? parsed : null });
   };
 
   const visibleList =
@@ -121,9 +161,13 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
   const foodMetaText = (f: FoodItem) => {
     const parts: string[] = [f.size, f.life_stage];
     if (f.diet) parts.push('ダイエット用');
+    if (f.form === 'fresh') parts.push('フレッシュ食');
     if (f.confidence !== 'high') parts.push('目安');
     return parts.join(' · ');
   };
+
+  const foodDetailPath = (f: FoodItem) =>
+    isCat ? `/cat/foods/${f.slug}/` : `/foods/${f.slug}/`;
 
   return (
     <section
@@ -139,7 +183,7 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
             手持ちのフード
           </h2>
           <p className="text-xs text-ink-mute">
-            パッケージ裏のカロリー入力、または市販{FOODS.length}商品から検索できます
+            パッケージ裏のカロリー入力、または市販{catalog.length}商品から検索できます
           </p>
         </div>
       </div>
@@ -151,14 +195,14 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
             htmlFor="foodKcal"
             className="mb-1.5 block text-xs font-bold text-ink-soft"
           >
-            代謝エネルギー（100gあたり）
+            主食の代謝エネルギー（100gあたり）
           </label>
           <div className="relative">
             <input
               id="foodKcal"
               type="number"
-              inputMode="numeric"
-              step="1"
+              inputMode="decimal"
+              step="0.1"
               min="0"
               max="900"
               value={profile.foodKcal ?? ''}
@@ -191,7 +235,7 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
               min="0"
               max="20000"
               value={profile.bag ?? ''}
-              onChange={(e) => handleBagChange(e.target.value)}
+              onChange={(e) => handleOptionalPositive('bag', e.target.value)}
               placeholder="800"
               className="font-numeral tabular-nums h-12 w-full rounded-xl border-2 border-line bg-[#FFFDFB] pl-3.5 pr-10 text-base font-bold text-ink transition-colors focus:border-accent focus:bg-surface focus:outline-none"
             />
@@ -225,7 +269,7 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
               </div>
               <div className="flex flex-wrap items-center gap-3 shrink-0 no-print">
                 <AppLink
-                  to={`/foods/${selectedFood.slug}/`}
+                  to={foodDetailPath(selectedFood)}
                   className="inline-flex items-center gap-1 font-bold text-mint hover:underline"
                 >
                   <BookOpen className="h-3 w-3" aria-hidden="true" />
@@ -261,14 +305,187 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
         )}
       </div>
 
+      {/* ウェット／フレッシュフード併用 & 月額食費 */}
+      <div className="mt-5 grid grid-cols-1 gap-4 border-t border-line-subtle pt-5 no-print">
+        {/* ウェット／フレッシュ併用 */}
+        <div className="rounded-2xl border border-line bg-[#FFFDFB] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Utensils className="h-4 w-4 text-mint" aria-hidden="true" />
+              <span className="text-xs font-extrabold text-ink">
+                ウェット・フレッシュフードを混ぜる（併用計算）
+              </span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={profile.wetEnabled}
+              onClick={() => onChange({ wetEnabled: !profile.wetEnabled })}
+              className={`min-h-[34px] rounded-xl px-3 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                profile.wetEnabled
+                  ? 'bg-mint text-white'
+                  : 'border border-line bg-surface text-ink-soft hover:text-ink'
+              }`}
+            >
+              {profile.wetEnabled ? '併用 ON' : '併用 OFF'}
+            </button>
+          </div>
+
+          {profile.wetEnabled ? (
+            <div className="mt-3 space-y-3 border-t border-line-subtle pt-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-bold text-ink-mute">目安をセット：</span>
+                {wetPresets.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => onChange({ wetKcal: preset.kcal })}
+                    className="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-bold text-ink-soft hover:border-mint/50 hover:text-mint cursor-pointer"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="wetKcal"
+                    className="mb-1 block text-[11px] font-bold text-ink-soft"
+                  >
+                    ウェットのカロリー（100gあたり）
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="wetKcal"
+                      type="number"
+                      inputMode="numeric"
+                      min="1"
+                      max="600"
+                      value={profile.wetKcal ?? ''}
+                      onChange={(e) => handleOptionalPositive('wetKcal', e.target.value)}
+                      placeholder={isCat ? '80' : '116'}
+                      className="font-numeral tabular-nums h-10 w-full rounded-xl border-2 border-line bg-surface pl-3 pr-12 text-sm font-bold text-ink focus:border-mint focus:outline-none"
+                    />
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-ink-mute">
+                      kcal
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="wetGrams"
+                    className="mb-1 block text-[11px] font-bold text-ink-soft"
+                  >
+                    1日に混ぜる量
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="wetGrams"
+                      type="number"
+                      inputMode="numeric"
+                      min="1"
+                      max="2000"
+                      value={profile.wetGrams ?? ''}
+                      onChange={(e) => handleOptionalPositive('wetGrams', e.target.value)}
+                      placeholder="50"
+                      className="font-numeral tabular-nums h-10 w-full rounded-xl border-2 border-line bg-surface pl-3 pr-9 text-sm font-bold text-ink focus:border-mint focus:outline-none"
+                    />
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-ink-mute">
+                      g
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <p className="text-[11px] text-ink-mute">
+                混ぜるウェット分のカロリーを差し引いた「1日のドライフード量（g）」を自動計算します。
+              </p>
+            </div>
+          ) : (
+            <p className="mt-1.5 text-[11px] text-ink-mute">
+              カリカリにパウチ・缶詰・フレッシュフードをトッピングするときの正確なドライ量を計算できます。
+            </p>
+          )}
+        </div>
+
+        {/* 1ヶ月の食費計算 */}
+        <details className="group rounded-2xl border border-line bg-[#FFFDFB] p-4">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-extrabold text-ink">
+            <span className="flex items-center gap-2">
+              <Coins className="h-4 w-4 text-accent" aria-hidden="true" />
+              1日・1ヶ月の食費（月額コスパ）も計算する（任意）
+            </span>
+            <span className="text-[11px] font-bold text-accent-deep group-open:hidden">
+              開く
+            </span>
+            <span className="hidden text-[11px] font-bold text-ink-mute group-open:inline">
+              閉じる
+            </span>
+          </summary>
+
+          <div className="mt-3 grid grid-cols-1 gap-3 border-t border-line-subtle pt-3 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="bagPrice"
+                className="mb-1 block text-[11px] font-bold text-ink-soft"
+              >
+                フード1袋の価格
+              </label>
+              <div className="relative">
+                <input
+                  id="bagPrice"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  max="100000"
+                  value={profile.bagPrice ?? ''}
+                  onChange={(e) => handleOptionalPositive('bagPrice', e.target.value)}
+                  placeholder="3960"
+                  className="font-numeral tabular-nums h-10 w-full rounded-xl border-2 border-line bg-surface pl-3 pr-9 text-sm font-bold text-ink focus:border-accent focus:outline-none"
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-ink-mute">
+                  円
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="bagSizeG"
+                className="mb-1 block text-[11px] font-bold text-ink-soft"
+              >
+                フード1袋の内容量
+              </label>
+              <div className="relative">
+                <input
+                  id="bagSizeG"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  max="50000"
+                  value={profile.bagSizeG ?? ''}
+                  onChange={(e) => handleOptionalPositive('bagSizeG', e.target.value)}
+                  placeholder="1800"
+                  className="font-numeral tabular-nums h-10 w-full rounded-xl border-2 border-line bg-surface pl-3 pr-9 text-sm font-bold text-ink focus:border-accent focus:outline-none"
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-ink-mute">
+                  g
+                </span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+
       {/* 市販フード検索 */}
       <div className="mt-6 border-t border-line-subtle pt-5 no-print">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-display text-sm font-extrabold text-ink">
-            市販フードから探す
+            {isCat ? '市販キャットフードから探す' : '市販ドッグフードから探す'}
           </h3>
           <span className="font-numeral tabular-nums text-xs font-semibold text-ink-mute">
-            {filteredList.length} / {FOODS.length} 商品
+            {filteredList.length} / {catalog.length} 商品
           </span>
         </div>
 
@@ -281,7 +498,11 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ブランド名・商品名で検索（例：ロイヤルカナン、チキン、減量）"
+            placeholder={
+              isCat
+                ? 'ブランド名・商品名で検索（例：ロイヤルカナン、モグニャン、減量）'
+                : 'ブランド名・商品名で検索（例：モグワン、ロイヤルカナン、減量）'
+            }
             aria-label="フードを検索"
             className="h-11 w-full rounded-xl border-2 border-line bg-[#FFFDFB] pl-10 pr-10 text-sm text-ink placeholder:text-ink-mute/80 focus:border-accent focus:bg-surface focus:outline-none"
           />
@@ -298,21 +519,23 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
         </div>
 
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          <select
-            aria-label="対象サイズで絞り込み"
-            value={sizeFilter}
-            onChange={(e) => {
-              setSizeFilter(e.target.value as FoodFilterOptions['sizeFilter']);
-              if (e.target.value !== 'auto') setShowAll(false);
-            }}
-            className="h-10 rounded-xl border-2 border-line bg-[#FFFDFB] px-3 text-xs font-bold text-ink focus:border-accent focus:outline-none cursor-pointer"
-          >
-            {SIZE_FILTERS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+          {!isCat && (
+            <select
+              aria-label="対象サイズで絞り込み"
+              value={sizeFilter}
+              onChange={(e) => {
+                setSizeFilter(e.target.value as FoodFilterOptions['sizeFilter']);
+                if (e.target.value !== 'auto') setShowAll(false);
+              }}
+              className="h-10 rounded-xl border-2 border-line bg-[#FFFDFB] px-3 text-xs font-bold text-ink focus:border-accent focus:outline-none cursor-pointer"
+            >
+              {SIZE_FILTERS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          )}
 
           <select
             aria-label="年齢区分で絞り込み"
@@ -323,7 +546,7 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
             }}
             className="h-10 rounded-xl border-2 border-line bg-[#FFFDFB] px-3 text-xs font-bold text-ink focus:border-accent focus:outline-none cursor-pointer"
           >
-            {STAGE_FILTERS.map((opt) => (
+            {stageFilters.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
@@ -357,7 +580,7 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
                 : 'border-line bg-[#FFFDFB] text-ink-soft hover:border-ink/30 hover:text-ink'
             }`}
           >
-            全{FOODS.length}商品
+            全{catalog.length}商品
           </button>
 
           {hasCustomFilter && (
@@ -434,7 +657,7 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
       <div className="mt-6 border-t border-line-subtle pt-5 no-print">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-display text-sm font-extrabold text-ink">
-            愛犬に合いそうな代表フード
+            {isCat ? '愛猫に合いそうな代表フード' : '愛犬に合いそうな代表フード'}
           </h3>
           <span className="text-[11px] text-ink-mute">タップですぐ反映</span>
         </div>
@@ -467,7 +690,7 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
                       {f.brand}
                     </span>
                     <AppLink
-                      to={`/foods/${f.slug}/`}
+                      to={foodDetailPath(f)}
                       onClick={(e) => e.stopPropagation()}
                       className="text-[10.5px] font-bold text-mint hover:underline shrink-0"
                     >
@@ -495,12 +718,12 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
         </div>
 
         <p className="mt-3 text-[11px] leading-relaxed text-ink-mute">
-          ※おすすめ候補は犬種サイズ・年齢・減量設定とカロリー情報をもとに中立的に抽出しています（詳細・購入リンクにはPRを含みます）。
+          ※おすすめ候補は年齢・減量設定（犬時はサイズも考慮）とカロリー情報をもとに中立的に抽出しています（詳細・購入リンクにはPRを含みます）。
         </p>
 
         <p className="mt-4 border-t border-line-subtle pt-4 text-[11px] leading-relaxed text-ink-mute">
           <strong className="font-bold text-ink-soft">データ出典：</strong>
-          各メーカー公式ページの「代謝エネルギー」表示（2026年11月確認）。改定で変動するためパッケージ記載値を優先してください。
+          各メーカー公式ページの「代謝エネルギー」表示（2026年11〜12月確認）。改定で変動するためパッケージ記載値を優先してください。
         </p>
       </div>
     </section>

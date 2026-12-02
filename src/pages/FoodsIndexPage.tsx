@@ -92,6 +92,18 @@ export const FoodsIndexPage: React.FC = () => {
         </ol>
       </nav>
 
+      <div className="mt-4 flex flex-wrap gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-bold text-white shadow-sm">
+          🐶 ドッグフード一覧
+        </span>
+        <AppLink
+          to="/cat/foods/"
+          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-xs font-bold text-ink-soft transition hover:border-accent/50 hover:text-accent-deep"
+        >
+          🐱 キャットフード一覧を見る
+        </AppLink>
+      </div>
+
       <header className="mt-4 rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.05)]">
         <p className="text-xs font-bold text-mint">メーカー公式数値ベース · {FOODS.length}商品</p>
         <h1 className="mt-1.5 font-display text-2xl font-extrabold text-ink sm:text-3xl">

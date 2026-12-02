@@ -1,4 +1,5 @@
 import { BREEDS } from '../data/breeds';
+import { CAT_BREEDS } from '../data/catBreeds';
 import type {
   ActivityLevel,
   AgeStage,
@@ -8,6 +9,7 @@ import type {
   DogProfile,
   MealsPerDay,
   NeuteredStatus,
+  PetSpecies,
   ProfileColorKey,
   TreatItem,
   WeightLogEntry,
@@ -51,9 +53,44 @@ export function createDefaultProfile(
   overrides?: Partial<DogProfile>,
   colorIndex = 0
 ): DogProfile {
+  const species: PetSpecies = overrides?.species === 'cat' ? 'cat' : 'dog';
   const color = PROFILE_COLORS[colorIndex % PROFILE_COLORS.length].key;
+
+  if (species === 'cat') {
+    return {
+      id: createId('cat_'),
+      species: 'cat',
+      name: '愛猫 1',
+      color,
+      mode: 'full',
+      breedMode: 'pure',
+      breed: 'mix-cat',
+      mixA: 'chihuahua',
+      mixB: 'toypoodle',
+      age: 'adult',
+      neutered: 'yes',
+      activity: 'normal',
+      mealsPerDay: 2,
+      weight: 4.0,
+      target: 4.0,
+      targetWeeks: null,
+      foodId: '__manual',
+      foodKcal: 360,
+      bag: null,
+      bagPrice: null,
+      bagSizeG: null,
+      wetEnabled: false,
+      wetKcal: 80,
+      wetGrams: 50,
+      treats: [createTreat({ kcalPiece: 7 })],
+      log: [],
+      ...overrides,
+    };
+  }
+
   return {
     id: createId('dog_'),
+    species: 'dog',
     name: '愛犬 1',
     color,
     mode: 'full',
@@ -71,6 +108,11 @@ export function createDefaultProfile(
     foodId: '__manual',
     foodKcal: 360,
     bag: null,
+    bagPrice: null,
+    bagSizeG: null,
+    wetEnabled: false,
+    wetKcal: 116,
+    wetGrams: 50,
     treats: [createTreat()],
     log: [],
     ...overrides,
@@ -92,8 +134,24 @@ export function createStaticDefaultState(): AppStorageState {
   };
 }
 
-function validBreedId(id: unknown, fallback: string): string {
-  return typeof id === 'string' && BREEDS.some((b) => b.id === id) ? id : fallback;
+export function createStaticDefaultCatProfile(): DogProfile {
+  return createDefaultProfile(
+    {
+      id: 'cat_default',
+      species: 'cat',
+      name: '愛猫 1',
+      treats: [createTreat({ id: 't_cat_default', kcalPiece: 7 })],
+    },
+    1
+  );
+}
+
+function validBreedId(id: unknown, fallback: string, species: PetSpecies): string {
+  if (typeof id !== 'string') return fallback;
+  if (species === 'cat') {
+    return CAT_BREEDS.some((b) => b.id === id) ? id : fallback;
+  }
+  return BREEDS.some((b) => b.id === id) ? id : fallback;
 }
 
 function sanitizeTreats(raw: unknown): TreatItem[] {
@@ -136,10 +194,18 @@ function sanitizeLog(raw: unknown): WeightLogEntry[] {
     .slice(-90);
 }
 
+function sanitizePositiveNumber(v: unknown, fallback: number | null): number | null {
+  if (v === null) return null;
+  if (typeof v === 'number' && Number.isFinite(v) && v > 0) return v;
+  return fallback;
+}
+
 function sanitizeProfile(raw: Record<string, unknown>, idx: number): DogProfile {
-  const base = createDefaultProfile({}, idx);
+  const species: PetSpecies = raw.species === 'cat' ? 'cat' : 'dog';
+  const base = createDefaultProfile({ species }, idx);
   const mode: CalcMode = raw.mode === 'simple' ? 'simple' : 'full';
-  const breedMode: BreedMode = raw.breedMode === 'mix' ? 'mix' : 'pure';
+  const breedMode: BreedMode =
+    species === 'cat' ? 'pure' : raw.breedMode === 'mix' ? 'mix' : 'pure';
   const age: AgeStage = (['puppy0', 'puppy', 'adult', 'senior'] as const).includes(
     raw.age as AgeStage
   )
@@ -162,16 +228,17 @@ function sanitizeProfile(raw: Record<string, unknown>, idx: number): DogProfile 
 
   return {
     id: typeof raw.id === 'string' && raw.id ? raw.id : base.id,
+    species,
     name:
       typeof raw.name === 'string' && raw.name.trim()
         ? raw.name.trim().slice(0, 20)
-        : `愛犬 ${idx + 1}`,
+        : `${species === 'cat' ? '愛猫' : '愛犬'} ${idx + 1}`,
     color,
     mode,
     breedMode,
-    breed: validBreedId(raw.breed, 'toypoodle'),
-    mixA: validBreedId(raw.mixA, 'chihuahua'),
-    mixB: validBreedId(raw.mixB, 'toypoodle'),
+    breed: validBreedId(raw.breed, species === 'cat' ? 'mix-cat' : 'toypoodle', species),
+    mixA: validBreedId(raw.mixA, 'chihuahua', 'dog'),
+    mixB: validBreedId(raw.mixB, 'toypoodle', 'dog'),
     age,
     neutered,
     activity,
@@ -202,10 +269,12 @@ function sanitizeProfile(raw: Record<string, unknown>, idx: number): DogProfile 
         : raw.foodKcal === null
           ? null
           : base.foodKcal,
-    bag:
-      typeof raw.bag === 'number' && Number.isFinite(raw.bag) && raw.bag > 0
-        ? raw.bag
-        : null,
+    bag: sanitizePositiveNumber(raw.bag, null),
+    bagPrice: sanitizePositiveNumber(raw.bagPrice, null),
+    bagSizeG: sanitizePositiveNumber(raw.bagSizeG, null),
+    wetEnabled: raw.wetEnabled === true,
+    wetKcal: sanitizePositiveNumber(raw.wetKcal, base.wetKcal),
+    wetGrams: sanitizePositiveNumber(raw.wetGrams, base.wetGrams),
     treats: sanitizeTreats(raw.treats),
     log: sanitizeLog(raw.log),
   };
@@ -245,6 +314,7 @@ function migrateLegacyStorage(): DogProfile | null {
     return sanitizeProfile(
       {
         ...saved,
+        species: 'dog',
         name: '愛犬 1',
         treats,
         log,

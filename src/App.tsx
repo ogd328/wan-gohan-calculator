@@ -16,6 +16,10 @@ import { BreedsIndexPage } from './pages/BreedsIndexPage';
 import { BreedDetailPage } from './pages/BreedDetailPage';
 import { FoodsIndexPage } from './pages/FoodsIndexPage';
 import { FoodDetailPage } from './pages/FoodDetailPage';
+import { CatBreedsIndexPage } from './pages/CatBreedsIndexPage';
+import { CatBreedDetailPage } from './pages/CatBreedDetailPage';
+import { CatFoodsIndexPage } from './pages/CatFoodsIndexPage';
+import { CatFoodDetailPage } from './pages/CatFoodDetailPage';
 import { GuidePage } from './pages/GuidePage';
 import {
   AboutPage,
@@ -25,12 +29,15 @@ import {
   PrivacyPage,
 } from './pages/LegalPages';
 import { breedById } from './data/breeds';
+import { catBreedById, getNamedCatBreeds } from './data/catBreeds';
+import { catFoodById, CAT_FOODS } from './data/catFoods';
 import { foodById, FOODS } from './data/foods';
 import { buildSummaryText, computeProfile } from './lib/calc';
-import { RouterProvider, useRouter } from './lib/router';
+import { AppLink, RouterProvider, useRouter } from './lib/router';
 import {
   createDefaultProfile,
   createId,
+  createStaticDefaultCatProfile,
   createStaticDefaultState,
   loadStorageState,
   saveStorageState,
@@ -39,6 +46,7 @@ import type {
   AppStorageState,
   CalcValidResult,
   DogProfile,
+  PetSpecies,
   ProfileColorKey,
 } from './types/dog';
 
@@ -47,50 +55,108 @@ export interface AppProps {
   initialSearch?: string;
 }
 
+function ensureSpeciesActive(
+  state: AppStorageState,
+  targetSpecies: PetSpecies
+): AppStorageState {
+  const current =
+    state.profiles.find((p) => p.id === state.activeProfileId) ?? state.profiles[0];
+  if (current && current.species === targetSpecies) {
+    return state;
+  }
+
+  const existing = state.profiles.find((p) => p.species === targetSpecies);
+  if (existing) {
+    return {
+      ...state,
+      activeProfileId: existing.id,
+    };
+  }
+
+  const created = createDefaultProfile(
+    { species: targetSpecies },
+    state.profiles.length
+  );
+  return {
+    ...state,
+    activeProfileId: created.id,
+    profiles: [...state.profiles, created],
+  };
+}
+
 function applyQueryParamsToState(
   state: AppStorageState,
-  search: string
+  search: string,
+  targetSpecies: PetSpecies
 ): { nextState: AppStorageState; message: string | null } {
-  if (!search) return { nextState: state, message: null };
+  const speciesState = ensureSpeciesActive(state, targetSpecies);
+  if (!search) return { nextState: speciesState, message: null };
   const params = new URLSearchParams(search);
   const breedParam = params.get('breed');
   const foodParam = params.get('food');
-  if (!breedParam && !foodParam) return { nextState: state, message: null };
+  if (!breedParam && !foodParam) {
+    return { nextState: speciesState, message: null };
+  }
 
   const patch: Partial<DogProfile> = {};
   const messages: string[] = [];
 
-  if (breedParam) {
-    const b = breedById(breedParam);
-    if (b && b.id !== 'other') {
-      patch.breedMode = 'pure';
-      patch.breed = b.id;
-      if (b.min !== null && b.max !== null) {
-        const avg = Number(((b.min + b.max) / 2).toFixed(1));
-        patch.weight = avg;
-        patch.target = avg;
+  if (targetSpecies === 'cat') {
+    if (breedParam) {
+      const b = catBreedById(breedParam);
+      if (b && b.id !== 'cat-other') {
+        patch.breedMode = 'pure';
+        patch.breed = b.id;
+        if (b.min !== null && b.max !== null) {
+          const avg = Number(((b.min + b.max) / 2).toFixed(1));
+          patch.weight = avg;
+          patch.target = avg;
+        }
+        messages.push(`${b.name}`);
       }
-      messages.push(`${b.name}`);
     }
-  }
 
-  if (foodParam) {
-    const f = foodById(foodParam);
-    if (f) {
-      patch.foodId = f.id;
-      patch.foodKcal = f.kcal_per_100g;
-      messages.push(`${f.brand} ${f.product}`);
+    if (foodParam) {
+      const f = catFoodById(foodParam);
+      if (f) {
+        patch.foodId = f.id;
+        patch.foodKcal = f.kcal_per_100g;
+        messages.push(`${f.brand} ${f.product}`);
+      }
+    }
+  } else {
+    if (breedParam) {
+      const b = breedById(breedParam);
+      if (b && b.id !== 'other') {
+        patch.breedMode = 'pure';
+        patch.breed = b.id;
+        if (b.min !== null && b.max !== null) {
+          const avg = Number(((b.min + b.max) / 2).toFixed(1));
+          patch.weight = avg;
+          patch.target = avg;
+        }
+        messages.push(`${b.name}`);
+      }
+    }
+
+    if (foodParam) {
+      const f = foodById(foodParam);
+      if (f) {
+        patch.foodId = f.id;
+        patch.foodKcal = f.kcal_per_100g;
+        messages.push(`${f.brand} ${f.product}`);
+      }
     }
   }
 
   if (Object.keys(patch).length === 0) {
-    return { nextState: state, message: null };
+    return { nextState: speciesState, message: null };
   }
 
   const nextState: AppStorageState = {
-    ...state,
-    profiles: state.profiles.map((p) =>
-      p.id === state.activeProfileId ? { ...p, ...patch } : p
+    ...speciesState,
+    profiles: speciesState.profiles.map((p) =>
+      p.id === speciesState.activeProfileId ? { ...p, ...patch } : p
     ),
   };
 
@@ -101,14 +167,28 @@ function applyQueryParamsToState(
 }
 
 function AppShell() {
-  const { match, search } = useRouter();
-  const [store, setStore] = useState<AppStorageState>(() => createStaticDefaultState());
+  const { match, search, navigate } = useRouter();
+  const isCalculatorRoute = match.kind === 'home' || match.kind === 'cat';
+  const routeSpecies: PetSpecies = match.kind === 'cat' ? 'cat' : 'dog';
+
+  const [store, setStore] = useState<AppStorageState>(() => {
+    const base = createStaticDefaultState();
+    if (match.kind === 'cat') {
+      const catProfile = createStaticDefaultCatProfile();
+      return {
+        ...base,
+        activeProfileId: catProfile.id,
+        profiles: [base.profiles[0], catProfile],
+      };
+    }
+    return base;
+  });
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [mobileBarVisible, setMobileBarVisible] = useState(false);
 
   const hydratedRef = useRef(false);
-  const appliedSearchRef = useRef<string | null>(null);
+  const appliedRouteKeyRef = useRef<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const resultWrapRef = useRef<HTMLDivElement | null>(null);
 
@@ -130,8 +210,14 @@ function AppShell() {
   useEffect(() => {
     const loaded = loadStorageState();
     const initialSearch = typeof window !== 'undefined' ? window.location.search : '';
-    const { nextState, message } = applyQueryParamsToState(loaded, initialSearch);
-    appliedSearchRef.current = initialSearch;
+    const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+    const initialSpecies: PetSpecies = pathname.startsWith('/cat') ? 'cat' : 'dog';
+    const { nextState, message } = applyQueryParamsToState(
+      loaded,
+      initialSearch,
+      initialSpecies
+    );
+    appliedRouteKeyRef.current = `${initialSpecies}:${initialSearch}`;
     hydratedRef.current = true;
     setStore(nextState);
     if (message) {
@@ -139,21 +225,25 @@ function AppShell() {
     }
   }, [notify]);
 
-  // サブページから ?breed= / ?food= 付きでトップへ遷移したときの反映
+  // ルート（/ vs /cat/）切替や ?breed= / ?food= 付きの遷移を反映
   useEffect(() => {
-    if (!hydratedRef.current || match.kind !== 'home') return;
-    if (appliedSearchRef.current === search) return;
-    appliedSearchRef.current = search;
-    if (!search) return;
+    if (!hydratedRef.current || !isCalculatorRoute) return;
+    const key = `${routeSpecies}:${search}`;
+    if (appliedRouteKeyRef.current === key) return;
+    appliedRouteKeyRef.current = key;
 
     setStore((prev) => {
-      const { nextState, message } = applyQueryParamsToState(prev, search);
+      const { nextState, message } = applyQueryParamsToState(
+        prev,
+        search,
+        routeSpecies
+      );
       if (message) {
         window.setTimeout(() => notify(message), 0);
       }
       return nextState;
     });
-  }, [match.kind, search, notify]);
+  }, [isCalculatorRoute, routeSpecies, search, notify]);
 
   useEffect(() => {
     if (!hydratedRef.current) return;
@@ -170,7 +260,7 @@ function AppShell() {
   const calc = useMemo(() => computeProfile(activeProfile), [activeProfile]);
 
   useEffect(() => {
-    if (match.kind !== 'home') {
+    if (!isCalculatorRoute) {
       setMobileBarVisible(false);
       return;
     }
@@ -186,7 +276,7 @@ function AppShell() {
     );
     io.observe(target);
     return () => io.disconnect();
-  }, [match.kind]);
+  }, [isCalculatorRoute]);
 
   const updateActiveProfile = useCallback((patch: Partial<DogProfile>) => {
     setStore((prev) => ({
@@ -197,14 +287,25 @@ function AppShell() {
     }));
   }, []);
 
-  const handleSelectProfile = useCallback((id: string) => {
-    setStore((prev) => ({ ...prev, activeProfileId: id }));
-  }, []);
+  const handleSelectProfile = useCallback(
+    (id: string) => {
+      const target = store.profiles.find((p) => p.id === id);
+      setStore((prev) => ({ ...prev, activeProfileId: id }));
+      if (target) {
+        if (target.species === 'cat' && match.kind === 'home') {
+          navigate('/cat/');
+        } else if (target.species === 'dog' && match.kind === 'cat') {
+          navigate('/');
+        }
+      }
+    },
+    [store.profiles, match.kind, navigate]
+  );
 
   const handleAddProfile = useCallback(
-    (name: string, color: ProfileColorKey) => {
+    (name: string, color: ProfileColorKey, species: PetSpecies) => {
       const created = createDefaultProfile(
-        { name, color },
+        { name, color, species },
         store.profiles.length
       );
       setStore((prev) => ({
@@ -212,9 +313,14 @@ function AppShell() {
         activeProfileId: created.id,
         profiles: [...prev.profiles, created],
       }));
+      if (species === 'cat' && match.kind === 'home') {
+        navigate('/cat/');
+      } else if (species === 'dog' && match.kind === 'cat') {
+        navigate('/');
+      }
       notify(`「${name}」を追加しました`);
     },
-    [store.profiles.length, notify]
+    [store.profiles.length, match.kind, navigate, notify]
   );
 
   const handleUpdateProfileMeta = useCallback(
@@ -236,7 +342,7 @@ function AppShell() {
       if (!source || store.profiles.length >= 10) return;
       const copy: DogProfile = {
         ...source,
-        id: createId('dog_'),
+        id: createId(source.species === 'cat' ? 'cat_' : 'dog_'),
         name: `${source.name} (コピー)`.slice(0, 20),
         treats: source.treats.map((t) => ({ ...t, id: createId('t') })),
         log: [],
@@ -315,6 +421,11 @@ function AppShell() {
     if (match.kind === 'breed') return <BreedDetailPage breedId={match.breedId} />;
     if (match.kind === 'foods') return <FoodsIndexPage />;
     if (match.kind === 'food') return <FoodDetailPage slug={match.slug} />;
+    if (match.kind === 'cat-breeds') return <CatBreedsIndexPage />;
+    if (match.kind === 'cat-breed')
+      return <CatBreedDetailPage breedId={match.breedId} />;
+    if (match.kind === 'cat-foods') return <CatFoodsIndexPage />;
+    if (match.kind === 'cat-food') return <CatFoodDetailPage slug={match.slug} />;
     if (match.kind === 'guide') return <GuidePage />;
     if (match.kind === 'privacy') return <PrivacyPage />;
     if (match.kind === 'disclaimer') return <DisclaimerPage />;
@@ -322,30 +433,76 @@ function AppShell() {
     if (match.kind === 'contact') return <ContactPage />;
     if (match.kind === 'notfound') return <NotFoundPage />;
 
+    const isCatView = match.kind === 'cat';
+    const catBreedCount = getNamedCatBreeds().length;
+
     return (
       <>
         {/* Pop & Friendly Sunlit Hero */}
         <section className="mx-auto max-w-[1160px] px-4 pt-8 pb-6 sm:px-6 sm:pt-11 sm:pb-9">
+          <div className="mb-5 flex flex-wrap items-center gap-2 no-print">
+            <AppLink
+              to="/"
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
+                !isCatView
+                  ? 'bg-accent text-white shadow-sm'
+                  : 'border border-line bg-surface text-ink-soft hover:border-accent/50 hover:text-accent-deep'
+              }`}
+            >
+              🐶 犬のごはん計算機
+            </AppLink>
+            <AppLink
+              to="/cat/"
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
+                isCatView
+                  ? 'bg-accent text-white shadow-sm'
+                  : 'border border-line bg-surface text-ink-soft hover:border-accent/50 hover:text-accent-deep'
+              }`}
+            >
+              🐱 猫のごはん計算機
+            </AppLink>
+          </div>
+
           <div className="grid grid-cols-1 items-stretch gap-7 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
             <div className="flex flex-col justify-center">
               <p className="text-xs font-bold tracking-wider text-accent-deep">
-                愛犬の体重管理とごはん・おやつ計算
+                {isCatView
+                  ? '愛猫の体重管理とキャットフード・おやつ計算'
+                  : '愛犬の体重管理とごはん・おやつ計算'}
               </p>
               <h1 className="mt-2.5 font-display text-3xl font-extrabold leading-[1.22] tracking-tight text-ink sm:text-[42px]">
-                愛犬の毎日に、
-                <br />
-                <span className="text-accent">ちょうどいい</span>ごはんを。
+                {isCatView ? (
+                  <>
+                    愛猫の毎日に、
+                    <br />
+                    <span className="text-accent">ちょうどいい</span>ごはんを。
+                  </>
+                ) : (
+                  <>
+                    愛犬の毎日に、
+                    <br />
+                    <span className="text-accent">ちょうどいい</span>ごはんを。
+                  </>
+                )}
               </h1>
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-ink-soft sm:text-[15px]">
-                犬種（純血種・ミックス犬）・現在体重・目標体重から、1日と1回あたりのフード量とおやつ上限をかんたん計算。減量目標期間の設定や多頭飼い切替、体重グラフ記録までこれひとつで管理できます。
+                {isCatView
+                  ? '猫種・年齢・避妊去勢・現在体重・目標体重から、1日と1回あたりのドライ＆ウェットフード量と1ヶ月のフード代をかんたん計算。肝リピドーシスに配慮した週0.5〜1%の減量管理や多頭飼いにも対応しています。'
+                  : '犬種（純血種・ミックス犬）・現在体重・目標体重から、1日と1回あたりのフード量・ウェット併用・1ヶ月のフード代までかんたん計算。減量目標期間の設定や多頭飼い切替、体重グラフ記録もこれひとつで管理できます。'}
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-ink-mute">
-                <span>純血種・ミックス犬24種</span>
+                <span>
+                  {isCatView ? `猫種${catBreedCount}種対応` : '純血種・ミックス犬24種'}
+                </span>
                 <span aria-hidden="true">·</span>
-                <span>市販フード{FOODS.length}商品検索</span>
+                <span>
+                  {isCatView
+                    ? `キャットフード${CAT_FOODS.length}商品検索`
+                    : `市販フード${FOODS.length}商品検索`}
+                </span>
                 <span aria-hidden="true">·</span>
-                <span>1〜4回食＆減量期間設定</span>
+                <span>ウェット併用＆月額試算</span>
                 <span aria-hidden="true">·</span>
                 <span>多頭飼い＆オフライン対応</span>
               </div>
@@ -355,7 +512,11 @@ function AppShell() {
               {!heroImgFailed ? (
                 <img
                   src={heroPopDogsImg}
-                  alt="フードボウルと計量カップの前でうれしそうに並んだ柴犬とトイプードルのイラスト"
+                  alt={
+                    isCatView
+                      ? '毎日のちょうどいいごはん量を計量できるしっぽごはん計算機のイメージ'
+                      : 'フードボウルと計量カップの前でうれしそうに並んだ柴犬とトイプードルのイラスト'
+                  }
                   referrerPolicy="no-referrer"
                   onError={() => setHeroImgFailed(true)}
                   className="h-full w-full object-cover"
@@ -366,7 +527,9 @@ function AppShell() {
                     しっぽごはん計算機
                   </span>
                   <span className="mt-1 text-xs font-medium text-ink-soft">
-                    愛犬のための毎日のごはん計量ツール
+                    {isCatView
+                      ? '愛猫のための毎日のごはん計量ツール'
+                      : '愛犬のための毎日のごはん計量ツール'}
                   </span>
                 </div>
               )}
@@ -381,6 +544,7 @@ function AppShell() {
           <ProfileBar
             profiles={store.profiles}
             activeProfile={activeProfile}
+            currentSpecies={routeSpecies}
             onSelect={handleSelectProfile}
             onAdd={handleAddProfile}
             onUpdateMeta={handleUpdateProfileMeta}
@@ -441,19 +605,23 @@ function AppShell() {
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft font-numeral text-[11px] font-bold text-accent-deep">
                       1
                     </span>
-                    <span>上部のタブで愛犬を切り替え・追加できます（多頭飼い対応）</span>
+                    <span>上部のタブで愛犬・愛猫を切り替え・追加できます（多頭飼い対応）</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft font-numeral text-[11px] font-bold text-accent-deep">
                       2
                     </span>
-                    <span>犬種・体重・目標体重・ごはん回数（必要に応じて減量目標期間）を入力</span>
+                    <span>
+                      {isCatView
+                        ? '猫種・体重・目標体重・ごはん回数（必要に応じて減量期間）を入力'
+                        : '犬種・体重・目標体重・ごはん回数（必要に応じて減量目標期間）を入力'}
+                    </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft font-numeral text-[11px] font-bold text-accent-deep">
                       3
                     </span>
-                    <span>市販フードを検索・選択、またはパッケージの代謝エネルギーを入力</span>
+                    <span>市販フード選択・ウェット併用・袋価格で1日量と月額コストを算出</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mint-soft font-numeral text-[11px] font-bold text-mint">
@@ -467,7 +635,7 @@ function AppShell() {
           </div>
         </main>
 
-        <CalculatorSeoContent />
+        <CalculatorSeoContent species={routeSpecies} />
 
         <MobileSummaryBar
           calc={calc}

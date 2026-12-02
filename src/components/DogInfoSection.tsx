@@ -1,5 +1,6 @@
 import React from 'react';
 import { BREEDS, SIZE_ORDER, breedById } from '../data/breeds';
+import { CAT_BREEDS, catBreedById } from '../data/catBreeds';
 import { currentBreedLabel, fmtKg, mixAdultRange } from '../lib/calc';
 import type {
   ActivityLevel,
@@ -16,19 +17,20 @@ interface DogInfoSectionProps {
   onChange: (patch: Partial<DogProfile>) => void;
 }
 
-const MEAL_OPTIONS: { value: MealsPerDay; label: string; sub: string }[] = [
-  { value: 1, label: '1回', sub: '1日1食' },
-  { value: 2, label: '2回', sub: '朝・夕' },
-  { value: 3, label: '3回', sub: '朝・昼・夕' },
-  { value: 4, label: '4回', sub: '子犬・分食' },
-];
-
 export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
   profile,
   calc,
   onChange,
 }) => {
   const simple = profile.mode === 'simple';
+  const isCat = profile.species === 'cat';
+
+  const mealOptions: { value: MealsPerDay; label: string; sub: string }[] = [
+    { value: 1, label: '1回', sub: '1日1食' },
+    { value: 2, label: '2回', sub: '朝・夕' },
+    { value: 3, label: '3回', sub: '朝・昼・夕' },
+    { value: 4, label: '4回', sub: isCat ? '子猫・分食' : '子犬・分食' },
+  ];
 
   const groupedBreeds = SIZE_ORDER.map((size) => ({
     size,
@@ -59,8 +61,16 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
     </>
   );
 
-  let breedHintText = '体重からサイズ（超小型〜大型）を判定して計算します';
-  if (profile.breedMode === 'mix') {
+  let breedHintText = isCat
+    ? '成猫の体格目安をもとに体重プランをチェックします'
+    : '体重からサイズ（超小型〜大型）を判定して計算します';
+
+  if (isCat) {
+    const cb = catBreedById(profile.breed);
+    if (cb?.min !== null && cb?.max !== null && cb) {
+      breedHintText = `成猫の体重目安：約${cb.min}〜${cb.max}kg（${cb.sizeLabel}）`;
+    }
+  } else if (profile.breedMode === 'mix') {
     const range = mixAdultRange(breedById(profile.mixA), breedById(profile.mixB));
     if (range) {
       const txt =
@@ -105,7 +115,9 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
           </h2>
           <p className="mt-0.5 text-xs text-ink-soft">
             {simple
-              ? 'かんたん：避妊・去勢済み成犬の標準値（サイズ別 kcal/kg）でサッと計算します。'
+              ? isCat
+                ? 'かんたん：避妊・去勢済み成猫の標準値（55 kcal/kg）でサッと計算します。'
+                : 'かんたん：避妊・去勢済み成犬の標準値（サイズ別 kcal/kg）でサッと計算します。'
               : 'しっかり：年齢・避妊/去勢・活動量から RER×係数 で細かく計算します。'}
           </p>
         </div>
@@ -141,7 +153,7 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
         </div>
       </section>
 
-      {/* STEP 1: 愛犬のこと */}
+      {/* STEP 1: 愛犬・愛猫のこと */}
       <section
         id="dog-section"
         className="scroll-mt-20 rounded-3xl border border-line bg-surface p-6 sm:p-7 shadow-[0_8px_28px_rgba(68,42,24,0.05)] print-card"
@@ -152,57 +164,74 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
           </span>
           <div>
             <h2 className="font-display text-lg font-extrabold leading-snug text-ink">
-              愛犬のことをおしえてね
+              {isCat ? '愛猫のことをおしえてね' : '愛犬のことをおしえてね'}
             </h2>
             <p className="text-xs text-ink-mute">
-              純血種・ミックス犬どちらも対応しています
+              {isCat
+                ? 'ミックス・日本猫から人気の純血猫種まで16種対応しています'
+                : '純血種・ミックス犬どちらも対応しています'}
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {/* 犬種 */}
+          {/* 犬種 / 猫種 */}
           <div className="sm:col-span-2">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <label
-                htmlFor={profile.breedMode === 'pure' ? 'breed' : 'mixA'}
+                htmlFor={profile.breedMode === 'pure' || isCat ? 'breed' : 'mixA'}
                 className="text-xs font-bold text-ink-soft"
               >
-                犬種
+                {isCat ? '猫種' : '犬種'}
               </label>
-              <div
-                className="inline-flex rounded-xl bg-surface-soft p-1"
-                role="group"
-                aria-label="犬種タイプ"
-              >
-                <button
-                  type="button"
-                  onClick={() => onChange({ breedMode: 'pure' })}
-                  aria-pressed={profile.breedMode === 'pure'}
-                  className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                    profile.breedMode === 'pure'
-                      ? 'bg-surface text-accent-deep shadow-xs'
-                      : 'text-ink-soft hover:text-ink'
-                  }`}
+              {!isCat && (
+                <div
+                  className="inline-flex rounded-xl bg-surface-soft p-1"
+                  role="group"
+                  aria-label="犬種タイプ"
                 >
-                  純血種
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChange({ breedMode: 'mix' })}
-                  aria-pressed={profile.breedMode === 'mix'}
-                  className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                    profile.breedMode === 'mix'
-                      ? 'bg-surface text-accent-deep shadow-xs'
-                      : 'text-ink-soft hover:text-ink'
-                  }`}
-                >
-                  ミックス犬
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => onChange({ breedMode: 'pure' })}
+                    aria-pressed={profile.breedMode === 'pure'}
+                    className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                      profile.breedMode === 'pure'
+                        ? 'bg-surface text-accent-deep shadow-xs'
+                        : 'text-ink-soft hover:text-ink'
+                    }`}
+                  >
+                    純血種
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onChange({ breedMode: 'mix' })}
+                    aria-pressed={profile.breedMode === 'mix'}
+                    className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                      profile.breedMode === 'mix'
+                        ? 'bg-surface text-accent-deep shadow-xs'
+                        : 'text-ink-soft hover:text-ink'
+                    }`}
+                  >
+                    ミックス犬
+                  </button>
+                </div>
+              )}
             </div>
 
-            {profile.breedMode === 'pure' ? (
+            {isCat ? (
+              <select
+                id="breed"
+                value={profile.breed}
+                onChange={(e) => onChange({ breed: e.target.value })}
+                className="h-12 w-full rounded-xl border-2 border-line bg-[#FFFDFB] px-3.5 text-sm font-bold text-ink transition-colors focus:border-accent focus:bg-surface focus:outline-none cursor-pointer"
+              >
+                {CAT_BREEDS.map((cb) => (
+                  <option key={cb.id} value={cb.id}>
+                    {cb.name}
+                  </option>
+                ))}
+              </select>
+            ) : profile.breedMode === 'pure' ? (
               <select
                 id="breed"
                 value={profile.breed}
@@ -270,7 +299,7 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
                 max="120"
                 value={profile.weight ?? ''}
                 onChange={(e) => handleNumberChange('weight', e.target.value)}
-                placeholder="3.5"
+                placeholder={isCat ? '4.0' : '3.5'}
                 className="font-numeral tabular-nums h-12 w-full rounded-xl border-2 border-line bg-[#FFFDFB] pl-3.5 pr-11 text-base font-bold text-ink transition-colors focus:border-accent focus:bg-surface focus:outline-none"
               />
               <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-ink-mute">
@@ -297,7 +326,7 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
                 max="120"
                 value={profile.target ?? ''}
                 onChange={(e) => handleNumberChange('target', e.target.value)}
-                placeholder="3.0"
+                placeholder={isCat ? '4.0' : '3.0'}
                 className="font-numeral tabular-nums h-12 w-full rounded-xl border-2 border-line bg-[#FFFDFB] pl-3.5 pr-11 text-base font-bold text-ink transition-colors focus:border-accent focus:bg-surface focus:outline-none"
               />
               <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-ink-mute">
@@ -320,10 +349,10 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
               onChange={(e) => onChange({ age: e.target.value as AgeStage })}
               className="h-12 w-full rounded-xl border-2 border-line bg-[#FFFDFB] px-3.5 text-sm font-bold text-ink focus:border-accent focus:bg-surface focus:outline-none cursor-pointer"
             >
-              <option value="puppy0">子犬（〜4ヶ月）</option>
-              <option value="puppy">子犬（4ヶ月〜1歳）</option>
-              <option value="adult">成犬（1〜7歳）</option>
-              <option value="senior">高齢犬（7歳〜）</option>
+              <option value="puppy0">{isCat ? '子猫（〜4ヶ月）' : '子犬（〜4ヶ月）'}</option>
+              <option value="puppy">{isCat ? '子猫（4ヶ月〜1歳）' : '子犬（4ヶ月〜1歳）'}</option>
+              <option value="adult">{isCat ? '成猫（1〜7歳）' : '成犬（1〜7歳）'}</option>
+              <option value="senior">{isCat ? '高齢猫（7歳〜）' : '高齢犬（7歳〜）'}</option>
             </select>
             {simple && (
               <p className="mt-1.5 text-xs text-ink-mute">
@@ -370,9 +399,13 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
                   }
                   className="h-12 w-full rounded-xl border-2 border-line bg-[#FFFDFB] px-3.5 text-sm font-bold text-ink focus:border-accent focus:bg-surface focus:outline-none cursor-pointer"
                 >
-                  <option value="low">少なめ（お散歩短め）</option>
+                  <option value="low">
+                    {isCat ? '少なめ（のんびり室内）' : '少なめ（お散歩短め）'}
+                  </option>
                   <option value="normal">ふつう</option>
-                  <option value="high">活発（よく走る）</option>
+                  <option value="high">
+                    {isCat ? '活発（よく遊び走る）' : '活発（よく走る）'}
+                  </option>
                 </select>
               </div>
             </>
@@ -393,7 +426,7 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
               role="group"
               aria-label="1日のごはん回数"
             >
-              {MEAL_OPTIONS.map((opt) => {
+              {mealOptions.map((opt) => {
                 const active = profile.mealsPerDay === opt.value;
                 return (
                   <button
@@ -587,7 +620,9 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
                 </div>
               ) : (
                 <p className="mt-2 text-[11px] text-ink-mute">
-                  おまかせ時は目標体重のRER（安静時エネルギー）で計算します。期間を指定するとペースに合わせて給与カロリーを調整します。
+                  {isCat
+                    ? 'おまかせ時は目標体重RER×0.8で安全に計算します。期間を指定するとペースに合わせて調整します。'
+                    : 'おまかせ時は目標体重のRER（安静時エネルギー）で計算します。期間を指定するとペースに合わせて給与カロリーを調整します。'}
                 </p>
               )}
             </div>
@@ -596,7 +631,9 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
 
         <p className="mt-5 border-t border-line-subtle pt-4 text-[11px] leading-relaxed text-ink-mute">
           <strong className="font-bold text-ink-soft">計算根拠：</strong>
-          RER＝70×体重(kg)^0.75 に係数を乗算（避妊去勢済み成犬1.6／未避妊1.8／子犬2.0〜3.0／高齢犬1.4、活動量0.9〜1.15｜WSAVA／Ohio State VMC）。ミックス犬は両親レンジの平均推定値。
+          {isCat
+            ? 'RER＝70×体重(kg)^0.75 に猫の係数を乗算（避妊去勢済み成猫1.2／未避妊1.4／子猫2.0〜2.5／高齢猫1.1、活動量0.9〜1.15｜WSAVA／Ohio State VMC）。'
+            : 'RER＝70×体重(kg)^0.75 に係数を乗算（避妊去勢済み成犬1.6／未避妊1.8／子犬2.0〜3.0／高齢犬1.4、活動量0.9〜1.15｜WSAVA／Ohio State VMC）。ミックス犬は両親レンジの平均推定値。'}
         </p>
       </section>
     </div>

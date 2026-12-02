@@ -1,5 +1,7 @@
 import { breedById } from '../data/breeds';
-import { FOODS } from '../data/foods';
+import { catBreedById } from '../data/catBreeds';
+import { catFoodById, CAT_FOODS } from '../data/catFoods';
+import { foodById, FOODS } from '../data/foods';
 import type {
   ActivityLevel,
   AgeStage,
@@ -16,6 +18,7 @@ import type {
   MealsPerDay,
   NeuteredStatus,
   PaceSafetyStatus,
+  PetSpecies,
   TreatItem,
   WeightChangePlan,
   WeightPlanStatus,
@@ -27,6 +30,8 @@ export const SIZE_KCAL_PER_KG: Record<DogSize, number> = {
   中型犬: 57,
   大型犬: 48,
 };
+
+export const CAT_KCAL_PER_KG = 55;
 
 export const ACTIVITY_MULT: Record<ActivityLevel, number> = {
   low: 0.9,
@@ -124,6 +129,7 @@ export function mixAdultRange(
 }
 
 export function resolveSize(profile: DogProfile): DogSize {
+  if (profile.species === 'cat') return '超小型犬';
   if (profile.breedMode === 'mix') {
     const range = mixAdultRange(breedById(profile.mixA), breedById(profile.mixB));
     if (range) return sizeFromWeight((range.min + range.max) / 2);
@@ -135,7 +141,7 @@ export function resolveSize(profile: DogProfile): DogSize {
 }
 
 export function resolveDogSizes(profile: DogProfile): DogSize[] {
-  if (profile.breedMode === 'mix') {
+  if (profile.breedMode === 'mix' && profile.species !== 'cat') {
     const sizes: DogSize[] = [];
     [profile.mixA, profile.mixB].forEach((id) => {
       const b = breedById(id);
@@ -147,6 +153,10 @@ export function resolveDogSizes(profile: DogProfile): DogSize[] {
 }
 
 export function currentBreedLabel(profile: DogProfile): string {
+  if (profile.species === 'cat') {
+    const cb = catBreedById(profile.breed);
+    return cb ? cb.name : '';
+  }
   if (profile.breedMode === 'mix') {
     const a = breedById(profile.mixA);
     const b = breedById(profile.mixB);
@@ -156,7 +166,15 @@ export function currentBreedLabel(profile: DogProfile): string {
   return b ? b.name : '';
 }
 
-export function currentStage(age: AgeStage): Exclude<LifeStage, 'オールステージ'> {
+export function currentStage(
+  age: AgeStage,
+  species: PetSpecies = 'dog'
+): Exclude<LifeStage, 'オールステージ'> {
+  if (species === 'cat') {
+    if (age === 'puppy' || age === 'puppy0') return '子猫';
+    if (age === 'senior') return '高齢猫';
+    return '成猫';
+  }
   if (age === 'puppy' || age === 'puppy0') return '子犬';
   if (age === 'senior') return '高齢犬';
   return '成犬';
@@ -166,12 +184,20 @@ export function maintainFactor(opts: {
   age: AgeStage;
   neutered: NeuteredStatus;
   activity: ActivityLevel;
+  species?: PetSpecies;
 }): number {
   let f: number;
-  if (opts.age === 'puppy0') f = 3.0;
-  else if (opts.age === 'puppy') f = 2.0;
-  else if (opts.age === 'senior') f = 1.4;
-  else f = opts.neutered === 'yes' ? 1.6 : 1.8;
+  if (opts.species === 'cat') {
+    if (opts.age === 'puppy0') f = 2.5;
+    else if (opts.age === 'puppy') f = 2.0;
+    else if (opts.age === 'senior') f = 1.1;
+    else f = opts.neutered === 'yes' ? 1.2 : 1.4;
+  } else {
+    if (opts.age === 'puppy0') f = 3.0;
+    else if (opts.age === 'puppy') f = 2.0;
+    else if (opts.age === 'senior') f = 1.4;
+    else f = opts.neutered === 'yes' ? 1.6 : 1.8;
+  }
   const am = ACTIVITY_MULT[opts.activity] ?? 1;
   return f * am;
 }
@@ -185,6 +211,8 @@ export function treatPerPiece(t: TreatItem): number {
 export function computeProfile(profile: DogProfile): CalcResult {
   const warnings: string[] = [];
   const notes: string[] = [];
+  const species: PetSpecies = profile.species === 'cat' ? 'cat' : 'dog';
+  const isCat = species === 'cat';
 
   const w = safeNum(profile.weight, NaN);
   const t = safeNum(profile.target, NaN);
@@ -194,12 +222,13 @@ export function computeProfile(profile: DogProfile): CalcResult {
 
   const full = profile.mode === 'full';
   const size = resolveSize(profile);
-  const sizeFactor = SIZE_KCAL_PER_KG[size] || 68;
+  const sizeFactor = isCat ? CAT_KCAL_PER_KG : SIZE_KCAL_PER_KG[size] || 68;
   const factor = full
     ? maintainFactor({
         age: profile.age,
         neutered: profile.neutered,
         activity: profile.activity,
+        species,
       })
     : null;
   const activityMult = ACTIVITY_MULT[profile.activity] ?? 1;
@@ -220,8 +249,8 @@ export function computeProfile(profile: DogProfile): CalcResult {
 
   if (status !== 'maintain') {
     const absDiff = Math.abs(diff);
-    const paceSlow = w * 0.01;
-    const paceFast = w * 0.02;
+    const paceSlow = isCat ? w * 0.005 : w * 0.01;
+    const paceFast = isCat ? w * 0.01 : w * 0.02;
     const weeksFast = absDiff / paceFast;
     const weeksSlow = absDiff / paceSlow;
 
@@ -236,8 +265,13 @@ export function computeProfile(profile: DogProfile): CalcResult {
       const requiredPaceKg = absDiff / targetWeeks;
       const requiredPacePct = (requiredPaceKg / w) * 100;
       const dailyDeficit = (absDiff * 7700) / (targetWeeks * 7);
-      const paceStatus: PaceSafetyStatus =
-        requiredPacePct > 2.05
+      const paceStatus: PaceSafetyStatus = isCat
+        ? requiredPacePct > 1.55
+          ? 'too_fast'
+          : requiredPacePct < 0.45
+            ? 'gentle'
+            : 'safe'
+        : requiredPacePct > 2.05
           ? 'too_fast'
           : requiredPacePct < 0.95
             ? 'gentle'
@@ -272,7 +306,7 @@ export function computeProfile(profile: DogProfile): CalcResult {
   } else if (status === 'loss') {
     if (customPeriod) {
       const desiredAllowance = mainCurrent - customPeriod.dailyDeficit;
-      const safeFloor = rerTarget * 0.8;
+      const safeFloor = isCat ? rerTarget * 0.7 : rerTarget * 0.8;
       if (desiredAllowance < safeFloor) {
         allowance = safeFloor;
         customPeriod.clampedToFloor = true;
@@ -280,7 +314,7 @@ export function computeProfile(profile: DogProfile): CalcResult {
         allowance = Math.min(mainCurrent * 0.98, desiredAllowance);
       }
     } else {
-      allowance = rerTarget;
+      allowance = isCat ? rerTarget * 0.8 : rerTarget;
     }
   } else {
     const mainTarget = full && factor !== null ? rerTarget * factor : t * sizeFactor;
@@ -303,12 +337,23 @@ export function computeProfile(profile: DogProfile): CalcResult {
       : treatLimit
     : 0;
 
+  const wetGrams = profile.wetEnabled ? Math.max(0, safeNum(profile.wetGrams, 0)) : 0;
+  const wetKcalPer100 = profile.wetEnabled ? Math.max(0, safeNum(profile.wetKcal, 0)) : 0;
+  const wetKcalUsed =
+    profile.wetEnabled && wetGrams > 0 && wetKcalPer100 > 0
+      ? (wetKcalPer100 * wetGrams) / 100
+      : 0;
+
   const foodKcal = safeNum(profile.foodKcal, 0);
   const perGram = foodKcal / 100;
   const foodGrams =
-    perGram > 0 ? Math.floor((allowance - treatBudget) / perGram + 1e-9) : null;
+    perGram > 0
+      ? Math.max(0, Math.floor((allowance - treatBudget - wetKcalUsed) / perGram + 1e-9))
+      : null;
   const foodGramsNoTreat =
-    perGram > 0 ? Math.floor(allowance / perGram + 1e-9) : null;
+    perGram > 0
+      ? Math.max(0, Math.floor((allowance - wetKcalUsed) / perGram + 1e-9))
+      : null;
   const perMeal = foodGrams !== null ? round(foodGrams / mealsPerDay, 0) : null;
   const perMealNoTreat =
     foodGramsNoTreat !== null ? round(foodGramsNoTreat / mealsPerDay, 0) : null;
@@ -316,8 +361,24 @@ export function computeProfile(profile: DogProfile): CalcResult {
   const bag = safeNum(profile.bag, 0);
   const bagDays = bag > 0 && foodGrams && foodGrams > 0 ? Math.floor(bag / foodGrams) : null;
 
+  const bagPrice = safeNum(profile.bagPrice, 0);
+  const bagSizeG = safeNum(profile.bagSizeG, 0);
+  const dailyCostYen =
+    bagPrice > 0 && bagSizeG > 0 && foodGrams && foodGrams > 0
+      ? Math.round((bagPrice / bagSizeG) * foodGrams)
+      : null;
+  const monthlyCostYen =
+    bagPrice > 0 && bagSizeG > 0 && foodGrams && foodGrams > 0
+      ? Math.round((bagPrice / bagSizeG) * foodGrams * 30)
+      : null;
+  const fullBagDays =
+    bagSizeG > 0 && foodGrams && foodGrams > 0 ? Math.floor(bagSizeG / foodGrams) : null;
+
   let breedInfo: { name: string; min: number | null; max: number | null } | null = null;
-  if (profile.breedMode === 'mix') {
+  if (isCat) {
+    const cb = catBreedById(profile.breed);
+    if (cb) breedInfo = { name: cb.name, min: cb.min, max: cb.max };
+  } else if (profile.breedMode === 'mix') {
     const range = mixAdultRange(breedById(profile.mixA), breedById(profile.mixB));
     breedInfo = {
       name: `${currentBreedLabel(profile)}（ミックス犬）`,
@@ -336,21 +397,28 @@ export function computeProfile(profile: DogProfile): CalcResult {
           ? `約${breedInfo.min}kg`
           : `約${breedInfo.min}〜${breedInfo.max}kg`;
       warnings.push(
-        `目標体重が${breedInfo.name}の成犬目安（${rangeTxt}）から大きく外れています。入力ミスがないか確認してください。`
+        `目標体重が${breedInfo.name}の成${isCat ? '猫' : '犬'}目安（${rangeTxt}）から大きく外れています。入力ミスがないか確認してください。`
       );
     }
   }
+  if (isCat && status === 'loss') {
+    warnings.push(
+      '猫の急激な減量や絶食は肝リピドーシス（脂肪肝）の危険があります。週0.5〜1%のゆるやかなペースを守り、1〜2日以上食べない場合は速やかに動物病院を受診してください。'
+    );
+  }
   if (status === 'loss' && customPeriod && customPeriod.paceStatus === 'too_fast' && plan) {
     const safeMinWeeks = Math.max(1, Math.ceil(plan.weeksFast));
+    const maxPctLabel = isCat ? '週1〜1.5%' : '週2%';
     warnings.push(
       `設定した減量期間（${customPeriod.targetWeeks}週間）は週${customPeriod.requiredPacePct.toFixed(
         1
-      )}%のペースとなり、安全な上限（週2%・最短約${safeMinWeeks}週間）を超えています。期間を延ばすか獣医師に相談してください。`
+      )}%のペースとなり、安全な上限（${maxPctLabel}・最短約${safeMinWeeks}週間）を超えています。期間を延ばすか獣医師に相談してください。`
     );
   }
   if (status === 'loss' && customPeriod && customPeriod.clampedToFloor) {
+    const floorPct = isCat ? '70%' : '80%';
     warnings.push(
-      '目標期間どおりの減量には過度なカロリー制限が必要なため、安全下限（目標体重RERの80%）で表示しています。'
+      `目標期間どおりの減量には過度なカロリー制限が必要なため、安全下限（目標体重RERの${floorPct}）で表示しています。`
     );
   }
   if (status === 'loss' && Math.abs(diff) / w > 0.15) {
@@ -358,10 +426,10 @@ export function computeProfile(profile: DogProfile): CalcResult {
       '現在体重から15%以上の減量は、獣医師に相談しながら進めてください。'
     );
   }
-  const isPuppy = profile.age === 'puppy' || profile.age === 'puppy0';
-  if (isPuppy && status === 'loss') {
+  const isYoung = profile.age === 'puppy' || profile.age === 'puppy0';
+  if (isYoung && status === 'loss') {
     warnings.push(
-      '成長期の子犬は体重が増えるのが正常です。減量が必要に見える場合は、自己判断せず獣医師に相談してください。'
+      `成長期の${isCat ? '子猫' : '子犬'}は体重が増えるのが正常です。減量が必要に見える場合は、自己判断せず獣医師に相談してください。`
     );
   }
   if (status === 'loss' && allowance < rerCurrent * 0.7) {
@@ -369,7 +437,17 @@ export function computeProfile(profile: DogProfile): CalcResult {
       '給与カロリーが現在の維持カロリーの70%未満です。急な減量は体調を崩すことがあります。獣医師に相談してください。'
     );
   }
-  if (foodKcal > 0 && (foodKcal < 250 || foodKcal > 500)) {
+  if (wetKcalUsed > allowance) {
+    warnings.push(
+      '混ぜるウェット／フレッシュフードだけで1日の適正カロリーを超えています。ウェットの量（g）を減らして調整してください。'
+    );
+  }
+  const selectedFoodItem = isCat
+    ? catFoodById(profile.foodId)
+    : foodById(profile.foodId);
+  const isFreshOrWet =
+    selectedFoodItem?.form === 'fresh' || selectedFoodItem?.form === 'wet';
+  if (foodKcal > 0 && !isFreshOrWet && (foodKcal < 250 || foodKcal > 500)) {
     warnings.push(
       'フードのカロリーが一般的なドライフードの範囲（約300〜450kcal/100g）から外れています。パッケージの数値を確認してください。'
     );
@@ -380,24 +458,25 @@ export function computeProfile(profile: DogProfile): CalcResult {
       `おやつ1個（${round(zeroTreat.perPiece, 1)}kcal）で1日の上限を超えてしまいます。小さく分けるか、低カロリーのおやつにしましょう。`
     );
   }
-  if (foodGrams !== null && foodGrams < 15 && w > 1.5) {
+  if (foodGrams !== null && !profile.wetEnabled && foodGrams < 15 && w > 1.5) {
     warnings.push(
       '1日のフード量がかなり少なめです。フードのカロリー設定が正しいか確認してください。'
     );
   }
-  if (isPuppy && status === 'gain') {
+  if (isYoung && status === 'gain') {
     notes.push(
-      '子犬は成長に合わせて必要なカロリーが変わります。1〜2か月ごとに体重を測り、給与量を見直しましょう。'
+      `${isCat ? '子猫' : '子犬'}は成長に合わせて必要なカロリーが変わります。1〜2か月ごとに体重を測り、給与量を見直しましょう。`
     );
   }
   if (profile.age === 'senior') {
     notes.push(
-      '高齢犬は筋肉量が減りやすいため、体重の変化をこまめに記録しましょう。'
+      `${isCat ? '高齢猫' : '高齢犬'}は筋肉量が減りやすいため、体重の変化をこまめに記録しましょう。`
     );
   }
 
   return {
     valid: true,
+    species,
     status,
     w,
     t,
@@ -417,6 +496,8 @@ export function computeProfile(profile: DogProfile): CalcResult {
     perPiece: firstTreat.perPiece,
     pieces: firstTreat.pieces,
     treatKcalUsed: firstTreat.kcal,
+    wetKcalUsed,
+    wetGrams,
     foodKcal,
     perGram,
     foodGrams,
@@ -425,6 +506,9 @@ export function computeProfile(profile: DogProfile): CalcResult {
     perMealNoTreat,
     bag,
     bagDays,
+    dailyCostYen,
+    monthlyCostYen,
+    fullBagDays,
     plan,
     warnings,
     notes,
@@ -432,7 +516,9 @@ export function computeProfile(profile: DogProfile): CalcResult {
 }
 
 export function sizeMatches(foodSize: FoodTargetSize, dogSize: DogSize): boolean {
-  if (foodSize === '全犬種' || foodSize === dogSize) return true;
+  if (foodSize === '全犬種' || foodSize === '全猫種' || foodSize === dogSize) {
+    return true;
+  }
   if (dogSize === '超小型犬' && foodSize === '小型犬') return true;
   return false;
 }
@@ -449,18 +535,23 @@ export function filterFoods(
   profile: DogProfile,
   opts: FoodFilterOptions
 ): FoodItem[] {
+  const isCat = profile.species === 'cat';
+  const sourceList = isCat ? CAT_FOODS : FOODS;
   const sizes = resolveDogSizes(profile);
-  const stage = currentStage(profile.age);
+  const stage = currentStage(profile.age, isCat ? 'cat' : 'dog');
   const normalizedQuery = normalizeSearchText(opts.query);
 
-  const fitsAutoSize = (f: FoodItem) => sizes.some((s) => sizeMatches(f.size, s));
+  const fitsAutoSize = (f: FoodItem) =>
+    isCat ? true : sizes.some((s) => sizeMatches(f.size, s));
 
-  let list = FOODS.slice();
+  let list = sourceList.slice();
 
-  if (opts.sizeFilter === 'auto' && !opts.showAll && !normalizedQuery) {
-    list = list.filter(fitsAutoSize);
-  } else if (opts.sizeFilter !== 'auto' && opts.sizeFilter !== 'all') {
-    list = list.filter((f) => f.size === opts.sizeFilter || f.size === '全犬種');
+  if (!isCat) {
+    if (opts.sizeFilter === 'auto' && !opts.showAll && !normalizedQuery) {
+      list = list.filter(fitsAutoSize);
+    } else if (opts.sizeFilter !== 'auto' && opts.sizeFilter !== 'all') {
+      list = list.filter((f) => f.size === opts.sizeFilter || f.size === '全犬種');
+    }
   }
 
   if (opts.stageFilter === 'auto' && !opts.showAll && !normalizedQuery) {
@@ -480,7 +571,9 @@ export function filterFoods(
   if (normalizedQuery) {
     list = list.filter((f) => {
       const hay = normalizeSearchText(
-        `${f.brand} ${f.product} ${f.size} ${f.life_stage} ${f.diet ? 'ダイエット減量低脂肪ライト' : ''}`
+        `${f.brand} ${f.product} ${f.size} ${f.life_stage} ${
+          f.diet ? 'ダイエット減量低脂肪ライト' : ''
+        } ${(f.features ?? []).join(' ')}`
       );
       return hay.includes(normalizedQuery);
     });
@@ -493,8 +586,8 @@ export function filterFoods(
     opts.sizeFilter === 'auto' &&
     opts.stageFilter === 'auto'
   ) {
-    list = FOODS.filter(fitsAutoSize);
-    if (!list.length) list = FOODS.slice();
+    list = sourceList.filter(fitsAutoSize);
+    if (!list.length) list = sourceList.slice();
   }
 
   return list;
@@ -504,23 +597,28 @@ export function pickCandidates(
   profile: DogProfile,
   status: WeightPlanStatus
 ): FoodItem[] {
+  const isCat = profile.species === 'cat';
+  const sourceList = isCat ? CAT_FOODS : FOODS;
   const sizes = resolveDogSizes(profile);
-  const stage = currentStage(profile.age);
-  const fits = (f: FoodItem) => sizes.some((s) => sizeMatches(f.size, s));
+  const stage = currentStage(profile.age, isCat ? 'cat' : 'dog');
+  const fits = (f: FoodItem) =>
+    isCat ? true : sizes.some((s) => sizeMatches(f.size, s));
 
-  let pool = FOODS.filter(
+  let pool = sourceList.filter(
     (f) => fits(f) && (f.life_stage === 'オールステージ' || f.life_stage === stage)
   );
   if (pool.length < 4) {
-    const extra = FOODS.filter((f) => !pool.includes(f) && fits(f));
+    const extra = sourceList.filter((f) => !pool.includes(f) && fits(f));
     pool = pool.concat(extra);
   }
-  if (!pool.length) pool = FOODS.slice();
+  if (!pool.length) pool = sourceList.slice();
 
   const score = (f: FoodItem): number => {
     let s = 0;
-    if (sizes.includes(f.size as DogSize)) s += 2;
-    else if (sizes.some((x) => sizeMatches(f.size, x))) s += 1;
+    if (!isCat) {
+      if (sizes.includes(f.size as DogSize)) s += 2;
+      else if (sizes.some((x) => sizeMatches(f.size, x))) s += 1;
+    }
     if (f.life_stage === stage) s += 2;
     if (status === 'loss' && f.diet) s += 1;
     if (status !== 'loss' && f.diet) s -= 1;
@@ -562,15 +660,24 @@ export function statusLabel(status: WeightPlanStatus): string {
 
 export function buildSummaryText(profile: DogProfile, c: CalcValidResult): string {
   const lines: string[] = [];
+  const isCat = c.species === 'cat';
   const titleName = profile.name.trim() ? ` ${profile.name.trim()}` : '';
   lines.push(`【しっぽごはん計算機${titleName}】`);
   lines.push(
-    `犬種：${currentBreedLabel(profile)}${profile.breedMode === 'mix' ? '（ミックス犬）' : ''}`
+    `${isCat ? '猫種' : '犬種'}：${currentBreedLabel(profile)}${
+      !isCat && profile.breedMode === 'mix' ? '（ミックス犬）' : ''
+    }`
   );
   lines.push(
     `1日にあげていいカロリー：${fmtInt(c.allowance)} kcal（${statusLabel(c.status)}）`
   );
   lines.push(`うちおやつ：${fmtInt(c.treatLimit)} kcal（10%）まで`);
+
+  if (c.wetKcalUsed > 0) {
+    lines.push(
+      `ウェット／フレッシュ併用：1日 ${fmtInt(c.wetGrams)}g（${fmtInt(c.wetKcalUsed)} kcal）`
+    );
+  }
 
   c.treatResults.forEach((r, i) => {
     if (!(r.perPiece > 0)) return;
@@ -586,15 +693,23 @@ export function buildSummaryText(profile: DogProfile, c: CalcValidResult): strin
   });
 
   lines.push(
-    `フード（おやつ上限まで）：${c.foodGrams === null ? '—' : `${fmtInt(c.foodGrams)} g/日`}`
+    `主食フード（おやつ上限まで）：${c.foodGrams === null ? '—' : `${fmtInt(c.foodGrams)} g/日`}`
   );
   lines.push(
-    `フード（おやつなし）：${c.foodGramsNoTreat === null ? '—' : `${fmtInt(c.foodGramsNoTreat)} g/日`}`
+    `主食フード（おやつなし）：${c.foodGramsNoTreat === null ? '—' : `${fmtInt(c.foodGramsNoTreat)} g/日`}`
   );
   lines.push(
     `1回あたり（1日${c.mealsPerDay}回）：${c.perMeal === null ? '—' : `${fmtInt(c.perMeal)} g`}`
   );
   lines.push(`体重：${fmtKg(c.w)}kg → ${fmtKg(c.t)}kg`);
+
+  if (c.monthlyCostYen !== null && c.dailyCostYen !== null) {
+    lines.push(
+      `主食食費の目安：1日 約${fmtInt(c.dailyCostYen)}円 ／ 月額 約${fmtInt(
+        c.monthlyCostYen
+      )}円`
+    );
+  }
 
   if (c.plan) {
     if (c.plan.custom) {

@@ -1,6 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { getSiteUrl, SITE_CONFIG } from '../config/site';
 import { breedById, getNamedBreeds } from '../data/breeds';
+import { catBreedById, getNamedCatBreeds } from '../data/catBreeds';
+import { CAT_FOODS, catFoodBySlug } from '../data/catFoods';
 import { foodBySlug, FOODS } from '../data/foods';
 
 export type RouteMatch =
@@ -9,6 +11,11 @@ export type RouteMatch =
   | { kind: 'breed'; breedId: string }
   | { kind: 'foods' }
   | { kind: 'food'; slug: string }
+  | { kind: 'cat' }
+  | { kind: 'cat-breeds' }
+  | { kind: 'cat-breed'; breedId: string }
+  | { kind: 'cat-foods' }
+  | { kind: 'cat-food'; slug: string }
   | { kind: 'guide' }
   | { kind: 'privacy' }
   | { kind: 'disclaimer' }
@@ -51,6 +58,9 @@ export function matchRoute(pathname: string): RouteMatch {
   if (normalized === '/') return { kind: 'home' };
   if (normalized === '/breeds/') return { kind: 'breeds' };
   if (normalized === '/foods/') return { kind: 'foods' };
+  if (normalized === '/cat/') return { kind: 'cat' };
+  if (normalized === '/cat/breeds/') return { kind: 'cat-breeds' };
+  if (normalized === '/cat/foods/') return { kind: 'cat-foods' };
   if (normalized === '/guide/') return { kind: 'guide' };
   if (normalized === '/privacy/') return { kind: 'privacy' };
   if (normalized === '/disclaimer/') return { kind: 'disclaimer' };
@@ -77,23 +87,47 @@ export function matchRoute(pathname: string): RouteMatch {
     return { kind: 'notfound' };
   }
 
+  const catBreedMatch = /^\/cat\/breeds\/([^/]+)\/$/.exec(normalized);
+  if (catBreedMatch) {
+    const id = decodeURIComponent(catBreedMatch[1]);
+    const cb = catBreedById(id);
+    if (cb && cb.id !== 'cat-other') {
+      return { kind: 'cat-breed', breedId: cb.id };
+    }
+    return { kind: 'notfound' };
+  }
+
+  const catFoodMatch = /^\/cat\/foods\/([^/]+)\/$/.exec(normalized);
+  if (catFoodMatch) {
+    const slug = decodeURIComponent(catFoodMatch[1]);
+    const cf = catFoodBySlug(slug);
+    if (cf) {
+      return { kind: 'cat-food', slug: cf.slug };
+    }
+    return { kind: 'notfound' };
+  }
+
   return { kind: 'notfound' };
 }
 
 export function getAllStaticRoutes(): string[] {
-  const routes: string[] = [
+  return [
     '/',
     '/breeds/',
     ...getNamedBreeds().map((b) => `/breeds/${b.id}/`),
     '/foods/',
     ...FOODS.map((f) => `/foods/${f.slug}/`),
+    '/cat/',
+    '/cat/breeds/',
+    ...getNamedCatBreeds().map((b) => `/cat/breeds/${b.id}/`),
+    '/cat/foods/',
+    ...CAT_FOODS.map((f) => `/cat/foods/${f.slug}/`),
     '/guide/',
     '/privacy/',
     '/disclaimer/',
     '/about/',
     '/contact/',
   ];
-  return routes;
 }
 
 function makeUrl(path: string): string {
@@ -123,9 +157,8 @@ export function getPageMeta(pathname: string): PageMeta {
   if (match.kind === 'home') {
     const canonicalUrl = makeUrl('/');
     return {
-      title: `${siteName}｜愛犬の体重管理とフード・おやつ給与量`,
-      description:
-        '愛犬の犬種（純血種・ミックス犬）・現在体重・目標体重から1日にあげていいフード量（1〜4回食）とおやつ上限（10%ルール）を計算。多頭飼い切替・市販フード32商品検索・体重記録グラフ・オフラインPWA対応。',
+      title: `${siteName}｜愛犬・愛猫の体重管理とフード・おやつ給与量`,
+      description: `犬・猫の犬種/猫種・現在体重・目標体重から1日にあげていいフード量（1〜4回食）・ウェット併用・月額食費・おやつ上限（10%ルール）を計算。市販ドッグフード${FOODS.length}商品・キャットフード${CAT_FOODS.length}商品・多頭飼い対応。`,
       canonicalPath: '/',
       canonicalUrl,
       ogType: 'website',
@@ -140,7 +173,7 @@ export function getPageMeta(pathname: string): PageMeta {
           operatingSystem: 'All',
           inLanguage: 'ja',
           description:
-            '愛犬の犬種（純血種・ミックス犬）・現在体重・目標体重から、1日にあげていいフード量とおやつ上限（10%ルール）をWSAVA・AAHA基準で計算し、多頭飼いプロフィール管理と体重グラフ記録ができるWebアプリ。',
+            '愛犬・愛猫の犬種/猫種・現在体重・目標体重から、1日にあげていいフード量・ウェット併用・月額食費・おやつ上限（10%ルール）をWSAVA・AAHA基準で計算し、多頭飼いプロフィール管理と体重グラフ記録ができるWebアプリ。',
           offers: {
             '@type': 'Offer',
             price: '0',
@@ -172,7 +205,46 @@ export function getPageMeta(pathname: string): PageMeta {
               name: '安全なダイエット（減量）ペースはどのくらいですか？',
               acceptedAnswer: {
                 '@type': 'Answer',
-                text: 'AAHA 2014 ガイドラインに基づき、現在の体重の週1〜2%の減少を安全な目安としています。急激な減量は体調不良や筋肉量低下につながるため避けてください。',
+                text: 'AAHA 2014 ガイドラインに基づき、犬は現在体重の週1〜2%、猫は週0.5〜1%の減少を安全な目安としています。',
+              },
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (match.kind === 'cat') {
+    const canonicalUrl = makeUrl('/cat/');
+    return {
+      title: `猫のごはん計算機｜愛猫の適正カロリー・キャットフード量・ウェット併用｜${siteName}`,
+      description: `愛猫の猫種（16種）・現在体重・目標体重から1日の適正カロリー、キャットフード量（g）、ウェット併用、月額食費、おやつ10%上限を自動計算。市販キャットフード${CAT_FOODS.length}商品・肝リピドーシス安全基準対応。`,
+      canonicalPath: '/cat/',
+      canonicalUrl,
+      ogType: 'website',
+      jsonLd: [
+        buildBreadcrumbs([
+          { name: 'ホーム', path: '/' },
+          { name: '猫のごはん計算機', path: '/cat/' },
+        ]),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: '猫の1日の適正カロリーはどうやって計算していますか？',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: '安静時エネルギー要求量 RER = 70 × 体重(kg)^0.75 に猫の維持係数（避妊去勢済み成猫 1.2 / 未避妊 1.4 / 子猫 2.0〜2.5 / 高齢猫 1.1）を乗算して算出しています。',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: '猫のダイエットで気をつけることは何ですか？',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: '猫の急激な減量や絶食は肝リピドーシス（脂肪肝）のリスクがあるため危険です。週0.5〜1%の緩やかな減量ペースを守り、1〜2日以上食べないときは動物病院を受診してください。',
               },
             },
           ],
@@ -233,11 +305,61 @@ export function getPageMeta(pathname: string): PageMeta {
     };
   }
 
+  if (match.kind === 'cat-breeds') {
+    const canonicalUrl = makeUrl('/cat/breeds/');
+    return {
+      title: `猫種別ごはん量・適正カロリー早見表（全16猫種）｜${siteName}`,
+      description:
+        '日本猫・スコティッシュフォールド・マンチカン・アメリカンショートヘア・ラグドールなど人気16猫種の標準体重・1日の必要カロリー・フード量目安を一覧比較できます。',
+      canonicalPath: '/cat/breeds/',
+      canonicalUrl,
+      ogType: 'article',
+      jsonLd: [
+        buildBreadcrumbs([
+          { name: 'ホーム', path: '/' },
+          { name: '猫のごはん計算機', path: '/cat/' },
+          { name: '猫種別ごはん量目安', path: '/cat/breeds/' },
+        ]),
+      ],
+    };
+  }
+
+  if (match.kind === 'cat-breed') {
+    const cb = catBreedById(match.breedId)!;
+    const path = `/cat/breeds/${cb.id}/`;
+    const canonicalUrl = makeUrl(path);
+    const weightRange =
+      cb.min !== null && cb.max !== null ? `約${cb.min}〜${cb.max}kg` : '';
+    return {
+      title: `${cb.name}のごはん量・カロリー目安と体重管理｜${siteName}`,
+      description: `${cb.name}（成猫目安 ${weightRange}）の子猫・成猫・高齢猫・減量期ごとの1日カロリー、キャットフード量（g）、おやつ上限、体重管理のポイントを解説。`,
+      canonicalPath: path,
+      canonicalUrl,
+      ogType: 'article',
+      jsonLd: [
+        buildBreadcrumbs([
+          { name: 'ホーム', path: '/' },
+          { name: '猫のごはん計算機', path: '/cat/' },
+          { name: '猫種別ごはん量目安', path: '/cat/breeds/' },
+          { name: cb.name, path },
+        ]),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: `${cb.name}のごはん量・カロリー目安と体重管理ガイド`,
+          inLanguage: 'ja',
+          mainEntityOfPage: canonicalUrl,
+          author: { '@type': 'Organization', name: SITE_CONFIG.operatorName },
+        },
+      ],
+    };
+  }
+
   if (match.kind === 'foods') {
     const canonicalUrl = makeUrl('/foods/');
     return {
       title: `市販ドッグフード一覧・カロリー比較（${FOODS.length}商品）｜${siteName}`,
-      description: `ロイヤルカナン・ピュリナ プロプラン・ニュートロ・カナガン・アカナ・プロマネージなど市販${FOODS.length}商品の100gあたりカロリー、サイズ・年齢適性、ダイエット向けフードを比較できます。`,
+      description: `モグワン・このこのごはん・ミシュワン・うまか・ココグルメ・ロイヤルカナン・ピュリナなど市販${FOODS.length}商品の100gあたりカロリー、サイズ・年齢適性、ダイエット向けフードを比較できます。`,
       canonicalPath: '/foods/',
       canonicalUrl,
       ogType: 'article',
@@ -278,12 +400,59 @@ export function getPageMeta(pathname: string): PageMeta {
     };
   }
 
+  if (match.kind === 'cat-foods') {
+    const canonicalUrl = makeUrl('/cat/foods/');
+    return {
+      title: `市販キャットフード一覧・カロリー比較（${CAT_FOODS.length}商品）｜${siteName}`,
+      description: `モグニャン・カナガン・ジャガー・グランツ・犬猫生活・ロイヤルカナン・ピュリナワン・ヒルズ・ニュートロなど人気${CAT_FOODS.length}商品の100gあたりカロリーと給与量目安を比較できます。`,
+      canonicalPath: '/cat/foods/',
+      canonicalUrl,
+      ogType: 'article',
+      jsonLd: [
+        buildBreadcrumbs([
+          { name: 'ホーム', path: '/' },
+          { name: '猫のごはん計算機', path: '/cat/' },
+          { name: '市販キャットフード一覧', path: '/cat/foods/' },
+        ]),
+      ],
+    };
+  }
+
+  if (match.kind === 'cat-food') {
+    const food = catFoodBySlug(match.slug)!;
+    const path = `/cat/foods/${food.slug}/`;
+    const canonicalUrl = makeUrl(path);
+    return {
+      title: `${food.brand} ${food.product}の給与量計算・カロリー（${food.kcal_per_100g}kcal/100g）｜${siteName}`,
+      description: `${food.brand}「${food.product}」（${food.kcal_per_100g}kcal/100g・${food.life_stage}）の体重別1日給与量（g）、1回量、1kgあたりの持ち日数を早見表で確認できます。`,
+      canonicalPath: path,
+      canonicalUrl,
+      ogType: 'article',
+      jsonLd: [
+        buildBreadcrumbs([
+          { name: 'ホーム', path: '/' },
+          { name: '猫のごはん計算機', path: '/cat/' },
+          { name: '市販キャットフード一覧', path: '/cat/foods/' },
+          { name: `${food.brand} ${food.product}`, path },
+        ]),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: `${food.brand} ${food.product}の給与量計算・カロリー目安`,
+          inLanguage: 'ja',
+          mainEntityOfPage: canonicalUrl,
+          author: { '@type': 'Organization', name: SITE_CONFIG.operatorName },
+        },
+      ],
+    };
+  }
+
   if (match.kind === 'guide') {
     const canonicalUrl = makeUrl('/guide/');
     return {
-      title: `犬のカロリー計算とフード量の決め方ガイド（RER/DER・おやつ10%・減量法）｜${siteName}`,
+      title: `犬・猫のカロリー計算とフード量の決め方ガイド（RER/DER・おやつ10%・減量法）｜${siteName}`,
       description:
-        '愛犬に必要な1日カロリーの計算式（RER・DER）、フードのグラム換算、おやつ10%ルール、週1〜2%の安全な減量ペース、7〜10日間のフード切り替え手順をわかりやすく解説します。',
+        '愛犬・愛猫に必要な1日カロリーの計算式（RER・DER）、フードのグラム換算、おやつ10%ルール、安全な減量ペース、7〜10日間のフード切り替え手順をわかりやすく解説します。',
       canonicalPath: '/guide/',
       canonicalUrl,
       ogType: 'article',
@@ -295,7 +464,7 @@ export function getPageMeta(pathname: string): PageMeta {
         {
           '@context': 'https://schema.org',
           '@type': 'Article',
-          headline: '犬のカロリー計算とフード量の決め方完全ガイド',
+          headline: '犬・猫のカロリー計算とフード量の決め方完全ガイド',
           inLanguage: 'ja',
           mainEntityOfPage: canonicalUrl,
           author: { '@type': 'Organization', name: SITE_CONFIG.operatorName },
@@ -351,7 +520,7 @@ export function getPageMeta(pathname: string): PageMeta {
 
   return {
     title: `ページが見つかりません｜${siteName}`,
-    description: 'お探しのページは見つかりませんでした。トップページから愛犬のごはん量を計算できます。',
+    description: 'お探しのページは見つかりませんでした。トップページから愛犬・愛猫のごはん量を計算できます。',
     canonicalPath: '/404/',
     canonicalUrl: makeUrl('/404/'),
     ogType: 'website',

@@ -7,8 +7,9 @@ interface TopBarProps {
 }
 
 const NAV_ITEMS = [
-  { to: '/', label: '計算機' },
-  { to: '/breeds/', label: '犬種別目安' },
+  { to: '/', label: '犬の計算機' },
+  { to: '/cat/', label: '猫の計算機' },
+  { to: '/breeds/', label: '犬種・猫種' },
   { to: '/foods/', label: 'フード一覧' },
   { to: '/guide/', label: '計算ガイド' },
 ] as const;
@@ -18,8 +19,17 @@ export const TopBar: React.FC<TopBarProps> = ({ onCopyFallback }) => {
 
   const isActive = (to: string) => {
     if (to === '/') return pathname === '/';
+    if (to === '/cat/') return pathname === '/cat/';
+    if (to === '/breeds/') {
+      return pathname.startsWith('/breeds/') || pathname.startsWith('/cat/breeds/');
+    }
+    if (to === '/foods/') {
+      return pathname.startsWith('/foods/') || pathname.startsWith('/cat/foods/');
+    }
     return pathname === to || pathname.startsWith(to);
   };
+
+  const isCalcPage = pathname === '/' || pathname === '/cat/';
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md no-print">
@@ -33,7 +43,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onCopyFallback }) => {
 
         <nav
           aria-label="メインナビゲーション"
-          className="hidden items-center gap-6 text-sm font-bold md:flex"
+          className="hidden items-center gap-5 text-sm font-bold md:flex"
         >
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.to);
@@ -56,7 +66,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onCopyFallback }) => {
 
         <div className="shrink-0">
           <PWAInstallButton
-            onInstalledFallbackClick={pathname === '/' ? onCopyFallback : undefined}
+            onInstalledFallbackClick={isCalcPage ? onCopyFallback : undefined}
             fallbackLabel="結果をコピー"
           />
         </div>

@@ -1,11 +1,20 @@
+export type PetSpecies = 'dog' | 'cat';
+export type FoodForm = 'dry' | 'fresh' | 'wet';
 export type CalcMode = 'simple' | 'full';
 export type BreedMode = 'pure' | 'mix';
 export type AgeStage = 'puppy0' | 'puppy' | 'adult' | 'senior';
 export type NeuteredStatus = 'yes' | 'no';
 export type ActivityLevel = 'low' | 'normal' | 'high';
 export type DogSize = '超小型犬' | '小型犬' | '中型犬' | '大型犬';
-export type FoodTargetSize = DogSize | '全犬種';
-export type LifeStage = '子犬' | '成犬' | '高齢犬' | 'オールステージ';
+export type FoodTargetSize = DogSize | '全犬種' | '全猫種';
+export type LifeStage =
+  | '子犬'
+  | '成犬'
+  | '高齢犬'
+  | '子猫'
+  | '成猫'
+  | '高齢猫'
+  | 'オールステージ';
 export type WeightPlanStatus = 'loss' | 'maintain' | 'gain';
 export type MealsPerDay = 1 | 2 | 3 | 4;
 export type TreatInputMode = 'piece' | 'per100';
@@ -22,9 +31,22 @@ export interface Breed {
   foodTip?: string;
 }
 
+export interface CatBreed {
+  id: string;
+  name: string;
+  sizeLabel: string;
+  min: number | null;
+  max: number | null;
+  guideSummary?: string;
+  weightTip?: string;
+  foodTip?: string;
+}
+
 export interface FoodItem {
   id: string;
   slug: string;
+  species?: PetSpecies;
+  form?: FoodForm;
   brand: string;
   product: string;
   kcal_per_100g: number;
@@ -54,6 +76,7 @@ export interface WeightLogEntry {
 
 export interface DogProfile {
   id: string;
+  species: PetSpecies;
   name: string;
   color: ProfileColorKey;
   mode: CalcMode;
@@ -71,6 +94,11 @@ export interface DogProfile {
   foodId: string;
   foodKcal: number | null;
   bag: number | null;
+  bagPrice: number | null;
+  bagSizeG: number | null;
+  wetEnabled: boolean;
+  wetKcal: number | null;
+  wetGrams: number | null;
   treats: TreatItem[];
   log: WeightLogEntry[];
 }
@@ -112,6 +140,7 @@ export interface WeightChangePlan {
 
 export interface CalcValidResult {
   valid: true;
+  species: PetSpecies;
   status: WeightPlanStatus;
   w: number;
   t: number;
@@ -131,6 +160,8 @@ export interface CalcValidResult {
   perPiece: number;
   pieces: number | null;
   treatKcalUsed: number;
+  wetKcalUsed: number;
+  wetGrams: number;
   foodKcal: number;
   perGram: number;
   foodGrams: number | null;
@@ -139,6 +170,9 @@ export interface CalcValidResult {
   perMealNoTreat: number | null;
   bag: number;
   bagDays: number | null;
+  dailyCostYen: number | null;
+  monthlyCostYen: number | null;
+  fullBagDays: number | null;
   plan: WeightChangePlan | null;
   warnings: string[];
   notes: string[];

@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { Plus, Pencil, Copy, Trash2, Check, X } from 'lucide-react';
 import { PROFILE_COLORS } from '../lib/storage';
 import { currentBreedLabel, fmtKg } from '../lib/calc';
-import type { DogProfile, ProfileColorKey } from '../types/dog';
+import type { DogProfile, PetSpecies, ProfileColorKey } from '../types/dog';
 
 interface ProfileBarProps {
   profiles: DogProfile[];
   activeProfile: DogProfile;
+  currentSpecies?: PetSpecies;
   onSelect: (id: string) => void;
-  onAdd: (name: string, color: ProfileColorKey) => void;
+  onAdd: (name: string, color: ProfileColorKey, species: PetSpecies) => void;
   onUpdateMeta: (id: string, name: string, color: ProfileColorKey) => void;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
@@ -17,6 +18,7 @@ interface ProfileBarProps {
 export const ProfileBar: React.FC<ProfileBarProps> = ({
   profiles,
   activeProfile,
+  currentSpecies = 'dog',
   onSelect,
   onAdd,
   onUpdateMeta,
@@ -26,11 +28,19 @@ export const ProfileBar: React.FC<ProfileBarProps> = ({
   const [editorMode, setEditorMode] = useState<'closed' | 'add' | 'edit'>('closed');
   const [draftName, setDraftName] = useState('');
   const [draftColor, setDraftColor] = useState<ProfileColorKey>('sage');
+  const [draftSpecies, setDraftSpecies] = useState<PetSpecies>(currentSpecies);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  const hasMixedSpecies =
+    profiles.some((p) => p.species === 'dog') &&
+    profiles.some((p) => p.species === 'cat');
 
   const openAdd = () => {
     setConfirmDeleteId(null);
-    setDraftName(`愛犬 ${profiles.length + 1}`);
+    const labelPrefix = currentSpecies === 'cat' ? '愛猫' : '愛犬';
+    const sameCount = profiles.filter((p) => p.species === currentSpecies).length;
+    setDraftSpecies(currentSpecies);
+    setDraftName(`${labelPrefix} ${sameCount + 1}`);
     setDraftColor(PROFILE_COLORS[profiles.length % PROFILE_COLORS.length].key);
     setEditorMode('add');
   };
@@ -39,6 +49,7 @@ export const ProfileBar: React.FC<ProfileBarProps> = ({
     setConfirmDeleteId(null);
     setDraftName(activeProfile.name);
     setDraftColor(activeProfile.color);
+    setDraftSpecies(activeProfile.species);
     setEditorMode('edit');
   };
 
@@ -47,7 +58,7 @@ export const ProfileBar: React.FC<ProfileBarProps> = ({
     const cleaned = draftName.trim();
     if (!cleaned) return;
     if (editorMode === 'add') {
-      onAdd(cleaned, draftColor);
+      onAdd(cleaned, draftColor, draftSpecies);
     } else if (editorMode === 'edit') {
       onUpdateMeta(activeProfile.id, cleaned, draftColor);
     }
@@ -59,7 +70,7 @@ export const ProfileBar: React.FC<ProfileBarProps> = ({
 
   return (
     <section
-      aria-label="愛犬プロフィール切り替え"
+      aria-label="愛犬・愛猫プロフィール切り替え"
       className="mb-6 rounded-2xl border border-line bg-surface p-3 shadow-[0_6px_22px_rgba(68,42,24,0.05)] no-print"
     >
       <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -88,6 +99,11 @@ export const ProfileBar: React.FC<ProfileBarProps> = ({
                   style={{ backgroundColor: c.swatch }}
                   aria-hidden="true"
                 />
+                {hasMixedSpecies && (
+                  <span className="rounded bg-surface/80 px-1 py-0.5 text-[10px] font-bold text-ink-mute">
+                    {p.species === 'cat' ? '猫' : '犬'}
+                  </span>
+                )}
                 <span className="max-w-[140px] truncate">{p.name}</span>
                 {p.weight !== null && (
                   <span
@@ -109,7 +125,7 @@ export const ProfileBar: React.FC<ProfileBarProps> = ({
               className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-dashed border-accent/40 px-3 py-2 text-xs font-bold text-accent transition-colors hover:bg-accent-soft whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              愛犬を追加
+              {currentSpecies === 'cat' ? '愛猫を追加' : '愛犬を追加'}
             </button>
           )}
         </div>
@@ -137,7 +153,7 @@ export const ProfileBar: React.FC<ProfileBarProps> = ({
               type="button"
               onClick={() => onDuplicate(activeProfile.id)}
               className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-bold text-ink-soft transition-colors hover:bg-surface-soft hover:text-ink cursor-pointer"
-              title="この設定を複製して新しい愛犬を作成"
+              title="この設定を複製して新しいプロフィールを作成"
             >
               <Copy className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">複製</span>
@@ -152,7 +168,7 @@ export const ProfileBar: React.FC<ProfileBarProps> = ({
               }}
               className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl px-2 text-ink-mute transition-colors hover:bg-amber-soft hover:text-amber-brand cursor-pointer"
               aria-label={`${activeProfile.name}を削除`}
-              title="この愛犬を削除"
+              title="このプロフィールを削除"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -192,12 +208,56 @@ export const ProfileBar: React.FC<ProfileBarProps> = ({
           onSubmit={handleSubmit}
           className="mt-3 flex flex-wrap items-end gap-3.5 border-t border-line-subtle pt-3.5"
         >
+          {editorMode === 'add' && (
+            <div>
+              <span className="block text-xs font-bold text-ink-soft">種別</span>
+              <div className="mt-1.5 inline-flex h-11 items-center rounded-xl bg-surface-soft p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftSpecies('dog');
+                    if (draftName.startsWith('愛猫')) {
+                      const cnt = profiles.filter((p) => p.species === 'dog').length;
+                      setDraftName(`愛犬 ${cnt + 1}`);
+                    }
+                  }}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${
+                    draftSpecies === 'dog'
+                      ? 'bg-surface text-accent-deep shadow-xs'
+                      : 'text-ink-soft'
+                  }`}
+                >
+                  犬
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftSpecies('cat');
+                    if (draftName.startsWith('愛犬')) {
+                      const cnt = profiles.filter((p) => p.species === 'cat').length;
+                      setDraftName(`愛猫 ${cnt + 1}`);
+                    }
+                  }}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${
+                    draftSpecies === 'cat'
+                      ? 'bg-surface text-accent-deep shadow-xs'
+                      : 'text-ink-soft'
+                  }`}
+                >
+                  猫
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="min-w-[180px] flex-1">
             <label
               htmlFor="profileNameInput"
               className="block text-xs font-bold text-ink-soft"
             >
-              {editorMode === 'add' ? '新しく追加する愛犬の名前' : '愛犬の名前'}
+              {editorMode === 'add'
+                ? `新しく追加する${draftSpecies === 'cat' ? '愛猫' : '愛犬'}の名前`
+                : 'おなまえ'}
             </label>
             <input
               id="profileNameInput"

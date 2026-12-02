@@ -10,9 +10,12 @@ import {
   ChevronDown,
   PackageCheck,
   Sparkles,
+  Coins,
 } from 'lucide-react';
+import { catFoodById } from '../data/catFoods';
 import { foodById } from '../data/foods';
 import {
+  CAT_KCAL_PER_KG,
   SIZE_KCAL_PER_KG,
   currentBreedLabel,
   fmt,
@@ -71,6 +74,8 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
     );
   }
 
+  const isCat = calc.species === 'cat';
+
   const StatusIcon =
     calc.status === 'loss'
       ? TrendingDown
@@ -96,10 +101,10 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
   const detailLines: string[] = [];
   detailLines.push(
     `対象：${profile.name}（${currentBreedLabel(profile)}${
-      profile.breedMode === 'mix' ? ' · ミックス犬' : ''
+      !isCat && profile.breedMode === 'mix' ? ' · ミックス犬' : ''
     }）`
   );
-  if (profile.breedMode === 'mix') {
+  if (!isCat && profile.breedMode === 'mix') {
     detailLines.push('ミックス犬の体重目安：両親の成犬体重レンジの平均から推定（個体差大）');
   }
   detailLines.push(`現在体重 ${fmtKg(calc.w)}kg のRER：${fmtInt(calc.rerCurrent)} kcal`);
@@ -112,7 +117,7 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
   } else {
     detailLines.push(
       `維持カロリー：${fmtInt(calc.mainCurrent)} kcal（体重 × ${
-        SIZE_KCAL_PER_KG[calc.size]
+        isCat ? CAT_KCAL_PER_KG : SIZE_KCAL_PER_KG[calc.size]
       } kcal/kg）`
     );
   }
@@ -128,9 +133,9 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
       );
     } else {
       detailLines.push(
-        `減量中の給与カロリー：${fmtInt(calc.allowance)} kcal（目標体重のRER ${fmtInt(
-          calc.rerTarget
-        )} kcal）`
+        `減量中の給与カロリー：${fmtInt(calc.allowance)} kcal（目標体重のRER${
+          isCat ? '×0.8' : ''
+        } ${fmtInt(calc.rerTarget * (isCat ? 0.8 : 1))} kcal）`
       );
     }
   } else if (calc.status === 'gain') {
@@ -139,9 +144,14 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
     );
   }
   detailLines.push(`おやつ上限（10%）：${fmtInt(calc.treatLimit)} kcal`);
+  if (calc.wetKcalUsed > 0) {
+    detailLines.push(
+      `ウェット併用：1日 ${fmtInt(calc.wetGrams)}g（${fmtInt(calc.wetKcalUsed)} kcal 差し引き）`
+    );
+  }
   if (calc.foodKcal > 0 && calc.foodGrams !== null) {
     detailLines.push(
-      `フード：${fmtInt(calc.foodKcal)} kcal/100g → 1日 ${fmtInt(
+      `主食フード：${fmt(calc.foodKcal, 1)} kcal/100g → 1日 ${fmtInt(
         calc.foodGrams
       )} g（1日${calc.mealsPerDay}回 · 1回約${fmtInt(calc.perMeal ?? 0)} g）`
     );
@@ -154,14 +164,24 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
   if (calc.bagDays !== null) {
     detailLines.push(`フード残り：${fmtInt(calc.bag)} g → 約${calc.bagDays}日分`);
   }
+  if (calc.monthlyCostYen !== null && calc.dailyCostYen !== null) {
+    detailLines.push(
+      `主食の食費目安：1日 約${fmtInt(calc.dailyCostYen)}円 ／ 月額 約${fmtInt(
+        calc.monthlyCostYen
+      )}円`
+    );
+  }
 
   const foodKcalShare = Math.max(0, Math.round(calc.allowance - calc.treatLimit));
   const treatKcalShare = Math.round(calc.treatLimit);
-  const selectedFood = foodById(profile.foodId);
+  const selectedFood = isCat
+    ? catFoodById(profile.foodId)
+    : foodById(profile.foodId);
   const showRestockReminder =
     calc.bagDays !== null && calc.bagDays <= 10 && Boolean(selectedFood);
   const showDietSuggestion =
     calc.status === 'loss' && (!selectedFood || !selectedFood.diet);
+  const dietCompareUrl = isCat ? '/cat/foods/?diet=1' : '/foods/?diet=1';
 
   return (
     <section
@@ -233,7 +253,7 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-accent-soft p-4">
             <span className="block text-[11px] font-bold text-ink-soft">
-              1日のフード量
+              {calc.wetKcalUsed > 0 ? '1日のドライ量' : '1日のフード量'}
             </span>
             <div className="mt-1.5 flex items-baseline gap-1">
               <strong className="font-numeral tabular-nums text-3xl font-extrabold leading-none text-accent-deep">
@@ -242,7 +262,9 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
               <span className="text-xs font-bold text-ink-soft">g/日</span>
             </div>
             <span className="mt-1 block text-[10.5px] text-ink-mute">
-              おやつ上限込み
+              {calc.wetKcalUsed > 0
+                ? 'ウェット・おやつ上限込み'
+                : 'おやつ上限込み'}
             </span>
           </div>
 
@@ -261,6 +283,38 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
             </span>
           </div>
         </div>
+
+        {/* ウェット併用サマリー */}
+        {calc.wetKcalUsed > 0 && (
+          <div className="mt-3 rounded-2xl bg-mint-soft/60 px-4 py-2.5 text-xs text-ink-soft">
+            混ぜるウェット／フレッシュフード：{' '}
+            <strong className="font-numeral font-extrabold text-mint">
+              1日 {fmtInt(calc.wetGrams)} g（{fmtInt(calc.wetKcalUsed)} kcal）
+            </strong>
+          </div>
+        )}
+
+        {/* 月額・日額の食費目安 */}
+        {calc.monthlyCostYen !== null && calc.dailyCostYen !== null && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface-soft px-4 py-3 text-xs">
+            <div className="flex items-center gap-1.5 font-bold text-ink">
+              <Coins className="h-4 w-4 text-accent" aria-hidden="true" />
+              <span>主食の食費目安</span>
+            </div>
+            <div className="font-numeral tabular-nums text-right">
+              <span className="text-ink-soft">1日 約{fmtInt(calc.dailyCostYen)}円</span>
+              <span className="mx-1.5 text-ink-mute" aria-hidden="true">·</span>
+              <strong className="text-sm font-extrabold text-accent-deep">
+                月額 約{fmtInt(calc.monthlyCostYen)}円
+              </strong>
+              {calc.fullBagDays !== null && (
+                <span className="ml-1.5 text-[11px] text-ink-mute">
+                  （1袋 約{calc.fullBagDays}日分）
+                </span>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* 詳細リスト */}
         <dl className="mt-5 divide-y divide-line-subtle text-xs">
@@ -288,7 +342,9 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
           )}
 
           <div className="flex items-baseline justify-between gap-3 py-3">
-            <dt className="font-medium text-ink-soft">フード（おやつなし時）</dt>
+            <dt className="font-medium text-ink-soft">
+              {calc.wetKcalUsed > 0 ? 'ドライ（おやつなし時）' : 'フード（おやつなし時）'}
+            </dt>
             <dd className="font-numeral tabular-nums text-right font-bold text-ink">
               {calc.foodGramsNoTreat === null
                 ? '—'
@@ -383,7 +439,8 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
               </div>
               <p className="mt-2.5 text-[11px] leading-relaxed text-ink-mute">
                 維持カロリーから1日約{fmtInt(calc.plan.custom.dailyDeficit)}
-                kcal差し引いて算出（脂肪1kg≒7,700kcal換算）。安全目安は週1〜2%（約
+                kcal差し引いて算出（脂肪1kg≒7,700kcal換算）。安全目安は
+                {isCat ? '週0.5〜1%' : '週1〜2%'}（約
                 {formatWeeks(calc.plan.weeksFast, calc.plan.weeksSlow)}）です。
               </p>
             </>
@@ -421,10 +478,12 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
                 </div>
               </div>
               <p className="mt-2.5 text-[11px] leading-relaxed text-ink-mute">
-                体重の1〜2%／週の安全ペース（AAHA 2014 Weight Management
+                体重の{isCat ? '0.5〜1%' : '1〜2%'}／週の安全ペース（AAHA 2014 Weight Management
                 Guidelines）。
                 {calc.status === 'loss'
-                  ? '減量時は目標体重の安静時カロリー（RER）を基準にしています。'
+                  ? isCat
+                    ? '猫の減量時は目標体重のRER×0.8を基準にゆるやかに設定しています。'
+                    : '減量時は目標体重の安静時カロリー（RER）を基準にしています。'
                   : '増量時は目標体重の維持カロリーの15%増を基準にしています。'}
               </p>
             </>
@@ -449,7 +508,7 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
           </ul>
         )}
 
-        {/* 子犬・シニア補足メモ */}
+        {/* 子犬・子猫・シニア補足メモ */}
         {calc.notes.length > 0 && (
           <ul className="mt-3 space-y-2">
             {calc.notes.map((n, idx) => (
@@ -486,7 +545,9 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
               RER＝70×体重(kg)^0.75。
               {calc.full
                 ? '年齢・避妊/去勢・活動量の係数を乗算しています。'
-                : 'かんたんモードはサイズ別 kcal/kg の標準値で算出しています。'}
+                : isCat
+                  ? 'かんたんモードは成猫標準 55 kcal/kg で算出しています。'
+                  : 'かんたんモードはサイズ別 kcal/kg の標準値で算出しています。'}
             </p>
           </div>
         </details>
@@ -552,7 +613,7 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
                   100gあたり305〜340kcal前後のダイエット用フードに切り替えると、同じカロリーでもごはんの量（g）を増やして満足感を保ちやすくなります。
                 </p>
                 <AppLink
-                  to="/foods/?diet=1"
+                  to={dietCompareUrl}
                   className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-mint hover:underline"
                 >
                   ダイエット用フードを比較する →
@@ -572,7 +633,7 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
               ※ 複数のおやつを与える際は、合計が {fmtInt(calc.treatLimit)}kcal 以内に収まるよう調整してください。
             </p>
           )}
-          {profile.breedMode === 'mix' && (
+          {!isCat && profile.breedMode === 'mix' && (
             <p>
               ※ ミックス犬の成犬体重目安は両親レンジの平均推定です。実測体重を優先してください。
             </p>
