@@ -10,6 +10,7 @@ node_modules/
 dist/
 dist-ssr/
 dev-dist/
+.wrangler/
 npm-debug.log*
 
 # Local env files
