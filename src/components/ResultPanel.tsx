@@ -8,7 +8,10 @@ import {
   AlertTriangle,
   Info,
   ChevronDown,
+  PackageCheck,
+  Sparkles,
 } from 'lucide-react';
+import { foodById } from '../data/foods';
 import {
   SIZE_KCAL_PER_KG,
   currentBreedLabel,
@@ -17,6 +20,8 @@ import {
   fmtKg,
   statusLabel,
 } from '../lib/calc';
+import { AppLink } from '../lib/router';
+import { AffiliateLinks } from './AffiliateLinks';
 import type { CalcResult, CalcValidResult, DogProfile } from '../types/dog';
 
 interface ResultPanelProps {
@@ -152,6 +157,11 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
 
   const foodKcalShare = Math.max(0, Math.round(calc.allowance - calc.treatLimit));
   const treatKcalShare = Math.round(calc.treatLimit);
+  const selectedFood = foodById(profile.foodId);
+  const showRestockReminder =
+    calc.bagDays !== null && calc.bagDays <= 10 && Boolean(selectedFood);
+  const showDietSuggestion =
+    calc.status === 'loss' && (!selectedFood || !selectedFood.diet);
 
   return (
     <section
@@ -347,7 +357,10 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
                     <span className="block text-[10.5px] font-bold text-ink-mute">
                       到達予定日
                     </span>
-                    <strong className="tabular-nums mt-0.5 block text-xs font-bold text-ink">
+                    <strong
+                      suppressHydrationWarning
+                      className="tabular-nums mt-0.5 block text-xs font-bold text-ink"
+                    >
                       {calc.plan.custom.targetDate.getFullYear()}年
                       {calc.plan.custom.targetDate.getMonth() + 1}月
                       {calc.plan.custom.targetDate.getDate()}日頃
@@ -399,7 +412,10 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
                   <span className="block text-[10.5px] font-bold text-ink-mute">
                     到達の目安
                   </span>
-                  <strong className="tabular-nums mt-0.5 block text-xs font-extrabold text-accent-deep">
+                  <strong
+                    suppressHydrationWarning
+                    className="tabular-nums mt-0.5 block text-xs font-extrabold text-accent-deep"
+                  >
                     {formatMonths(calc.plan.dateFast, calc.plan.dateSlow)}
                   </strong>
                 </div>
@@ -494,6 +510,57 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
             印刷・PDF保存
           </button>
         </div>
+
+        {/* 買い替えリマインド（残量10日以下＆フード選択時） */}
+        {showRestockReminder && selectedFood && (
+          <div className="mt-4 rounded-2xl border border-accent/30 bg-accent-soft/75 p-4 no-print">
+            <div className="flex items-start gap-2.5">
+              <PackageCheck
+                className="mt-0.5 h-4 w-4 shrink-0 text-accent-deep"
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1 space-y-2">
+                <p className="text-xs font-bold text-ink">
+                  フード残り{' '}
+                  <span className="font-numeral text-accent-deep">
+                    {calc.bagDays && calc.bagDays > 0 ? `約${calc.bagDays}日分` : '1日分未満'}
+                  </span>{' '}
+                  — そろそろ買い替え時期です
+                </p>
+                <p className="text-[11px] leading-relaxed text-ink-soft">
+                  {selectedFood.brand} {selectedFood.product} の在庫・価格を各ショップで確認できます。
+                </p>
+                <AffiliateLinks food={selectedFood} variant="inline" />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 減量時のダイエットフード提案 */}
+        {showDietSuggestion && (
+          <div className="mt-4 rounded-2xl border border-mint/30 bg-mint-soft/75 p-4 no-print">
+            <div className="flex items-start gap-2.5">
+              <Sparkles
+                className="mt-0.5 h-4 w-4 shrink-0 text-mint"
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold text-ink">
+                  減量中は低カロリー（ダイエット用）フードも選択肢
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-ink-soft">
+                  100gあたり305〜340kcal前後のダイエット用フードに切り替えると、同じカロリーでもごはんの量（g）を増やして満足感を保ちやすくなります。
+                </p>
+                <AppLink
+                  to="/foods/?diet=1"
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-mint hover:underline"
+                >
+                  ダイエット用フードを比較する →
+                </AppLink>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* 注記 */}
         <div className="mt-5 space-y-1.5 border-t border-line-subtle pt-4 text-[11px] leading-relaxed text-ink-mute">

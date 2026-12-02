@@ -1,7 +1,7 @@
-# わんごはん計算機
+# しっぽごはん計算機（shippogohan.com）
 
-愛犬の体重管理と、手持ちのフード・おやつの給与量を計算・記録するWebアプリ（PWA対応）です。  
-Vite + React + TypeScript + Tailwind CSS 構成で、ブラウザ内（`localStorage`）完結・オフライン動作に対応しています。
+愛犬の体重管理と、手持ちのフード・おやつの給与量を計算・記録する Web アプリ（PWA・静的プリレンダリング SSG 対応）です。  
+Vite + React + TypeScript + Tailwind CSS 構成で、ブラウザ内（`localStorage`）完結・オフライン動作に対応しつつ、犬種別24ページ・フード別32ページ・計算ガイド・AdSense／アフィリエイト導線を備えています。
 
 ## 主な機能
 
@@ -12,27 +12,31 @@ Vite + React + TypeScript + Tailwind CSS 構成で、ブラウザ内（`localSto
   - 純血種（24種＋その他）およびミックス犬（両親の成犬体重レンジ平均から推定）に対応
   - 「しっかり」モード（RER × 年齢・避妊去勢・活動量係数）／「かんたん」モード（サイズ別 kcal/kg）
   - **1日のごはん回数（1〜4回）**に応じて1回あたりの計量目安（g）を算出
-- **市販フード32商品の検索＆おすすめ候補**
+- **市販フード32商品の検索＆おすすめ候補・購入導線**
   - ブランド名・商品名（ひらがな／カタカナ対応）、サイズ、年齢区分、ダイエット用でリアルタイム検索・絞り込み
-  - 犬種・年齢・減量状態に合わせた代表候補4件を自動提案。パッケージ値の手入力や残量からの残り日数計算にも対応
-- **おやつ10%ルール管理**
-  - 最大8種類のおやつを登録（1個あたりkcal／100gあたりkcal＋1個の重さ）し、種類ごとの上限個数を計算
-- **減量・維持・増量プラン＆体重きろく**
+  - 選択中フード・個別商品ページ・買い替えリマインド（残量10日以下）から Amazon・楽天市場・Yahoo!ショッピング・ASP公式リンク（PR）へ遷移可能
+- **おやつ10%ルール管理 & 減量・維持・増量プラン＆体重きろく**
+  - 最大8種類のおやつを登録し、種類ごとの上限個数を計算
   - AAHA 2014 ガイドラインに基づく週1〜2%の安全ペース・期間・到達月目安を表示
   - 目標体重ライン入りのSVG折れ線グラフ（最大90件）
-- **共有・印刷・PWA / SEO対応**
-  - 計算結果のワンタップコピー、印刷・PDF保存最適化スタイル
-  - ホーム画面追加（Android / Desktop / iOS Safari手順ガイド）＆オフライン利用対応
-  - OGP / Twitter Card / Schema.org `WebApplication` JSON-LD 設定済み
+- **本格SEO（全64ページ静的HTML生成）＆ Google AdSense 対応**
+  - 犬種別一覧・全24犬種詳細（`/breeds/<id>/`）、フード一覧・全32商品詳細（`/foods/<slug>/`）、計算ガイド（`/guide/`）
+  - 審査必須4ページ（`/privacy/`, `/disclaimer/`, `/about/`, `/contact/`）、`sitemap.xml`、`robots.txt`、`ads.txt` をビルド時に自動生成
 
 ## 開発・ビルド
 
 ```bash
 npm install
 npm run dev
-npm run build
 npm run lint
+npm run build
 ```
+
+`npm run build` を実行すると、クライアントバンドル・SSRバンドル・全64ページ＋`404.html` の静的プリレンダリング、および `sitemap.xml` / `robots.txt` / `ads.txt` の生成まで一括で完了し、`dist/` に出力されます。
+
+## 収益化・公開設定
+
+独自ドメイン公開、Google Search Console 登録、Google AdSense 審査、Amazon／楽天／Yahoo!／ASPアフィリエイトの設定手順は [docs/monetization-setup.md](docs/monetization-setup.md) および [.env.example](.env.example) を参照してください。
 
 ## 計算根拠・データ出典
 

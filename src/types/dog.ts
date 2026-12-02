@@ -17,10 +17,14 @@ export interface Breed {
   size: DogSize | null;
   min: number | null;
   max: number | null;
+  guideSummary?: string;
+  weightTip?: string;
+  foodTip?: string;
 }
 
 export interface FoodItem {
   id: string;
+  slug: string;
   brand: string;
   product: string;
   kcal_per_100g: number;
@@ -29,6 +33,9 @@ export interface FoodItem {
   diet: boolean;
   confidence: 'high' | 'low';
   source: string;
+  searchKeyword?: string;
+  features?: string[];
+  description?: string;
 }
 
 export interface TreatItem {

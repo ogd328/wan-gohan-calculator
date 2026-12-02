@@ -77,6 +77,21 @@ export function createDefaultProfile(
   };
 }
 
+export function createStaticDefaultState(): AppStorageState {
+  const initial = createDefaultProfile(
+    {
+      id: 'dog_default',
+      treats: [createTreat({ id: 't_default' })],
+    },
+    0
+  );
+  return {
+    version: 2,
+    activeProfileId: initial.id,
+    profiles: [initial],
+  };
+}
+
 function validBreedId(id: unknown, fallback: string): string {
   return typeof id === 'string' && BREEDS.some((b) => b.id === id) ? id : fallback;
 }

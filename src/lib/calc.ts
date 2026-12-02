@@ -563,7 +563,7 @@ export function statusLabel(status: WeightPlanStatus): string {
 export function buildSummaryText(profile: DogProfile, c: CalcValidResult): string {
   const lines: string[] = [];
   const titleName = profile.name.trim() ? ` ${profile.name.trim()}` : '';
-  lines.push(`【わんごはん計算機${titleName}】`);
+  lines.push(`【しっぽごはん計算機${titleName}】`);
   lines.push(
     `犬種：${currentBreedLabel(profile)}${profile.breedMode === 'mix' ? '（ミックス犬）' : ''}`
   );

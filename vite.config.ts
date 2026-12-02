@@ -8,6 +8,9 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
   },
+  ssr: {
+    noExternal: ['lucide-react'],
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -23,8 +26,8 @@ export default defineConfig({
       ],
       manifest: {
         id: '/',
-        name: 'わんごはん計算機｜愛犬の体重管理とフード・おやつ量',
-        short_name: 'わんごはん計算機',
+        name: 'しっぽごはん計算機｜愛犬の体重管理とフード・おやつ量',
+        short_name: 'しっぽごはん計算機',
         description:
           '愛犬の犬種（純血種・ミックス犬）・体重・目標体重から1日の適正カロリー、フード給与量、おやつ上限を計算し、体重推移を記録できるWebアプリ。',
         theme_color: '#FBF9F6',
@@ -55,7 +58,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        navigateFallback: null,
         globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2}'],
+        globIgnores: ['**/ads.txt', '**/robots.txt', '**/sitemap.xml', '**/404.html'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

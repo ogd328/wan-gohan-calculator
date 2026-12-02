@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Search, X, ExternalLink, Check, RotateCcw } from 'lucide-react';
+import { Search, X, ExternalLink, Check, RotateCcw, BookOpen } from 'lucide-react';
 import { FOODS, foodById } from '../data/foods';
 import { filterFoods, pickCandidates } from '../lib/calc';
+import { AppLink } from '../lib/router';
+import { AffiliateLinks } from './AffiliateLinks';
 import type {
   DogProfile,
   FoodFilterOptions,
@@ -204,43 +206,54 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
       </div>
 
       {/* 選択状態バー */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface-soft px-4 py-3 text-xs text-ink-soft">
+      <div className="mt-4 rounded-2xl bg-surface-soft px-4 py-3 text-xs text-ink-soft">
         {selectedFood ? (
-          <>
-            <div className="min-w-0 flex-1">
-              <span className="text-ink-mute">選択中：</span>
-              <strong className="font-bold text-ink">
-                {selectedFood.brand} {selectedFood.product}
-              </strong>
-              <span className="mx-1.5 text-ink-mute" aria-hidden="true">·</span>
-              <span className="font-numeral tabular-nums font-bold text-accent-deep">
-                {selectedFood.kcal_per_100g} kcal/100g
-              </span>
-              <span className="ml-1 text-[11px] text-ink-mute">
-                （{selectedFood.confidence === 'high' ? 'メーカー公表値' : '目安'}）
-              </span>
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
-              {selectedFood.source && (
-                <a
-                  href={selectedFood.source}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-bold text-accent-deep hover:underline"
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <span className="text-ink-mute">選択中：</span>
+                <strong className="font-bold text-ink">
+                  {selectedFood.brand} {selectedFood.product}
+                </strong>
+                <span className="mx-1.5 text-ink-mute" aria-hidden="true">·</span>
+                <span className="font-numeral tabular-nums font-bold text-accent-deep">
+                  {selectedFood.kcal_per_100g} kcal/100g
+                </span>
+                <span className="ml-1 text-[11px] text-ink-mute">
+                  （{selectedFood.confidence === 'high' ? 'メーカー公表値' : '目安'}）
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0 no-print">
+                <AppLink
+                  to={`/foods/${selectedFood.slug}/`}
+                  className="inline-flex items-center gap-1 font-bold text-mint hover:underline"
                 >
-                  公式出典
-                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                </a>
-              )}
-              <button
-                type="button"
-                onClick={() => onChange({ foodId: '__manual' })}
-                className="font-bold text-ink-mute hover:text-ink cursor-pointer"
-              >
-                手入力に戻す
-              </button>
+                  <BookOpen className="h-3 w-3" aria-hidden="true" />
+                  体重別給与量表
+                </AppLink>
+                {selectedFood.source && (
+                  <a
+                    href={selectedFood.source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-bold text-accent-deep hover:underline"
+                  >
+                    公式出典
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onChange({ foodId: '__manual' })}
+                  className="font-bold text-ink-mute hover:text-ink cursor-pointer"
+                >
+                  手入力に戻す
+                </button>
+              </div>
             </div>
-          </>
+
+            <AffiliateLinks food={selectedFood} variant="inline" />
+          </div>
         ) : (
           <span>
             手入力モード — 下の検索やおすすめ候補から市販フードを選ぶと自動入力されます。
@@ -430,10 +443,17 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
           {candidates.map((f) => {
             const active = f.id === profile.foodId;
             return (
-              <button
+              <div
                 key={f.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => selectFood(f, true)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    selectFood(f, true);
+                  }
+                }}
                 aria-pressed={active}
                 className={`flex flex-col justify-between gap-2 rounded-2xl border-2 p-3.5 text-left transition-all duration-150 cursor-pointer ${
                   active
@@ -442,9 +462,18 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
                 }`}
               >
                 <div>
-                  <span className="block text-[11px] font-bold text-ink-mute">
-                    {f.brand}
-                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="block text-[11px] font-bold text-ink-mute">
+                      {f.brand}
+                    </span>
+                    <AppLink
+                      to={`/foods/${f.slug}/`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-[10.5px] font-bold text-mint hover:underline shrink-0"
+                    >
+                      詳細を見る
+                    </AppLink>
+                  </div>
                   <span
                     title={f.product}
                     className="mt-0.5 line-clamp-2 block text-xs font-bold leading-snug text-ink"
@@ -460,12 +489,16 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
                     {foodMetaText(f)}
                   </span>
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>
 
-        <p className="mt-5 border-t border-line-subtle pt-4 text-[11px] leading-relaxed text-ink-mute">
+        <p className="mt-3 text-[11px] leading-relaxed text-ink-mute">
+          ※おすすめ候補は犬種サイズ・年齢・減量設定とカロリー情報をもとに中立的に抽出しています（詳細・購入リンクにはPRを含みます）。
+        </p>
+
+        <p className="mt-4 border-t border-line-subtle pt-4 text-[11px] leading-relaxed text-ink-mute">
           <strong className="font-bold text-ink-soft">データ出典：</strong>
           各メーカー公式ページの「代謝エネルギー」表示（2026年11月確認）。改定で変動するためパッケージ記載値を優先してください。
         </p>

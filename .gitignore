@@ -5,9 +5,18 @@
 .chrome-*
 live-check.png
 
-# Node
+# Node & Build outputs
 node_modules/
+dist/
+dist-ssr/
+dev-dist/
 npm-debug.log*
+
+# Local env files
+.env
+.env.local
+.env.production
+.env.production.local
 
 # Logs
 *.log

@@ -3,6 +3,7 @@ import type { FoodItem } from '../types/dog';
 export const FOODS: FoodItem[] = [
   {
     id: 'food-1',
+    slug: 'royal-canin-mini-adult',
     brand: 'ロイヤルカナン',
     product: 'ミニ アダルト',
     kcal_per_100g: 393,
@@ -11,9 +12,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://www.royalcanin.com/jp/dogs/products/retail-products/mini-adult-3001',
+    searchKeyword: 'ロイヤルカナン ミニ アダルト',
+    features: ['小型犬成犬向け', '高嗜好性', '皮膚・被毛サポート'],
+    description:
+      '小型犬（成犬時体重10kgまで）の健康な体重維持と嗜好性に配慮した定番の成犬用ドライフードです。393kcal/100gとしっかりしたエネルギー設計のため、小食な子にも向いています。',
   },
   {
     id: 'food-2',
+    slug: 'royal-canin-mini-puppy',
     brand: 'ロイヤルカナン',
     product: 'ミニ パピー',
     kcal_per_100g: 408,
@@ -22,9 +28,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://www.royalcanin.com/jp/dogs/products/retail-products/puppy---mini-3000',
+    searchKeyword: 'ロイヤルカナン ミニ パピー',
+    features: ['小型犬子犬用', '高エネルギー408kcal', '成長期サポート'],
+    description:
+      '生後10ヶ月齢までの小型犬の子犬向けに設計された成長期用フードです。小さな胃でも必要な栄養とエネルギーを効率よく摂れるよう408kcal/100gに設定されています。',
   },
   {
     id: 'food-3',
+    slug: 'royal-canin-mini-adult-8-plus',
     brand: 'ロイヤルカナン',
     product: 'ミニ アダルト 8+',
     kcal_per_100g: 393,
@@ -33,9 +44,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://www.royalcanin.com/jp/dogs/products/retail-products/mini-adult-8+-3002',
+    searchKeyword: 'ロイヤルカナン ミニ アダルト 8+',
+    features: ['8歳以上の小型犬', '活力維持', 'ふやかしやすい粒'],
+    description:
+      '8歳からのシニア期を迎えた小型犬の活力と健康維持をサポートするフードです。成犬時と同様に計量しやすいため、年齢切り替え時の移行がスムーズです。',
   },
   {
     id: 'food-4',
+    slug: 'royal-canin-mini-light-weight-care',
     brand: 'ロイヤルカナン',
     product: 'ミニ ライト ウェイト ケア',
     kcal_per_100g: 323,
@@ -44,9 +60,14 @@ export const FOODS: FoodItem[] = [
     diet: true,
     confidence: 'high',
     source: 'https://www.royalcanin.com/jp/dogs/products/retail-products/mini-light-weight-care-3018',
+    searchKeyword: 'ロイヤルカナン ミニ ライト ウェイト ケア',
+    features: ['減量・体重管理', '低カロリー323kcal', '小型犬用'],
+    description:
+      '太りやすい・減量したい小型犬向けのウェイトケアフードです。323kcal/100gと控えめなカロリーながら満足感に配慮されており、食べる量を極端に減らしたくない子に適しています。',
   },
   {
     id: 'food-5',
+    slug: 'purina-proplan-essential-health-s',
     brand: 'ピュリナ プロプラン',
     product: '成犬用 超小型犬・小型犬 成犬の健康維持をサポート チキン',
     kcal_per_100g: 380,
@@ -55,9 +76,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://purina.nestle.jp/food/dog/proplan-essential-health-s',
+    searchKeyword: 'ピュリナ プロプラン 小型犬 成犬 チキン',
+    features: ['超小型・小型犬', 'チキン主原料', '毎日の健康維持'],
+    description:
+      '生チキンを第一主原料に使い、超小型犬・小型犬の日常的な健康維持に必要な栄養バランスを整えた成犬用フードです。',
   },
   {
     id: 'food-6',
+    slug: 'purina-proplan-optilife-s',
     brand: 'ピュリナ プロプラン',
     product: '成犬用 小型犬 筋肉バランスのサポート チキン',
     kcal_per_100g: 403,
@@ -66,9 +92,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://purina.nestle.jp/food/dog/proplan-optilife-s',
+    searchKeyword: 'ピュリナ プロプラン 小型犬 筋肉バランス',
+    features: ['小型犬成犬', '403kcal/100g', '活動的な子向け'],
+    description:
+      '高めのタンパク質と403kcal/100gのエネルギー設計で、よく動く小型犬の筋肉バランス維持をサポートするドライフードです。',
   },
   {
     id: 'food-7',
+    slug: 'purina-proplan-optilife-ml',
     brand: 'ピュリナ プロプラン',
     product: '成犬用 中型犬・大型犬 筋肉バランスのサポート チキン',
     kcal_per_100g: 400,
@@ -77,9 +108,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://purina.nestle.jp/food/dog/proplan-optilife-ml',
+    searchKeyword: 'ピュリナ プロプラン 中型犬 大型犬 チキン',
+    features: ['中型・大型犬', '400kcal/100g', 'チキン主原料'],
+    description:
+      '中型犬〜大型犬の成犬向けに粒サイズと栄養バランスを調整したチキン主体のドライフードです。',
   },
   {
     id: 'food-8',
+    slug: 'purina-proplan-optiage-s',
     brand: 'ピュリナ プロプラン',
     product: 'シニア犬用 9歳頃からの小型犬 脳と記憶力のサポート チキン',
     kcal_per_100g: 364,
@@ -88,9 +124,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://purina.nestle.jp/food/dog/proplan-optiage-s',
+    searchKeyword: 'ピュリナ プロプラン シニア 9歳 小型犬',
+    features: ['9歳頃〜シニア', '中鎖脂肪酸配合', '364kcal/100g'],
+    description:
+      '9歳頃からのシニア小型犬向けに、脳と記憶力の健康維持にも配慮したシニア専用レシピです。',
   },
   {
     id: 'food-9',
+    slug: 'purina-proplan-immunity-s',
     brand: 'ピュリナ プロプラン',
     product: '子犬用 超小型犬・小型犬 健康的な成長と発達をサポート チキン',
     kcal_per_100g: 390,
@@ -99,9 +140,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://purina.nestle.jp/food/dog/proplan-immunity-s',
+    searchKeyword: 'ピュリナ プロプラン 子犬 超小型犬 小型犬',
+    features: ['超小型・小型子犬', 'DHA配合', '390kcal/100g'],
+    description:
+      '成長期の超小型犬・小型犬の子犬向けに、免疫維持と健やかな発達をサポートする栄養設計の子犬用フードです。',
   },
   {
     id: 'food-10',
+    slug: 'purina-proplan-skincare-s',
     brand: 'ピュリナ プロプラン',
     product: '成犬用 超小型犬・小型犬 皮膚と胃腸の健康ケア サーモン&あじ',
     kcal_per_100g: 380,
@@ -110,9 +156,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://purina.nestle.jp/food/dog/proplan-skincare-s',
+    searchKeyword: 'ピュリナ プロプラン 皮膚 胃腸 サーモン',
+    features: ['魚ベース', '皮膚・胃腸ケア', '380kcal/100g'],
+    description:
+      'サーモンとあじを主原料に使用し、鶏肉が合いにくい子や皮膚・お腹の調子を整えたい小型犬向けに作られたレシピです。',
   },
   {
     id: 'food-11',
+    slug: 'grandeli-adult-irodori-beef',
     brand: 'グラン・デリ',
     product: '成犬用 彩り野菜入りセレクト ビーフ・緑黄色野菜・ささみ・小魚入り',
     kcal_per_100g: 355,
@@ -121,9 +172,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://jp.unicharmpet.com/ja/products/dog/food-grandeli-4520699623886.html',
+    searchKeyword: 'グラン・デリ 成犬用 彩り野菜入りセレクト',
+    features: ['全犬種成犬', '国産小袋タイプ', '355kcal/100g'],
+    description:
+      '小分けパックで鮮度を保ちやすく、ささみ・ビーフ・野菜など食感の違いで食いつきをサポートする全犬種成犬向けフードです。',
   },
   {
     id: 'food-12',
+    slug: 'grandeli-karikari-super-small',
     brand: 'グラン・デリ',
     product: 'カリカリ仕立て 成犬用 食べやすい超小粒',
     kcal_per_100g: 355,
@@ -132,9 +188,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://jp.unicharmpet.com/ja/products/dog/food-grandeli-4520699122150.html',
+    searchKeyword: 'グラン・デリ カリカリ仕立て 食べやすい超小粒',
+    features: ['超小型犬向け', '食べやすい超小粒', '355kcal/100g'],
+    description:
+      '口が小さな超小型犬でも噛みやすい超小粒サイズに仕立てた、カリカリ食感の成犬用総合栄養食です。',
   },
   {
     id: 'food-13',
+    slug: 'grandeli-10-plus-balance',
     brand: 'グラン・デリ',
     product: '10歳以上用 栄養バランスセレクト',
     kcal_per_100g: 350,
@@ -143,9 +204,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://jp.unicharmpet.com/ja/products/dog/food-grandeli-4520699624777.html',
+    searchKeyword: 'グラン・デリ 10歳以上用 栄養バランスセレクト',
+    features: ['10歳〜ハイシニア', '全犬種対応', '350kcal/100g'],
+    description:
+      '10歳以上の高齢犬の消化や食べやすさに配慮した全犬種用シニアフードです。ふっくら粒とカリカリ粒の組み合わせで食いつきにも配慮しています。',
   },
   {
     id: 'food-14',
+    slug: 'grandeli-7-plus-low-fat',
     brand: 'グラン・デリ',
     product: 'カリカリ仕立て 7歳頃からの低脂肪 栄養バランスセレクト（脂肪分約35%カット）',
     kcal_per_100g: 335,
@@ -154,9 +220,14 @@ export const FOODS: FoodItem[] = [
     diet: true,
     confidence: 'high',
     source: 'https://jp.unicharmpet.com/ja/products/dog/food-grandeli-4520699626559.html',
+    searchKeyword: 'グラン・デリ カリカリ仕立て 7歳頃からの低脂肪',
+    features: ['7歳〜低脂肪', '脂肪分約35%カット', '335kcal/100g'],
+    description:
+      '代謝が落ちやすい7歳頃からのシニア犬向けに、脂肪分を約35%カットし335kcal/100gに抑えた体重管理サポートフードです。',
   },
   {
     id: 'food-15',
+    slug: 'grandeli-adult-low-fat',
     brand: 'グラン・デリ',
     product: '成犬用 低脂肪 彩り野菜入りセレクト（脂肪分約25%カット）',
     kcal_per_100g: 340,
@@ -165,9 +236,14 @@ export const FOODS: FoodItem[] = [
     diet: true,
     confidence: 'high',
     source: 'https://jp.unicharmpet.com/ja/products/dog/food-grandeli-4520699626030.html',
+    searchKeyword: 'グラン・デリ 成犬用 低脂肪 彩り野菜入りセレクト',
+    features: ['全犬種ダイエット', '脂肪分約25%カット', '340kcal/100g'],
+    description:
+      '成犬期の体型維持・ゆるやかな減量に向いた低脂肪タイプの全犬種向け総合栄養食です。',
   },
   {
     id: 'food-16',
+    slug: 'aikengenki-adult-beef',
     brand: '愛犬元気',
     product: '成犬用 ビーフ・緑黄色野菜・小魚入り',
     kcal_per_100g: 355,
@@ -176,9 +252,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://jp.unicharmpet.com/ja/products/dog/food-aikengenki-4520699682890.html',
+    searchKeyword: '愛犬元気 成犬用 ビーフ 緑黄色野菜 小魚',
+    features: ['全犬種成犬', '入手しやすい定番', '355kcal/100g'],
+    description:
+      'スーパーやドラッグストアでも入手しやすい定番の成犬用ドライフードです。355kcal/100gと標準的なエネルギー密度で計量しやすいです。',
   },
   {
     id: 'food-17',
+    slug: 'aikengenki-shiba',
     brand: '愛犬元気',
     product: '柴犬用 ビーフ・緑黄色野菜・小魚入り',
     kcal_per_100g: 355,
@@ -187,9 +268,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://jp.unicharmpet.com/ja/products/dog/food-aikengenki-4520699693032.html',
+    searchKeyword: '愛犬元気 柴犬用 ビーフ 緑黄色野菜 小魚',
+    features: ['柴犬向け設計', '中型犬成犬', '355kcal/100g'],
+    description:
+      '柴犬の体格や健康維持に配慮した専用シリーズです。成犬柴犬の標準体重（7〜11kg前後）の給餌量目安を計算しやすい定番フードです。',
   },
   {
     id: 'food-18',
+    slug: 'aikengenki-weight-care',
     brand: '愛犬元気',
     product: '肥満が気になる愛犬用 ビーフ・ささみ・緑黄色野菜・小魚入り',
     kcal_per_100g: 340,
@@ -198,9 +284,14 @@ export const FOODS: FoodItem[] = [
     diet: true,
     confidence: 'high',
     source: 'https://jp.unicharmpet.com/ja/products/dog/food-aikengenki-4520699657966.html',
+    searchKeyword: '愛犬元気 肥満が気になる愛犬用',
+    features: ['体重管理・減量', '全犬種', '340kcal/100g'],
+    description:
+      '体重が増えてきた愛犬や肥満予防のためにカロリーと脂質を抑えた全犬種向けの体重ケアフードです。',
   },
   {
     id: 'food-19',
+    slug: 'aikengenki-puppy',
     brand: '愛犬元気',
     product: '健康に育つ子犬用 チキン・ささみ・緑黄色野菜・小魚入り',
     kcal_per_100g: 370,
@@ -209,9 +300,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://jp.unicharmpet.com/ja/products/dog/food-aikengenki-4520699655405.html',
+    searchKeyword: '愛犬元気 健康に育つ子犬用',
+    features: ['子犬・成長期', '全犬種', '370kcal/100g'],
+    description:
+      '離乳期〜1歳頃までの子犬の骨や筋肉の成長に必要な栄養バランスを備えた全犬種向けパピーフードです。',
   },
   {
     id: 'food-20',
+    slug: 'hills-science-diet-adult-mini-chicken',
     brand: 'ヒルズ',
     product: 'アダルト 小型犬用 チキン（小粒）1〜6歳',
     kcal_per_100g: 370,
@@ -220,9 +316,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://www.hills.co.jp/dog-food/sd-canine-adult-mini-chicken-dry',
+    searchKeyword: 'ヒルズ サイエンスダイエット アダルト 小型犬 チキン',
+    features: ['小型犬1〜6歳', '食べやすい小粒', '370kcal/100g'],
+    description:
+      'サイエンス・ダイエットの小型犬成犬用スタンダードモデルです。消化に配慮した良質な原材料と小粒サイズで日常使いしやすいフードです。',
   },
   {
     id: 'food-21',
+    slug: 'nutro-supremo-toy-adult',
     brand: 'ニュートロ',
     product: 'シュプレモ 超小型犬4kg以下用 成犬用',
     kcal_per_100g: 380,
@@ -231,9 +332,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://store.nutro.jp/products/supremo_d_adult_toy',
+    searchKeyword: 'ニュートロ シュプレモ 超小型犬4kg以下用 成犬用',
+    features: ['4kg以下超小型犬', '自然素材ブレンド', '380kcal/100g'],
+    description:
+      '体重4kg以下の超小型犬の顎の大きさと栄養要求に合わせて作られた自然素材ブレンドの成犬用フードです。',
   },
   {
     id: 'food-22',
+    slug: 'canagan-chicken',
     brand: 'カナガン',
     product: 'カナガンドッグフード チキン',
     kcal_per_100g: 376,
@@ -242,9 +348,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://www.canagan.jp/products/detail/2001',
+    searchKeyword: 'カナガン ドッグフード チキン',
+    features: ['グレインフリー', '全年齢・全犬種', '376kcal/100g'],
+    description:
+      '放し飼いチキンを贅沢に使用したグレインフリー（穀物不使用）・全年齢対応のプレミアムドッグフードです。高タンパク設計のため体重に合わせた計量管理がポイントです。',
   },
   {
     id: 'food-23',
+    slug: 'acana-adult-small-breed',
     brand: 'アカナ',
     product: 'アダルトスモールブリードレシピ',
     kcal_per_100g: 351,
@@ -253,9 +364,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://acana.net/products/adult-small-breed-recipe',
+    searchKeyword: 'アカナ アダルトスモールブリード',
+    features: ['小型犬成犬', '高動物性原料', '351kcal/100g'],
+    description:
+      '新鮮な鶏肉や生魚など動物性原材料を豊富に使いながら、小型犬向けに小粒かつ351kcal/100gにバランス調整されたレシピです。',
   },
   {
     id: 'food-24',
+    slug: 'acana-light-fit',
     brand: 'アカナ',
     product: 'ライト&フィットレシピ',
     kcal_per_100g: 307,
@@ -264,9 +380,14 @@ export const FOODS: FoodItem[] = [
     diet: true,
     confidence: 'high',
     source: 'https://acana.net/products/light-fit-recipe',
+    searchKeyword: 'アカナ ライト&フィット',
+    features: ['減量・低GI', '低カロリー307kcal', '高タンパク設計'],
+    description:
+      '筋肉を維持するための良質なタンパク質を確保しつつ、脂質と炭水化物を抑えて307kcal/100gに仕立てた減量・体重管理向けプレミアムフードです。',
   },
   {
     id: 'food-25',
+    slug: 'orijen-original',
     brand: 'オリジン',
     product: 'オリジン オリジナル',
     kcal_per_100g: 386,
@@ -275,9 +396,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://acana.net/products/orijen-original',
+    searchKeyword: 'オリジン オリジナル ドッグフード',
+    features: ['高動物性タンパク', '全犬種・全年齢', '386kcal/100g'],
+    description:
+      '新鮮・生の鶏肉や七面鳥、魚類を高比率で配合した高タンパク・高栄養密度のドライフードです。少なめのグラム数で満足しやすい傾向があります。',
   },
   {
     id: 'food-26',
+    slug: 'iams-adult-chicken-small',
     brand: 'アイムス',
     product: '成犬用 1歳〜6歳 チキン 小粒',
     kcal_per_100g: 364,
@@ -286,9 +412,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'low',
     source: 'https://ikupet.com/petfood/lineup/pfdum/',
+    searchKeyword: 'アイムス 成犬用 チキン 小粒',
+    features: ['全犬種成犬', '小粒タイプ', '364kcal/100g目安'],
+    description:
+      '小粒で食べやすい成犬向けドライフードです。商品ロットや改定により表記が異なる場合があるため、購入後はパッケージ裏面の代謝エネルギー値をご確認ください。',
   },
   {
     id: 'food-27',
+    slug: 'pedigree-adult-beef-veg',
     brand: 'ペディグリー',
     product: 'ドライ 成犬用 ビーフ&緑黄色野菜入り',
     kcal_per_100g: 350,
@@ -297,9 +428,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'low',
     source: 'https://ikupet.com/petfood/lineup/pfdnm/',
+    searchKeyword: 'ペディグリー ドライ 成犬用 ビーフ 緑黄色野菜',
+    features: ['全犬種成犬', '大袋コスパ◎', '350kcal/100g目安'],
+    description:
+      '中〜大型犬の大袋利用にも選ばれやすい定番フードです。パッケージの表記改定に合わせて袋記載のkcal数で微調整してください。',
   },
   {
     id: 'food-28',
+    slug: 'promanage-puppy',
     brand: 'プロマネージ',
     product: '12ヶ月までの子犬用（パピー）',
     kcal_per_100g: 395,
@@ -308,9 +444,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://promanage-pet.jp/core-products/puppy.html',
+    searchKeyword: 'プロマネージ 12ヶ月までの子犬用 パピー',
+    features: ['12ヶ月まで子犬用', '全犬種', '395kcal/100g'],
+    description:
+      '成長期の子犬に必要な高エネルギー（395kcal/100g）とDHA・カルシウム等をバランス良く配合したパピー専用フードです。',
   },
   {
     id: 'food-29',
+    slug: 'promanage-house',
     brand: 'プロマネージ',
     product: '室内犬用',
     kcal_per_100g: 375,
@@ -319,9 +460,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://promanage-pet.jp/core-products/house.html',
+    searchKeyword: 'プロマネージ 室内犬用 成犬',
+    features: ['室内犬向け', '便臭・皮膚配慮', '375kcal/100g'],
+    description:
+      '室内で過ごす時間の長い日本の成犬のライフスタイルに合わせ、消化吸収や便の状態に配慮して設計されたフードです。',
   },
   {
     id: 'food-30',
+    slug: 'promanage-weightcare',
     brand: 'プロマネージ',
     product: '減量したい犬用',
     kcal_per_100g: 305,
@@ -330,9 +476,14 @@ export const FOODS: FoodItem[] = [
     diet: true,
     confidence: 'high',
     source: 'https://promanage-pet.jp/core-products/weightcare.html',
+    searchKeyword: 'プロマネージ 減量したい犬用',
+    features: ['減量特化305kcal', '全犬種', '満足感サポート'],
+    description:
+      '305kcal/100gという低カロリー設計で、減量中でもごはんの量（g）をしっかり確保しやすいダイエットサポートフードです。',
   },
   {
     id: 'food-31',
+    slug: 'promanage-neutered',
     brand: 'プロマネージ',
     product: '避妊・去勢している犬用',
     kcal_per_100g: 340,
@@ -341,9 +492,14 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://promanage-pet.jp/core-products/neuterd.html',
+    searchKeyword: 'プロマネージ 避妊・去勢している犬用',
+    features: ['避妊・去勢後', '340kcal/100g', '太りやすい体質対策'],
+    description:
+      '避妊・去勢後に必要カロリーが下がりやすい成犬向けに、340kcal/100gと控えめなエネルギー密度で設計されたフードです。',
   },
   {
     id: 'food-32',
+    slug: 'promanage-senior-house',
     brand: 'プロマネージ',
     product: '7歳からの室内犬用',
     kcal_per_100g: 360,
@@ -352,9 +508,17 @@ export const FOODS: FoodItem[] = [
     diet: false,
     confidence: 'high',
     source: 'https://promanage-pet.jp/core-products/senior-house.html',
+    searchKeyword: 'プロマネージ 7歳からの室内犬用',
+    features: ['7歳〜室内シニア', '全犬種', '360kcal/100g'],
+    description:
+      '7歳からの室内飼いシニア犬向けに、消化しやすさと関節・活力維持に配慮したバランスの良い高齢犬用フードです。',
   },
 ];
 
 export function foodById(id: string): FoodItem | null {
   return FOODS.find((f) => f.id === id) ?? null;
+}
+
+export function foodBySlug(slug: string): FoodItem | null {
+  return FOODS.find((f) => f.slug === slug) ?? null;
 }

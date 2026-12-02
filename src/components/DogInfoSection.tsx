@@ -556,7 +556,7 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
                       : 'bg-mint-soft text-mint'
                   }`}
                 >
-                  <span className="tabular-nums leading-relaxed">
+                  <span suppressHydrationWarning className="tabular-nums leading-relaxed">
                     目標日 {custom.targetDate.getFullYear()}年
                     {custom.targetDate.getMonth() + 1}月
                     {custom.targetDate.getDate()}日頃

@@ -1,0 +1,322 @@
+import React from 'react';
+import { ExternalLink, Mail } from 'lucide-react';
+import { getSiteUrl, SITE_CONFIG } from '../config/site';
+import { AppLink } from '../lib/router';
+
+function Breadcrumb({ current }: { current: string }) {
+  return (
+    <nav aria-label="パンくずリスト" className="text-xs font-medium text-ink-mute">
+      <ol className="flex flex-wrap items-center gap-1.5">
+        <li>
+          <AppLink to="/" className="hover:text-accent hover:underline">
+            ホーム
+          </AppLink>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li className="font-bold text-ink-soft">{current}</li>
+      </ol>
+    </nav>
+  );
+}
+
+export const PrivacyPage: React.FC = () => {
+  return (
+    <main className="mx-auto max-w-[860px] px-4 pt-8 pb-6 sm:px-6">
+      <Breadcrumb current="プライバシーポリシー" />
+
+      <article className="mt-4 space-y-6 rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.05)]">
+        <header className="border-b border-line-subtle pb-4">
+          <h1 className="font-display text-2xl font-extrabold text-ink">
+            プライバシーポリシー
+          </h1>
+          <p className="mt-1.5 text-xs text-ink-mute">
+            最終更新日：2026年12月3日 · {SITE_CONFIG.siteName}
+          </p>
+        </header>
+
+        <section className="space-y-2 text-sm leading-relaxed text-ink-soft">
+          <h2 className="font-display text-base font-extrabold text-ink">
+            1. 計算入力データおよび体重記録の取り扱い
+          </h2>
+          <p>
+            当サイト（{SITE_CONFIG.siteName}）において、愛犬のプロフィール情報（名前、犬種、体重、目標体重、フード・おやつ設定、体重記録ログ等）は、利用者のブラウザ内の保存領域（localStorage）にのみ保存されます。これらの入力データが当サイトのサーバーへ送信・収集されることはありません。
+          </p>
+        </section>
+
+        <section className="space-y-2 text-sm leading-relaxed text-ink-soft">
+          <h2 className="font-display text-base font-extrabold text-ink">
+            2. 広告の配信について（Google AdSense）
+          </h2>
+          <p>
+            当サイトでは、第三者配信の広告サービス（Google AdSense）を利用する場合があります。Google などの第三者配信事業者は、ユーザーの興味に応じた広告（パーソナライズ広告）を表示するために Cookie（DoubleClick Cookie 等）を使用することがあります。
+          </p>
+          <p>
+            ユーザーは{' '}
+            <a
+              href="https://adssettings.google.com/authenticated"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-accent-deep underline"
+            >
+              Google 広告設定
+            </a>{' '}
+            にアクセスすることで、パーソナライズ広告を無効にできます。また、{' '}
+            <a
+              href="https://www.aboutads.info/choices/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-accent-deep underline"
+            >
+              www.aboutads.info
+            </a>{' '}
+            にて第三者配信事業者がパーソナライズ広告の掲載に Cookie を使用しないよう設定することも可能です。
+          </p>
+        </section>
+
+        <section className="space-y-2 text-sm leading-relaxed text-ink-soft">
+          <h2 className="font-display text-base font-extrabold text-ink">
+            3. アフィリエイトプログラムについて
+          </h2>
+          <p>
+            当サイトは、Amazon.co.jp を宣伝しリンクすることによってサイトが紹介料を獲得できる手段を提供することを目的に設定されたアフィリエイトプログラムである「Amazonアソシエイト・プログラム」の参加者です。また、楽天アフィリエイト、Yahoo!ショッピング（バリューコマース）、その他各種ASP（A8.net、もしもアフィリエイト、afb 等）のアフィリエイトプログラムに参加する場合があります。
+          </p>
+          <p>
+            各プログラムにおいて、リンク経由での商品購入状況の確認のために Cookie が利用されることがありますが、これによって当サイト運営者が個人の氏名・住所等の個人情報を取得することはありません。
+          </p>
+        </section>
+
+        <section className="space-y-2 text-sm leading-relaxed text-ink-soft">
+          <h2 className="font-display text-base font-extrabold text-ink">
+            4. アクセス解析ツールについて
+          </h2>
+          <p>
+            当サイトでは、サイトの利用状況の把握とサービス改善のため、Google Analytics 等のアクセス解析ツールを利用する場合があります。これらのツールはトラフィックデータの収集のために Cookie を使用することがありますが、データは匿名で収集されており、個人を特定するものではありません。Cookie を無効にすることで収集を拒否できます。
+          </p>
+        </section>
+
+        <section className="space-y-2 text-sm leading-relaxed text-ink-soft">
+          <h2 className="font-display text-base font-extrabold text-ink">
+            5. プライバシーポリシーの変更およびお問い合わせ
+          </h2>
+          <p>
+            本ポリシーの内容は法令の改正や運営方針の変更に応じて適宜見直し・改定されることがあります。個人情報や本ポリシーに関するお問い合わせは、
+            <AppLink to="/contact/" className="font-bold text-accent-deep underline">
+              お問い合わせページ
+            </AppLink>
+            よりご連絡ください。
+          </p>
+        </section>
+      </article>
+    </main>
+  );
+};
+
+export const DisclaimerPage: React.FC = () => {
+  return (
+    <main className="mx-auto max-w-[860px] px-4 pt-8 pb-6 sm:px-6">
+      <Breadcrumb current="免責事項・広告（PR）表記" />
+
+      <article className="mt-4 space-y-6 rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.05)]">
+        <header className="border-b border-line-subtle pb-4">
+          <h1 className="font-display text-2xl font-extrabold text-ink">
+            免責事項・広告（PR）表記
+          </h1>
+          <p className="mt-1.5 text-xs text-ink-mute">
+            最終更新日：2026年12月3日 · {SITE_CONFIG.siteName}
+          </p>
+        </header>
+
+        <section className="space-y-2 text-sm leading-relaxed text-ink-soft">
+          <h2 className="font-display text-base font-extrabold text-ink">
+            1. 景品表示法に基づく広告（PR）表記および中立性について
+          </h2>
+          <p>
+            当サイト内のドッグフード紹介リンク・ショップリンク（「Amazonで見る」「楽天市場で見る」「Yahoo!で見る」「公式サイト」等）およびディスプレイ広告枠には、アフィリエイト広告・広告配信（PR）が含まれます。
+          </p>
+          <p>
+            ただし、カロリー計算式・体重プラン・おすすめフード候補の抽出ロジックは、WSAVA / AAHA / OSU VMC の栄養基準および各メーカー公表の代謝エネルギー値に基づき、広告収益の有無に関わらず中立に算出しています。
+          </p>
+        </section>
+
+        <section className="space-y-2 text-sm leading-relaxed text-ink-soft">
+          <h2 className="font-display text-base font-extrabold text-ink">
+            2. 獣医療行為ではない旨の免責事項
+          </h2>
+          <p>
+            当サイトが提供するカロリー計算結果、給餌量、減量・増量ペース、および解説情報は一般的な栄養管理の目安であり、獣医師による診断・治療・医療上のアドバイスに代わるものではありません。
+          </p>
+          <p>
+            持病（腎臓病、膵炎、糖尿病、アレルギー等）がある犬、療法食を使用中の犬、妊娠・授乳中の犬、急激な体重変化がある犬については、必ずかかりつけの獣医師にご相談のうえ食事内容を決定してください。
+          </p>
+        </section>
+
+        <section className="space-y-2 text-sm leading-relaxed text-ink-soft">
+          <h2 className="font-display text-base font-extrabold text-ink">
+            3. 掲載データ・外部リンク先の免責
+          </h2>
+          <p>
+            掲載している市販ドッグフードの代謝エネルギーや犬種情報は2026年11月時点の調査に基づいていますが、メーカーによる商品リニューアルやレシピ改定により数値が変動することがあります。実際にご使用の際は、お手元のパッケージ記載値を優先してください。
+          </p>
+          <p>
+            当サイトから外部リンク・バナー等によって移動された先のサイトで提供される情報、商品価格、在庫状況、サービス内容について、当サイトは一切の責任を負いません。
+          </p>
+        </section>
+      </article>
+    </main>
+  );
+};
+
+export const AboutPage: React.FC = () => {
+  const siteUrl = getSiteUrl() || '（独自ドメイン設定時に自動表示）';
+
+  return (
+    <main className="mx-auto max-w-[860px] px-4 pt-8 pb-6 sm:px-6">
+      <Breadcrumb current="運営者情報" />
+
+      <article className="mt-4 space-y-6 rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.05)]">
+        <header className="border-b border-line-subtle pb-4">
+          <h1 className="font-display text-2xl font-extrabold text-ink">
+            運営者情報
+          </h1>
+        </header>
+
+        <dl className="divide-y divide-line-subtle text-sm">
+          <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[180px_1fr]">
+            <dt className="font-bold text-ink-mute">サイト名</dt>
+            <dd className="font-bold text-ink">{SITE_CONFIG.siteName}</dd>
+          </div>
+          <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[180px_1fr]">
+            <dt className="font-bold text-ink-mute">運営者</dt>
+            <dd className="font-bold text-ink">{SITE_CONFIG.operatorName}</dd>
+          </div>
+          <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[180px_1fr]">
+            <dt className="font-bold text-ink-mute">サイトURL</dt>
+            <dd className="break-all font-numeral text-ink-soft">{siteUrl}</dd>
+          </div>
+          <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[180px_1fr]">
+            <dt className="font-bold text-ink-mute">サイトの目的</dt>
+            <dd className="leading-relaxed text-ink-soft">
+              愛犬の犬種・体重・おやつ・フードのカロリーを踏まえた「毎日計量しやすいごはん量」を誰でも迷わず算出でき、健康的な体重管理をサポートすることを目的としています。
+            </dd>
+          </div>
+          <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[180px_1fr]">
+            <dt className="font-bold text-ink-mute">データ確認方針</dt>
+            <dd className="leading-relaxed text-ink-soft">
+              エネルギー算出は WSAVA Global Nutrition Guidelines・Ohio State University VMC・AAHA 2014 Weight Management Guidelines を参照し、フードカロリーは各メーカー公式ページの公表値を確認して掲載しています。
+            </dd>
+          </div>
+          <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[180px_1fr]">
+            <dt className="font-bold text-ink-mute">お問い合わせ</dt>
+            <dd>
+              <AppLink to="/contact/" className="font-bold text-accent-deep underline">
+                お問い合わせページへ
+              </AppLink>
+            </dd>
+          </div>
+        </dl>
+      </article>
+    </main>
+  );
+};
+
+export const ContactPage: React.FC = () => {
+  const { contactFormUrl, contactEmail } = SITE_CONFIG;
+
+  return (
+    <main className="mx-auto max-w-[860px] px-4 pt-8 pb-6 sm:px-6">
+      <Breadcrumb current="お問い合わせ" />
+
+      <article className="mt-4 space-y-6 rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.05)]">
+        <header className="border-b border-line-subtle pb-4">
+          <h1 className="font-display text-2xl font-extrabold text-ink">
+            お問い合わせ
+          </h1>
+          <p className="mt-2 text-sm text-ink-soft">
+            掲載フードデータの修正連絡、追加してほしいドッグフードのリクエスト、広告掲載・不具合のご連絡などを受け付けています。
+          </p>
+        </header>
+
+        <section className="space-y-4">
+          {contactFormUrl ? (
+            <a
+              href={contactFormUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-accent/25 hover:bg-accent-hover transition-colors"
+            >
+              お問い合わせフォームを開く
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+          ) : null}
+
+          {contactEmail ? (
+            <div className="rounded-2xl border border-line bg-surface-soft p-4">
+              <p className="text-xs font-bold text-ink-mute">メールでのご連絡</p>
+              <a
+                href={`mailto:${contactEmail}`}
+                className="mt-1 inline-flex items-center gap-2 font-numeral text-sm font-bold text-accent-deep hover:underline"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                {contactEmail}
+              </a>
+            </div>
+          ) : null}
+
+          {!contactFormUrl && !contactEmail && (
+            <div className="rounded-2xl border border-amber-brand/30 bg-amber-soft p-4 text-xs leading-relaxed text-amber-brand">
+              <strong className="font-bold">運営者設定メモ：</strong>
+              公開前に環境変数 <code className="font-mono font-bold">VITE_CONTACT_FORM_URL</code>（Googleフォーム等）または{' '}
+              <code className="font-mono font-bold">VITE_CONTACT_EMAIL</code> を設定すると、ここにお問い合わせ窓口のボタン／メールアドレスが表示されます。
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-2xl bg-surface-soft p-5 text-xs leading-relaxed text-ink-soft">
+          <h2 className="font-display text-sm font-extrabold text-ink">
+            ご連絡にあたってのお願い
+          </h2>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5">
+            <li>ペットの体調不良や治療に関する個別のご相談にはお答えできません。かかりつけの動物病院を受診してください。</li>
+            <li>フード数値の修正をご連絡いただく際は、メーカー名・商品名・公式URL等を添えていただけますと確認がスムーズです。</li>
+          </ul>
+        </section>
+      </article>
+    </main>
+  );
+};
+
+export const NotFoundPage: React.FC = () => {
+  return (
+    <main className="mx-auto max-w-[720px] px-4 py-16 text-center sm:px-6">
+      <div className="rounded-3xl border border-line bg-surface p-8 shadow-[0_8px_24px_rgba(68,42,24,0.05)]">
+        <p className="font-numeral text-4xl font-extrabold text-accent">404</p>
+        <h1 className="mt-2 font-display text-xl font-extrabold text-ink">
+          お探しのページが見つかりませんでした
+        </h1>
+        <p className="mt-2 text-sm text-ink-soft">
+          URLが変更されたか、ページが移動した可能性があります。
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <AppLink
+            to="/"
+            className="rounded-2xl bg-accent px-5 py-2.5 text-xs font-bold text-white hover:bg-accent-hover transition-colors"
+          >
+            計算機トップへ戻る
+          </AppLink>
+          <AppLink
+            to="/breeds/"
+            className="rounded-2xl border-2 border-line bg-surface px-4 py-2.5 text-xs font-bold text-ink hover:bg-surface-soft transition-colors"
+          >
+            犬種別一覧
+          </AppLink>
+          <AppLink
+            to="/foods/"
+            className="rounded-2xl border-2 border-line bg-surface px-4 py-2.5 text-xs font-bold text-ink hover:bg-surface-soft transition-colors"
+          >
+            フード一覧
+          </AppLink>
+        </div>
+      </div>
+    </main>
+  );
+};

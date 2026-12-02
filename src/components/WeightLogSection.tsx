@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Trash2, Plus } from 'lucide-react';
 import { fmtKg, isoToDate, round, safeNum, todayISO } from '../lib/calc';
 import type { DogProfile, WeightLogEntry } from '../types/dog';
@@ -14,9 +14,13 @@ export const WeightLogSection: React.FC<WeightLogSectionProps> = ({
   onChange,
   onNotify,
 }) => {
-  const [date, setDate] = useState(todayISO);
+  const [date, setDate] = useState('');
   const [weightInput, setWeightInput] = useState('');
   const [showAllLogs, setShowAllLogs] = useState(false);
+
+  useEffect(() => {
+    setDate((prev) => prev || todayISO());
+  }, []);
 
   const entries = useMemo(
     () => profile.log.slice().sort((a, b) => a.date.localeCompare(b.date)),

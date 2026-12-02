@@ -1,58 +1,90 @@
 import React from 'react';
+import { AppLink, useRouter } from '../lib/router';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface TopBarProps {
-  onCopyFallback: () => void;
+  onCopyFallback?: () => void;
 }
 
+const NAV_ITEMS = [
+  { to: '/', label: '計算機' },
+  { to: '/breeds/', label: '犬種別目安' },
+  { to: '/foods/', label: 'フード一覧' },
+  { to: '/guide/', label: '計算ガイド' },
+] as const;
+
 export const TopBar: React.FC<TopBarProps> = ({ onCopyFallback }) => {
+  const { pathname } = useRouter();
+
+  const isActive = (to: string) => {
+    if (to === '/') return pathname === '/';
+    return pathname === to || pathname.startsWith(to);
+  };
+
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/88 backdrop-blur-md no-print">
-      <div className="mx-auto flex h-16 max-w-[1160px] items-center justify-between gap-8 px-4 sm:px-6">
-        <a
-          href="#top"
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md no-print">
+      <div className="mx-auto flex h-16 max-w-[1160px] items-center justify-between gap-4 px-4 sm:px-6">
+        <AppLink
+          to="/"
           className="font-display text-lg font-extrabold tracking-tight text-ink whitespace-nowrap shrink-0"
         >
-          わんごはん<span className="text-accent">計算機</span>
-        </a>
+          しっぽごはん<span className="text-accent">計算機</span>
+        </AppLink>
 
         <nav
-          aria-label="ページ内メニュー"
-          className="hidden items-center gap-7 text-sm font-bold text-ink-soft md:flex"
+          aria-label="メインナビゲーション"
+          className="hidden items-center gap-6 text-sm font-bold md:flex"
         >
-          <a
-            href="#dog-section"
-            className="whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-accent hover:underline underline-offset-8 decoration-2"
-          >
-            愛犬情報
-          </a>
-          <a
-            href="#food-section"
-            className="whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-accent hover:underline underline-offset-8 decoration-2"
-          >
-            フード
-          </a>
-          <a
-            href="#treat-section"
-            className="whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-accent hover:underline underline-offset-8 decoration-2"
-          >
-            おやつ
-          </a>
-          <a
-            href="#log-section"
-            className="whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-accent hover:underline underline-offset-8 decoration-2"
-          >
-            体重きろく
-          </a>
+          {NAV_ITEMS.map((item) => {
+            const active = isActive(item.to);
+            return (
+              <AppLink
+                key={item.to}
+                to={item.to}
+                aria-current={active ? 'page' : undefined}
+                className={`whitespace-nowrap shrink-0 transition-colors duration-150 underline-offset-8 decoration-2 ${
+                  active
+                    ? 'text-accent underline'
+                    : 'text-ink-soft hover:text-accent hover:underline'
+                }`}
+              >
+                {item.label}
+              </AppLink>
+            );
+          })}
         </nav>
 
         <div className="shrink-0">
           <PWAInstallButton
-            onInstalledFallbackClick={onCopyFallback}
+            onInstalledFallbackClick={pathname === '/' ? onCopyFallback : undefined}
             fallbackLabel="結果をコピー"
           />
         </div>
       </div>
+
+      {/* Mobile Compact Nav */}
+      <nav
+        aria-label="モバイルナビゲーション"
+        className="flex items-center gap-1.5 overflow-x-auto border-t border-line-subtle px-4 py-2 md:hidden"
+      >
+        {NAV_ITEMS.map((item) => {
+          const active = isActive(item.to);
+          return (
+            <AppLink
+              key={item.to}
+              to={item.to}
+              aria-current={active ? 'page' : undefined}
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                active
+                  ? 'bg-accent-soft text-accent-deep'
+                  : 'text-ink-soft hover:bg-surface-soft hover:text-ink'
+              }`}
+            >
+              {item.label}
+            </AppLink>
+          );
+        })}
+      </nav>
     </header>
   );
 };

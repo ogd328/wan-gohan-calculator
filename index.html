@@ -3,26 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>わんごはん計算機｜愛犬の体重管理とフード・おやつ給与量</title>
+  <!--app-head-start-->
+  <title>しっぽごはん計算機｜愛犬の体重管理とフード・おやつ給与量</title>
   <meta
     name="description"
     content="愛犬の犬種（純血種・ミックス犬）・現在体重・目標体重から1日にあげていいフード量（1〜4回食）とおやつ上限（10%ルール）を計算。多頭飼い切替・市販フード32商品検索・体重記録グラフ・オフラインPWA対応。"
   />
 
-  <!-- PWA & Mobile Meta -->
-  <meta name="theme-color" content="#FBF9F6" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="わんごはん計算機" />
-  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-
   <!-- OpenGraph -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ja_JP" />
-  <meta property="og:site_name" content="わんごはん計算機" />
-  <meta property="og:title" content="わんごはん計算機｜愛犬の体重管理とフード・おやつ給与量" />
+  <meta property="og:site_name" content="しっぽごはん計算機" />
+  <meta property="og:title" content="しっぽごはん計算機｜愛犬の体重管理とフード・おやつ給与量" />
   <meta
     property="og:description"
     content="愛犬の犬種（純血種・ミックス犬）・体重・目標体重から1日のフード量とおやつ上限を計算。多頭飼い切替・32商品検索・体重グラフ対応。"
@@ -34,28 +26,20 @@
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="わんごはん計算機｜愛犬の体重管理とフード・おやつ給与量" />
+  <meta name="twitter:title" content="しっぽごはん計算機｜愛犬の体重管理とフード・おやつ給与量" />
   <meta
     name="twitter:description"
     content="愛犬の体重と目標から1日の適正カロリー・フード量・おやつ上限を簡単計算。多頭飼い・32商品検索・体重グラフつき。"
   />
   <meta name="twitter:image" content="/og-image.png" />
 
-  <!-- Typography: M PLUS Rounded 1c + Outfit + Noto Sans JP -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Outfit:wght@600;700;800&display=swap"
-    rel="stylesheet"
-  />
-
   <!-- Schema.org Structured Data (JSON-LD) -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "わんごはん計算機",
-      "alternateName": "Wan-Gohan Calculator",
+      "name": "しっぽごはん計算機",
+      "alternateName": "Shippo-Gohan Calculator",
       "applicationCategory": "LifestyleApplication",
       "operatingSystem": "All",
       "inLanguage": "ja",
@@ -67,9 +51,27 @@
       }
     }
   </script>
+  <!--app-head-end-->
+
+  <!-- PWA & Mobile Meta -->
+  <meta name="theme-color" content="#FBF9F6" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="しっぽごはん計算機" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+  <!-- Typography: M PLUS Rounded 1c + Outfit + Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Outfit:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root"><!--app-html--></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
