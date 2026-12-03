@@ -2,9 +2,26 @@ import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import App from './App';
 import { getSiteUrl, SITE_CONFIG } from './config/site';
+import { getNamedBreeds } from './data/breeds';
+import { getNamedCatBreeds } from './data/catBreeds';
+import { CAT_FOODS } from './data/catFoods';
+import { FOODS } from './data/foods';
 import { getAllStaticRoutes, getPageMeta, splitUrl } from './lib/router';
 
 export { getAllStaticRoutes };
+
+export function getAiSeoCatalog() {
+  return {
+    siteUrl: getSiteUrl(),
+    siteName: SITE_CONFIG.siteName,
+    operatorName: SITE_CONFIG.operatorName,
+    contactEmail: SITE_CONFIG.contactEmail,
+    breeds: getNamedBreeds(),
+    catBreeds: getNamedCatBreeds(),
+    foods: FOODS,
+    catFoods: CAT_FOODS,
+  };
+}
 
 function escapeAttr(str: string): string {
   return str
@@ -60,6 +77,10 @@ export function render(url: string) {
     const json = JSON.stringify(ld).replace(/<\/script/gi, '<\\/script');
     lines.push(`<script type="application/ld+json">${json}</script>`);
   }
+
+  const llmsHref = `${getSiteUrl().replace(/&/g, '&amp;').replace(/"/g, '&quot;')}/llms.txt`;
+  lines.push(`<link rel="alternate" type="text/plain" title="LLMs.txt" href="${llmsHref}" />`);
+  lines.push('<script defer src="/webmcp.js"></script>');
 
   if (SITE_CONFIG.adsense.clientId) {
     lines.push(

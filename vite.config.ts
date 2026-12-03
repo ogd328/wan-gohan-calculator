@@ -26,10 +26,10 @@ export default defineConfig({
       ],
       manifest: {
         id: '/',
-        name: 'しっぽごはん計算機｜愛犬の体重管理とフード・おやつ量',
+        name: 'しっぽごはん計算機｜愛犬・愛猫の体重管理とフード・おやつ量',
         short_name: 'しっぽごはん計算機',
         description:
-          '愛犬の犬種（純血種・ミックス犬）・体重・目標体重から1日の適正カロリー、フード給与量、おやつ上限を計算し、体重推移を記録できるWebアプリ。',
+          '犬種・猫種・体重・目標体重から1日の適正カロリー、フード給与量、おやつ上限を計算し、体重推移を記録できるWebアプリ。',
         theme_color: '#FBF9F6',
         background_color: '#FBF9F6',
         display: 'standalone',
@@ -60,7 +60,7 @@ export default defineConfig({
       workbox: {
         navigateFallback: null,
         globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2}'],
-        globIgnores: ['**/ads.txt', '**/robots.txt', '**/sitemap.xml', '**/404.html'],
+        globIgnores: ['**/ads.txt', '**/robots.txt', '**/sitemap.xml', '**/404.html', '**/llms.txt', '**/webmcp.js'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
