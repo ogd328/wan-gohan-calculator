@@ -67,6 +67,7 @@ export interface TreatItem {
   kcalPiece: number;
   kcal100: number;
   gramPiece: number;
+  giveCount?: number | null;
 }
 
 export interface WeightLogEntry {
@@ -113,6 +114,8 @@ export interface TreatCalcResult {
   perPiece: number;
   pieces: number | null;
   kcal: number;
+  giveCount: number | null;
+  givenKcal: number;
 }
 
 export type PaceSafetyStatus = 'gentle' | 'safe' | 'too_fast';
@@ -157,6 +160,10 @@ export interface CalcValidResult {
   treatLimit: number;
   treatResults: TreatCalcResult[];
   treatBudget: number;
+  isCustomTreatMode: boolean;
+  treatPct: number;
+  foodPct: number;
+  totalGivenTreatKcal: number;
   perPiece: number;
   pieces: number | null;
   treatKcalUsed: number;

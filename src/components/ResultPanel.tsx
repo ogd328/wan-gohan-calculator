@@ -143,7 +143,15 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
       `増量中の給与カロリー：${fmtInt(calc.allowance)} kcal（目標体重の維持カロリー × 1.15）`
     );
   }
-  detailLines.push(`おやつ上限（10%）：${fmtInt(calc.treatLimit)} kcal`);
+  if (calc.isCustomTreatMode) {
+    detailLines.push(
+      `おやつ調整合計：${fmtInt(calc.treatBudget)} kcal（1日の約${calc.treatPct}% · 10%目安 ${fmtInt(
+        calc.treatLimit
+      )} kcal）`
+    );
+  } else {
+    detailLines.push(`おやつ上限（10%）：${fmtInt(calc.treatLimit)} kcal`);
+  }
   if (calc.wetKcalUsed > 0) {
     detailLines.push(
       `ウェット併用：1日 ${fmtInt(calc.wetGrams)}g（${fmtInt(calc.wetKcalUsed)} kcal 差し引き）`
@@ -157,9 +165,20 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
     );
   }
   activeTreats.forEach(({ r, name }) => {
-    detailLines.push(
-      `${name}：1個 ${fmt(r.perPiece, 1)} kcal → 上限 ${r.pieces} 個`
-    );
+    if (calc.isCustomTreatMode) {
+      detailLines.push(
+        r.giveCount !== null
+          ? `${name}：${r.giveCount}個（約${fmtInt(r.givenKcal)} kcal · 1個 ${fmt(
+              r.perPiece,
+              1
+            )} kcal）`
+          : `${name}：未指定（1個 ${fmt(r.perPiece, 1)} kcal · 10%上限 ${r.pieces} 個）`
+      );
+    } else {
+      detailLines.push(
+        `${name}：1個 ${fmt(r.perPiece, 1)} kcal → 上限 ${r.pieces} 個`
+      );
+    }
   });
   if (calc.bagDays !== null) {
     detailLines.push(`フード残り：${fmtInt(calc.bag)} g → 約${calc.bagDays}日分`);
@@ -172,8 +191,10 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
     );
   }
 
-  const foodKcalShare = Math.max(0, Math.round(calc.allowance - calc.treatLimit));
-  const treatKcalShare = Math.round(calc.treatLimit);
+  const treatKcalShare = Math.round(
+    calc.isCustomTreatMode ? calc.treatBudget : calc.treatLimit
+  );
+  const foodKcalShare = Math.max(0, Math.round(calc.allowance - treatKcalShare));
   const selectedFood = isCat
     ? catFoodById(profile.foodId)
     : foodById(profile.foodId);
@@ -221,25 +242,34 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
           </span>
         </div>
 
-        {/* 90/10 配分ビジュアルバー */}
+        {/* 配分ビジュアルバー */}
         <div className="mt-5">
           <div
             className="flex h-2.5 w-full overflow-hidden rounded-full bg-surface shadow-inner"
             aria-hidden="true"
           >
-            <div className="h-full bg-mint" style={{ width: '90%' }} />
-            <div className="h-full bg-accent-bright" style={{ width: '10%' }} />
+            <div className="h-full bg-mint transition-all duration-200" style={{ width: `${calc.foodPct}%` }} />
+            <div
+              className={`h-full transition-all duration-200 ${
+                calc.treatPct > 20 ? 'bg-amber-brand' : 'bg-accent-bright'
+              }`}
+              style={{ width: `${calc.treatPct}%` }}
+            />
           </div>
           <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-ink-soft">
             <span className="tabular-nums">
-              主食 90% ·{' '}
+              主食 {calc.foodPct}% ·{' '}
               <strong className="font-numeral font-bold text-mint">
                 {fmtInt(foodKcalShare)} kcal
               </strong>
             </span>
             <span className="tabular-nums">
-              おやつ上限 10% ·{' '}
-              <strong className="font-numeral font-bold text-accent-deep">
+              {calc.isCustomTreatMode ? `おやつ ${calc.treatPct}%` : 'おやつ上限 10%'} ·{' '}
+              <strong
+                className={`font-numeral font-bold ${
+                  calc.treatPct > 20 ? 'text-amber-brand' : 'text-accent-deep'
+                }`}
+              >
                 {fmtInt(treatKcalShare)} kcal
               </strong>
             </span>
@@ -262,9 +292,17 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
               <span className="text-xs font-bold text-ink-soft">g/日</span>
             </div>
             <span className="mt-1 block text-[10.5px] text-ink-mute">
-              {calc.wetKcalUsed > 0
-                ? 'ウェット・おやつ上限込み'
-                : 'おやつ上限込み'}
+              {calc.isCustomTreatMode
+                ? calc.treatBudget === 0
+                  ? calc.wetKcalUsed > 0
+                    ? 'ウェット込み・おやつなし'
+                    : 'おやつなし'
+                  : `${calc.wetKcalUsed > 0 ? 'ウェット・' : ''}おやつ${fmtInt(
+                      calc.treatBudget
+                    )}kcal差引`
+                : calc.wetKcalUsed > 0
+                  ? 'ウェット・おやつ上限込み'
+                  : 'おやつ上限込み'}
             </span>
           </div>
 
@@ -328,9 +366,13 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
                   おやつ：{name}
                 </dt>
                 <dd className="font-numeral tabular-nums text-right font-bold text-ink shrink-0">
-                  {r.pieces === 0
-                    ? '1個で上限超え'
-                    : `${r.pieces}個まで (${fmt(r.perPiece, 1)}kcal)`}
+                  {calc.isCustomTreatMode
+                    ? r.giveCount !== null
+                      ? `${r.giveCount}個 (${fmtInt(r.givenKcal)}kcal)`
+                      : `未指定 (10%目安${r.pieces}個)`
+                    : r.pieces === 0
+                      ? '1個で上限超え'
+                      : `${r.pieces}個まで (${fmt(r.perPiece, 1)}kcal)`}
                 </dd>
               </div>
             ))

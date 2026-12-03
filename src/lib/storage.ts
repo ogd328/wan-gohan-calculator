@@ -45,6 +45,7 @@ export function createTreat(partial?: Partial<TreatItem>): TreatItem {
     kcalPiece: 10,
     kcal100: 350,
     gramPiece: 5,
+    giveCount: null,
     ...partial,
   };
 }
@@ -173,6 +174,10 @@ function sanitizeTreats(raw: unknown): TreatItem[] {
         typeof t.gramPiece === 'number' && Number.isFinite(t.gramPiece)
           ? t.gramPiece
           : 5,
+      giveCount:
+        typeof t.giveCount === 'number' && Number.isFinite(t.giveCount) && t.giveCount >= 0
+          ? Math.min(99, Math.floor(t.giveCount))
+          : null,
     }));
   return parsed.length ? parsed : [createTreat()];
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Minus, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { fmtInt, round, treatPerPiece } from '../lib/calc';
 import { createTreat } from '../lib/storage';
 import type { CalcResult, DogProfile, TreatItem } from '../types/dog';
@@ -35,6 +35,12 @@ export const TreatSection: React.FC<TreatSectionProps> = ({
     onChange({ treats: profile.treats.filter((t) => t.id !== id) });
   };
 
+  const handleResetTreatCounts = () => {
+    onChange({
+      treats: profile.treats.map((t) => ({ ...t, giveCount: null })),
+    });
+  };
+
   return (
     <section
       id="treat-section"
@@ -49,7 +55,7 @@ export const TreatSection: React.FC<TreatSectionProps> = ({
             手持ちのおやつ
           </h2>
           <p className="text-xs text-ink-mute">
-            1日の10%以内で、あと何個あげていいか計算します
+            10%上限の目安確認や、あげる個数を指定してごはん量を自動調整できます
           </p>
         </div>
       </div>
@@ -58,7 +64,14 @@ export const TreatSection: React.FC<TreatSectionProps> = ({
         {profile.treats.map((t, i) => {
           const per = treatPerPiece(t);
           const result = calc.valid ? calc.treatResults[i] : undefined;
-          const isOver = Boolean(result && result.perPiece > 0 && result.pieces === 0);
+          const currentCount =
+            typeof t.giveCount === 'number' && Number.isFinite(t.giveCount)
+              ? t.giveCount
+              : null;
+          const isAutoMode = !(calc.valid && calc.isCustomTreatMode);
+          const isOver = Boolean(
+            isAutoMode && result && result.perPiece > 0 && result.pieces === 0
+          );
 
           return (
             <div key={t.id} className="py-4 first:pt-0 last:pb-0">
@@ -166,6 +179,72 @@ export const TreatSection: React.FC<TreatSectionProps> = ({
                 )}
               </div>
 
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-soft/80 px-3 py-2 no-print">
+                <span className="text-xs font-bold text-ink-soft">
+                  今日あげる個数
+                  <span className="ml-1 text-[11px] font-normal text-ink-mute">
+                    （空欄で10%自動）
+                  </span>
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const base = currentCount ?? (result?.pieces ?? 1);
+                      updateTreat(t.id, { giveCount: Math.max(0, base - 1) });
+                    }}
+                    aria-label={`${t.name || `おやつ${i + 1}`}の個数を減らす`}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-ink transition-colors hover:border-accent hover:text-accent-deep cursor-pointer"
+                  >
+                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    max="99"
+                    step="1"
+                    value={currentCount ?? ''}
+                    onChange={(e) => {
+                      if (e.target.value === '') {
+                        updateTreat(t.id, { giveCount: null });
+                        return;
+                      }
+                      const v = parseInt(e.target.value, 10);
+                      if (Number.isFinite(v)) {
+                        updateTreat(t.id, { giveCount: Math.min(99, Math.max(0, v)) });
+                      }
+                    }}
+                    placeholder={
+                      result && result.pieces !== null ? `自動(${result.pieces})` : '自動'
+                    }
+                    aria-label={`${t.name || `おやつ${i + 1}`}を今日あげる個数`}
+                    className="font-numeral tabular-nums h-9 w-20 rounded-lg border border-line bg-surface px-2 text-center text-sm font-bold text-ink placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-ink-mute focus:border-accent focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const base = currentCount ?? (result?.pieces ?? 0);
+                      updateTreat(t.id, { giveCount: Math.min(99, base + 1) });
+                    }}
+                    aria-label={`${t.name || `おやつ${i + 1}`}の個数を増やす`}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-ink transition-colors hover:border-accent hover:text-accent-deep cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <span className="text-xs font-bold text-ink-soft">個</span>
+                  {currentCount !== null && (
+                    <button
+                      type="button"
+                      onClick={() => updateTreat(t.id, { giveCount: null })}
+                      className="ml-1 text-[11px] font-bold text-ink-mute hover:text-accent-deep underline underline-offset-2 cursor-pointer"
+                    >
+                      自動へ
+                    </button>
+                  )}
+                </div>
+              </div>
+
               <p
                 className={`mt-2 text-xs leading-relaxed ${
                   isOver ? 'font-bold text-amber-brand' : 'text-ink-soft'
@@ -176,6 +255,18 @@ export const TreatSection: React.FC<TreatSectionProps> = ({
                 ) : !result ? (
                   <span className="font-numeral tabular-nums font-semibold">
                     1個 約{round(per, 1)} kcal
+                  </span>
+                ) : currentCount !== null ? (
+                  <span className="tabular-nums">
+                    1個 約{round(result.perPiece, 1)} kcal · 今日あげる量：
+                    <strong className="font-numeral text-sm font-bold text-accent-deep">
+                      {currentCount}個（約{fmtInt(currentCount * result.perPiece)} kcal）
+                    </strong>
+                    {result.pieces !== null && (
+                      <span className="ml-1.5 text-ink-mute">
+                        （10%目安：最大{result.pieces}個）
+                      </span>
+                    )}
                   </span>
                 ) : isOver ? (
                   <span className="tabular-nums">
@@ -207,15 +298,45 @@ export const TreatSection: React.FC<TreatSectionProps> = ({
         </button>
       )}
 
-      <div className="mt-4 rounded-2xl bg-mint-soft px-4 py-3 text-xs text-ink-soft">
+      <div
+        className={`mt-4 rounded-2xl px-4 py-3 text-xs ${
+          calc.valid && calc.isCustomTreatMode && calc.treatPct > 20
+            ? 'bg-amber-soft text-amber-brand'
+            : 'bg-mint-soft text-ink-soft'
+        }`}
+      >
         {calc.valid ? (
-          <span>
-            おやつ上限は1日{' '}
-            <strong className="font-numeral tabular-nums font-bold text-mint">
-              {fmtInt(calc.treatLimit)} kcal
-            </strong>
-            （1日の10%）。複数種類あげるときは、合計がこの範囲内に収まるよう調整してください。
-          </span>
+          calc.isCustomTreatMode ? (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>
+                今日のおやつ合計：{' '}
+                <strong
+                  className={`font-numeral tabular-nums font-bold ${
+                    calc.treatPct > 20 ? 'text-amber-brand' : 'text-mint'
+                  }`}
+                >
+                  {fmtInt(calc.totalGivenTreatKcal)} kcal（1日の約{calc.treatPct}%）
+                </strong>
+                {' '}— 主食のごはん量から自動差し引き中です（10%目安：{fmtInt(calc.treatLimit)} kcal）
+              </span>
+              <button
+                type="button"
+                onClick={handleResetTreatCounts}
+                className="inline-flex items-center gap-1 rounded-lg bg-surface px-2.5 py-1 text-[11px] font-bold text-ink-soft shadow-2xs transition-colors hover:text-accent-deep cursor-pointer no-print"
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                10%目安に戻す
+              </button>
+            </div>
+          ) : (
+            <span>
+              おやつ上限は1日{' '}
+              <strong className="font-numeral tabular-nums font-bold text-mint">
+                {fmtInt(calc.treatLimit)} kcal
+              </strong>
+              （1日の10%）。「今日あげる個数」を調整すると、そのぶん主食のごはん量が自動で増減します。
+            </span>
+          )
         ) : (
           <span>おやつは1日の必要カロリーの10%以内が目安です。</span>
         )}

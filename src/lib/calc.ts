@@ -323,19 +323,48 @@ export function computeProfile(profile: DogProfile): CalcResult {
 
   const treatLimit = allowance * 0.1;
   const treatList = profile.treats.length ? profile.treats : [];
+  const isCustomTreatMode = treatList.some(
+    (item) => typeof item.giveCount === 'number' && Number.isFinite(item.giveCount)
+  );
   const treatResults = treatList.map((item) => {
     const pp = treatPerPiece(item);
     const n = pp > 0 ? Math.floor((treatLimit + 1e-9) / pp) : null;
-    return { perPiece: pp, pieces: n, kcal: n !== null ? n * pp : 0 };
+    const giveCount =
+      typeof item.giveCount === 'number' && Number.isFinite(item.giveCount)
+        ? Math.min(99, Math.max(0, Math.floor(item.giveCount)))
+        : null;
+    const givenKcal = giveCount !== null && pp > 0 ? giveCount * pp : 0;
+    return {
+      perPiece: pp,
+      pieces: n,
+      kcal: n !== null ? n * pp : 0,
+      giveCount,
+      givenKcal,
+    };
   });
 
-  const firstTreat = treatResults[0] ?? { perPiece: 0, pieces: null, kcal: 0 };
+  const firstTreat = treatResults[0] ?? {
+    perPiece: 0,
+    pieces: null,
+    kcal: 0,
+    giveCount: null,
+    givenKcal: 0,
+  };
   const hasTreat = treatResults.some((r) => r.perPiece > 0);
-  const treatBudget = hasTreat
-    ? treatResults.length === 1
-      ? firstTreat.kcal
-      : treatLimit
-    : 0;
+  const totalGivenTreatKcal = treatResults.reduce((sum, r) => sum + r.givenKcal, 0);
+  const treatBudget = isCustomTreatMode
+    ? totalGivenTreatKcal
+    : hasTreat
+      ? treatResults.length === 1
+        ? firstTreat.kcal
+        : treatLimit
+      : 0;
+  const treatPct = isCustomTreatMode
+    ? allowance > 0
+      ? Math.min(100, Math.round((treatBudget / allowance) * 100))
+      : 0
+    : 10;
+  const foodPct = Math.max(0, 100 - treatPct);
 
   const wetGrams = profile.wetEnabled ? Math.max(0, safeNum(profile.wetGrams, 0)) : 0;
   const wetKcalPer100 = profile.wetEnabled ? Math.max(0, safeNum(profile.wetKcal, 0)) : 0;
@@ -441,6 +470,28 @@ export function computeProfile(profile: DogProfile): CalcResult {
     warnings.push(
       '混ぜるウェット／フレッシュフードだけで1日の適正カロリーを超えています。ウェットの量（g）を減らして調整してください。'
     );
+  } else if (isCustomTreatMode && treatBudget + wetKcalUsed > allowance) {
+    warnings.push(
+      `おやつ${
+        wetKcalUsed > 0 ? 'とウェット' : ''
+      }だけで1日の適正カロリーを超えています。おやつの個数を減らして主食（総合栄養食）を確保してください。`
+    );
+  } else if (isCustomTreatMode && treatPct > 20) {
+    warnings.push(
+      `おやつが1日の約${treatPct}%（${fmtInt(
+        treatBudget
+      )}kcal）を占めています。主食の栄養バランスが偏りやすいため、普段は10%以内（${fmtInt(
+        treatLimit
+      )}kcal）に収めることをおすすめします。`
+    );
+  } else if (isCustomTreatMode && treatPct > 10) {
+    notes.push(
+      `おやつが1日の約${treatPct}%（${fmtInt(
+        treatBudget
+      )}kcal）です。WSAVA推奨は10%以内（${fmtInt(
+        treatLimit
+      )}kcal）のため、ご褒美やしつけの日の一時的な調整目安としてお使いください。`
+    );
   }
   const selectedFoodItem = isCat
     ? catFoodById(profile.foodId)
@@ -452,13 +503,21 @@ export function computeProfile(profile: DogProfile): CalcResult {
       'フードのカロリーが一般的なドライフードの範囲（約300〜450kcal/100g）から外れています。パッケージの数値を確認してください。'
     );
   }
-  const zeroTreat = treatResults.find((r) => r.perPiece > 0 && r.pieces === 0);
+  const zeroTreat = !isCustomTreatMode
+    ? treatResults.find((r) => r.perPiece > 0 && r.pieces === 0)
+    : undefined;
   if (zeroTreat) {
     warnings.push(
       `おやつ1個（${round(zeroTreat.perPiece, 1)}kcal）で1日の上限を超えてしまいます。小さく分けるか、低カロリーのおやつにしましょう。`
     );
   }
-  if (foodGrams !== null && !profile.wetEnabled && foodGrams < 15 && w > 1.5) {
+  if (
+    foodGrams !== null &&
+    !profile.wetEnabled &&
+    !isCustomTreatMode &&
+    foodGrams < 15 &&
+    w > 1.5
+  ) {
     warnings.push(
       '1日のフード量がかなり少なめです。フードのカロリー設定が正しいか確認してください。'
     );
@@ -493,6 +552,10 @@ export function computeProfile(profile: DogProfile): CalcResult {
     treatLimit,
     treatResults,
     treatBudget,
+    isCustomTreatMode,
+    treatPct,
+    foodPct,
+    totalGivenTreatKcal,
     perPiece: firstTreat.perPiece,
     pieces: firstTreat.pieces,
     treatKcalUsed: firstTreat.kcal,
@@ -671,7 +734,15 @@ export function buildSummaryText(profile: DogProfile, c: CalcValidResult): strin
   lines.push(
     `1日にあげていいカロリー：${fmtInt(c.allowance)} kcal（${statusLabel(c.status)}）`
   );
-  lines.push(`うちおやつ：${fmtInt(c.treatLimit)} kcal（10%）まで`);
+  if (c.isCustomTreatMode) {
+    lines.push(
+      `うちおやつ調整：約${fmtInt(c.treatBudget)} kcal（1日の約${c.treatPct}%・10%目安 ${fmtInt(
+        c.treatLimit
+      )} kcal）`
+    );
+  } else {
+    lines.push(`うちおやつ：${fmtInt(c.treatLimit)} kcal（10%）まで`);
+  }
 
   if (c.wetKcalUsed > 0) {
     lines.push(
@@ -683,17 +754,34 @@ export function buildSummaryText(profile: DogProfile, c: CalcValidResult): strin
     if (!(r.perPiece > 0)) return;
     const t = profile.treats[i];
     const nm = t?.name?.trim() || `おやつ${i + 1}`;
-    lines.push(
-      `${nm}：${
-        r.pieces === 0
-          ? '1個で上限超え'
-          : `${r.pieces}個まで（1個 ${fmt(r.perPiece, 1)}kcal）`
-      }`
-    );
+    if (c.isCustomTreatMode) {
+      if (r.giveCount !== null) {
+        lines.push(
+          `${nm}：${r.giveCount}個（約${fmtInt(r.givenKcal)}kcal · 1個 ${fmt(
+            r.perPiece,
+            1
+          )}kcal）`
+        );
+      } else {
+        lines.push(
+          `${nm}：未指定（1個 ${fmt(r.perPiece, 1)}kcal · 10%上限 ${r.pieces}個）`
+        );
+      }
+    } else {
+      lines.push(
+        `${nm}：${
+          r.pieces === 0
+            ? '1個で上限超え'
+            : `${r.pieces}個まで（1個 ${fmt(r.perPiece, 1)}kcal）`
+        }`
+      );
+    }
   });
 
   lines.push(
-    `主食フード（おやつ上限まで）：${c.foodGrams === null ? '—' : `${fmtInt(c.foodGrams)} g/日`}`
+    `${
+      c.isCustomTreatMode ? '主食フード（おやつ調整後）' : '主食フード（おやつ上限まで）'
+    }：${c.foodGrams === null ? '—' : `${fmtInt(c.foodGrams)} g/日`}`
   );
   lines.push(
     `主食フード（おやつなし）：${c.foodGramsNoTreat === null ? '—' : `${fmtInt(c.foodGramsNoTreat)} g/日`}`
