@@ -5,10 +5,11 @@ import { getSiteUrl, SITE_CONFIG } from './config/site';
 import { getNamedBreeds } from './data/breeds';
 import { getNamedCatBreeds } from './data/catBreeds';
 import { CAT_FOODS } from './data/catFoods';
+import { COLUMNS } from './data/columns';
 import { FOODS } from './data/foods';
 import { getAllStaticRoutes, getPageMeta, splitUrl } from './lib/router';
 
-export { getAllStaticRoutes };
+export { getAllStaticRoutes, getPageMeta };
 
 export function getAiSeoCatalog() {
   return {
@@ -20,6 +21,7 @@ export function getAiSeoCatalog() {
     catBreeds: getNamedCatBreeds(),
     foods: FOODS,
     catFoods: CAT_FOODS,
+    columns: COLUMNS,
   };
 }
 
@@ -54,7 +56,9 @@ export function render(url: string) {
   ];
 
   if (meta.noindex) {
-    lines.push('<meta name="robots" content="noindex, nofollow" />');
+    lines.push(
+      `<meta name="robots" content="${meta.nofollow ? 'noindex, nofollow' : 'noindex, follow'}" />`
+    );
   }
 
   lines.push(
@@ -82,7 +86,7 @@ export function render(url: string) {
   lines.push(`<link rel="alternate" type="text/plain" title="LLMs.txt" href="${llmsHref}" />`);
   lines.push('<script defer src="/webmcp.js"></script>');
 
-  if (SITE_CONFIG.adsense.clientId) {
+  if (SITE_CONFIG.adsense.clientId && !meta.noindex) {
     lines.push(
       `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(
         SITE_CONFIG.adsense.clientId

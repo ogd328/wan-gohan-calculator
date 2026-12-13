@@ -20,6 +20,8 @@ import { CatBreedsIndexPage } from './pages/CatBreedsIndexPage';
 import { CatBreedDetailPage } from './pages/CatBreedDetailPage';
 import { CatFoodsIndexPage } from './pages/CatFoodsIndexPage';
 import { CatFoodDetailPage } from './pages/CatFoodDetailPage';
+import { ColumnsIndexPage } from './pages/ColumnsIndexPage';
+import { ColumnDetailPage } from './pages/ColumnDetailPage';
 import { GuidePage } from './pages/GuidePage';
 import {
   AboutPage,
@@ -426,6 +428,8 @@ function AppShell() {
       return <CatBreedDetailPage breedId={match.breedId} />;
     if (match.kind === 'cat-foods') return <CatFoodsIndexPage />;
     if (match.kind === 'cat-food') return <CatFoodDetailPage slug={match.slug} />;
+    if (match.kind === 'columns') return <ColumnsIndexPage />;
+    if (match.kind === 'column') return <ColumnDetailPage slug={match.slug} />;
     if (match.kind === 'guide') return <GuidePage />;
     if (match.kind === 'privacy') return <PrivacyPage />;
     if (match.kind === 'disclaimer') return <DisclaimerPage />;

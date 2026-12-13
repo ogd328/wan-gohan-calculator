@@ -4,7 +4,6 @@ import { catFoodBySlug, CAT_FOODS } from '../data/catFoods';
 import { computeProfile, fmtInt, fmtKg } from '../lib/calc';
 import { AppLink } from '../lib/router';
 import { createStaticDefaultCatProfile } from '../lib/storage';
-import { AdSlot } from '../components/AdSlot';
 import { AffiliateLinks } from '../components/AffiliateLinks';
 
 interface CatFoodDetailPageProps {
@@ -223,8 +222,6 @@ export const CatFoodDetailPage: React.FC<CatFoodDetailPageProps> = ({ slug }) =>
           </table>
         </div>
       </section>
-
-      <AdSlot slotKey="articleInfeed" format="auto" />
 
       {similarFoods.length > 0 && (
         <section className="mt-6 rounded-3xl border border-line bg-surface p-6 sm:p-7 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">

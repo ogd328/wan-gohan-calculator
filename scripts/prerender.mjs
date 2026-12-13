@@ -50,7 +50,7 @@ async function main() {
   const templatePath = path.join(distDir, 'index.html');
   const template = await fs.readFile(templatePath, 'utf-8');
   const ssrEntryUrl = pathToFileURL(path.join(ssrDir, 'entry-server.js')).href;
-  const { render, getAllStaticRoutes, getAiSeoCatalog } = await import(ssrEntryUrl);
+  const { render, getAllStaticRoutes, getPageMeta, getAiSeoCatalog } = await import(ssrEntryUrl);
 
   const routes = getAllStaticRoutes();
 
@@ -85,26 +85,28 @@ async function main() {
   const siteUrlForSitemap = configuredSiteUrl || 'https://shippogohan.com';
   const today = new Date().toISOString().slice(0, 10);
 
-  const indexRoutes = new Set(['/breeds/', '/foods/', '/cat/breeds/', '/cat/foods/', '/guide/']);
-  const isDetailRoute = (r) =>
-    r.startsWith('/breeds/') ||
-    r.startsWith('/foods/') ||
-    r.startsWith('/cat/breeds/') ||
-    r.startsWith('/cat/foods/');
+  const indexableRoutes = routes.filter((r) => !getPageMeta(r).noindex);
+  const indexRoutes = new Set([
+    '/breeds/',
+    '/foods/',
+    '/cat/breeds/',
+    '/cat/foods/',
+    '/columns/',
+    '/guide/',
+  ]);
 
-  const urlEntries = routes
+  const urlEntries = indexableRoutes
     .map((route) => {
       const priority =
         route === '/'
           ? '1.0'
           : route === '/cat/'
             ? '0.9'
-            : indexRoutes.has(route)
+            : indexRoutes.has(route) || route.startsWith('/columns/')
               ? '0.8'
-              : isDetailRoute(route)
-                ? '0.7'
-                : '0.3';
-      const changefreq = route === '/' || route === '/cat/' ? 'weekly' : 'monthly';
+              : '0.3';
+      const changefreq =
+        route === '/' || route === '/cat/' || route === '/columns/' ? 'weekly' : 'monthly';
       return `  <url>
     <loc>${escapeXml(siteUrlForSitemap + route)}</loc>
     <lastmod>${today}</lastmod>
@@ -193,7 +195,16 @@ function formatWeightRange(min, max) {
 }
 
 function buildLlmsTxt(catalog, baseUrl, today) {
-  const { siteName, operatorName, contactEmail, breeds, catBreeds, foods, catFoods } = catalog;
+  const {
+    siteName,
+    operatorName,
+    contactEmail,
+    breeds,
+    catBreeds,
+    foods,
+    catFoods,
+    columns = [],
+  } = catalog;
   const lines = [
     `# ${siteName}（Shippo-Gohan Calculator）`,
     '',
@@ -208,10 +219,16 @@ function buildLlmsTxt(catalog, baseUrl, today) {
     `- [犬のごはん計算機（トップ）](${baseUrl}/): 犬種別（${breeds.length}犬種 + ミックス犬対応）・目標体重別の1日カロリー・フード量（1〜4回食）・おやつ10%上限・月額食費を計算`,
     `- [猫のごはん計算機](${baseUrl}/cat/): 猫種別（${catBreeds.length}猫種）・キャットフード給与量・ウェット併用・肝リピドーシス安全基準対応のダイエット計算`,
     `- [計算の根拠・ガイド](${baseUrl}/guide/): WSAVA / Ohio State University VMC / AAHA 2014 ガイドラインに基づくRER・DER・減量ペースの算出仕様`,
+    `- [食事・体重管理コラム一覧（${columns.length}記事）](${baseUrl}/columns/): ダイエット安全ペース、肝リピドーシス予防、おやつ10%調整、ウェット併用、BCS判定、避妊・去勢後やシニア期の食事管理`,
     `- [犬種別ご飯・体重ガイド一覧（${breeds.length}犬種）](${baseUrl}/breeds/)`,
     `- [市販ドッグフード一覧（${foods.length}商品）](${baseUrl}/foods/)`,
     `- [猫種別ご飯・体重ガイド一覧（${catBreeds.length}猫種）](${baseUrl}/cat/breeds/)`,
     `- [市販キャットフード一覧（${catFoods.length}商品）](${baseUrl}/cat/foods/)`,
+    '',
+    `## 解説コラム（${columns.length}記事）`,
+    ...columns.map(
+      (c) => `- [${c.title}](${baseUrl}/columns/${c.slug}/): ${c.summary}`
+    ),
     '',
     '## 計算仕様（獣医栄養ガイドライン準拠）',
     '- 安静時エネルギー要求量: RER = 70 × 体重(kg)^0.75',
@@ -269,6 +286,7 @@ function buildWebMcpJs(catalog, baseUrl) {
     routes: {
       dogCalculator: `${baseUrl}/`,
       catCalculator: `${baseUrl}/cat/`,
+      columns: `${baseUrl}/columns/`,
       guide: `${baseUrl}/guide/`,
       dogBreeds: `${baseUrl}/breeds/`,
       dogFoods: `${baseUrl}/foods/`,

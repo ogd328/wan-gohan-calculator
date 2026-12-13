@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { to: '/cat/', label: '猫の計算機' },
   { to: '/breeds/', label: '犬種・猫種' },
   { to: '/foods/', label: 'フード一覧' },
+  { to: '/columns/', label: 'コラム' },
   { to: '/guide/', label: '計算ガイド' },
 ] as const;
 

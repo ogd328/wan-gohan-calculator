@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, Cat, Dog, HelpCircle, ShoppingBag } from 'lucide-
 import { breedById } from '../data/breeds';
 import { catBreedById, getNamedCatBreeds } from '../data/catBreeds';
 import { catFoodById, CAT_FOODS } from '../data/catFoods';
+import { COLUMNS } from '../data/columns';
 import { foodById, FOODS } from '../data/foods';
 import { AppLink } from '../lib/router';
 import type { PetSpecies } from '../types/dog';
@@ -332,6 +333,60 @@ export const CalculatorSeoContent: React.FC<{ species?: PetSpecies }> = ({
               </p>
             </AppLink>
           ))}
+        </div>
+      </div>
+
+      {/* おすすめ解説コラム */}
+      <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <BookOpen className="h-5 w-5 text-accent" aria-hidden="true" />
+            <div>
+              <h2 className="font-display text-lg font-extrabold text-ink">
+                {isCat ? '愛猫のごはん・体重管理コラム' : '愛犬のごはん・体重管理コラム'}
+              </h2>
+              <p className="text-xs text-ink-mute">
+                安全な減量ペース・おやつ10%調整・BCS判定などを徹底解説
+              </p>
+            </div>
+          </div>
+          <AppLink
+            to="/columns/"
+            className="inline-flex items-center gap-1 rounded-xl bg-accent-soft px-3.5 py-2 text-xs font-bold text-accent-deep hover:bg-accent hover:text-white transition-colors"
+          >
+            全{COLUMNS.length}記事を読む
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </AppLink>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {COLUMNS.filter((c) =>
+            isCat ? c.targetSpecies !== 'dog' : c.targetSpecies !== 'cat'
+          )
+            .slice(0, 4)
+            .map((col) => (
+              <AppLink
+                key={col.slug}
+                to={`/columns/${col.slug}/`}
+                className="group flex flex-col justify-between rounded-2xl border border-line bg-[#FFFDFB] p-4 transition-colors hover:border-accent/50 hover:bg-accent-soft/35"
+              >
+                <div>
+                  <span className="inline-block rounded-md bg-surface-soft px-2 py-0.5 text-[10px] font-bold text-ink-mute">
+                    {col.category}
+                  </span>
+                  <p className="mt-1.5 font-display text-xs font-extrabold leading-snug text-ink group-hover:text-accent-deep sm:text-sm">
+                    {col.shortTitle}
+                  </p>
+                  <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-ink-mute">
+                    {col.summary}
+                  </p>
+                </div>
+                <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-bold text-accent-deep">
+                  記事を見る
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </span>
+              </AppLink>
+            ))}
         </div>
       </div>
 

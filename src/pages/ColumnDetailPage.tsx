@@ -1,0 +1,273 @@
+import React from 'react';
+import { ArrowRight, BookOpen, Calculator, CheckCircle2, Clock } from 'lucide-react';
+import { AdSlot } from '../components/AdSlot';
+import { COLUMNS, columnBySlug } from '../data/columns';
+import { AppLink } from '../lib/router';
+
+interface ColumnDetailPageProps {
+  slug: string;
+}
+
+export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
+  const article = columnBySlug(slug);
+  if (!article) return null;
+
+  const relatedColumns = COLUMNS.filter((c) => c.slug !== article.slug).slice(0, 3);
+  const midInsertIndex = Math.min(1, Math.max(0, article.sections.length - 1));
+
+  return (
+    <main className="mx-auto max-w-[960px] px-4 pt-8 pb-6 sm:px-6">
+      <nav aria-label="パンくずリスト" className="text-xs font-medium text-ink-mute">
+        <ol className="flex flex-wrap items-center gap-1.5">
+          <li>
+            <AppLink to="/" className="hover:text-accent hover:underline">
+              ホーム
+            </AppLink>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <AppLink to="/columns/" className="hover:text-accent hover:underline">
+              コラム一覧
+            </AppLink>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li className="font-bold text-ink-soft">{article.shortTitle}</li>
+        </ol>
+      </nav>
+
+      <article className="mt-4 space-y-7">
+        <header className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.05)]">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <span
+              className={`rounded-lg px-2.5 py-1 font-bold ${
+                article.targetSpecies === 'cat'
+                  ? 'bg-mint-soft text-mint'
+                  : 'bg-accent-soft text-accent-deep'
+              }`}
+            >
+              {article.category}
+            </span>
+            <span className="inline-flex items-center gap-1 font-medium text-ink-mute">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              読了目安 {article.readMinutes}分
+            </span>
+            <span className="font-numeral text-ink-mute">
+              公開：{article.publishedAt} / 更新：{article.updatedAt}
+            </span>
+          </div>
+
+          <h1 className="mt-3 font-display text-2xl font-extrabold leading-snug text-ink sm:text-3xl">
+            {article.title}
+          </h1>
+
+          <p className="mt-4 text-sm leading-relaxed text-ink-soft">
+            {article.lead}
+          </p>
+
+          {/* この記事のポイント */}
+          <div className="mt-6 rounded-2xl border border-accent/20 bg-accent-soft/55 p-5">
+            <p className="font-display text-sm font-extrabold text-accent-deep">
+              この記事のポイント
+            </p>
+            <ul className="mt-3 space-y-2 text-xs leading-relaxed text-ink-soft sm:text-sm">
+              {article.keyTakeaways.map((point) => (
+                <li key={point} className="flex items-start gap-2">
+                  <CheckCircle2
+                    className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+                    aria-hidden="true"
+                  />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* 目次 */}
+          <nav
+            aria-label="記事の目次"
+            className="mt-5 rounded-2xl border border-line bg-surface-soft/70 p-4"
+          >
+            <p className="text-xs font-extrabold text-ink">目次</p>
+            <ol className="mt-2 space-y-1.5 text-xs font-medium text-ink-soft">
+              {article.sections.map((sec, idx) => (
+                <li key={sec.heading}>
+                  <a
+                    href={`#sec-${idx}`}
+                    className="hover:text-accent hover:underline"
+                  >
+                    {sec.heading}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a href="#sec-faq" className="hover:text-accent hover:underline">
+                  よくある質問（FAQ）
+                </a>
+              </li>
+            </ol>
+          </nav>
+        </header>
+
+        {article.sections.map((section, idx) => (
+          <React.Fragment key={section.heading}>
+            <section
+              id={`sec-${idx}`}
+              className="scroll-mt-24 rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]"
+            >
+              <h2 className="font-display text-lg font-extrabold text-ink sm:text-xl">
+                {section.heading}
+              </h2>
+
+              <div className="mt-3 space-y-3 text-sm leading-relaxed text-ink-soft">
+                {section.paragraphs.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+
+              {section.bullets && section.bullets.length > 0 && (
+                <ul className="mt-4 list-disc space-y-2 pl-5 text-xs leading-relaxed text-ink-soft sm:text-sm">
+                  {section.bullets.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
+
+              {section.table && (
+                <div className="mt-5 overflow-x-auto rounded-2xl border border-line">
+                  <table className="w-full min-w-[500px] border-collapse text-left text-xs">
+                    <thead className="bg-surface-soft text-[11px] font-bold text-ink-soft">
+                      <tr>
+                        {section.table.headers.map((h) => (
+                          <th key={h} className="px-4 py-3">
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line-subtle">
+                      {section.table.rows.map((row, rowIdx) => (
+                        <tr key={rowIdx}>
+                          {row.map((cell, cellIdx) => (
+                            <td
+                              key={cellIdx}
+                              className={`px-4 py-3 ${
+                                cellIdx === 0
+                                  ? 'font-bold text-ink'
+                                  : 'text-ink-soft'
+                              }`}
+                            >
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {section.callout && (
+                <div className="mt-5 rounded-2xl border border-mint/25 bg-mint-soft/60 p-4">
+                  <p className="text-xs font-extrabold text-mint sm:text-sm">
+                    {section.callout.title}
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink-soft sm:text-sm">
+                    {section.callout.body}
+                  </p>
+                </div>
+              )}
+            </section>
+
+            {idx === midInsertIndex && (
+              <AdSlot slotKey="articleInfeed" format="auto" />
+            )}
+          </React.Fragment>
+        ))}
+
+        {/* FAQ */}
+        <section
+          id="sec-faq"
+          className="scroll-mt-24 rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]"
+        >
+          <h2 className="font-display text-lg font-extrabold text-ink">
+            よくある質問（FAQ）
+          </h2>
+          <dl className="mt-5 divide-y divide-line-subtle">
+            {article.faqs.map((faq) => (
+              <div key={faq.q} className="py-4 first:pt-0 last:pb-0">
+                <dt className="text-sm font-bold text-ink">{faq.q}</dt>
+                <dd className="mt-1.5 text-xs leading-relaxed text-ink-soft sm:text-sm">
+                  {faq.a}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* CTA */}
+        <section className="rounded-3xl border border-accent/25 bg-accent-soft/60 p-6 sm:p-8 text-center">
+          <h2 className="font-display text-lg font-extrabold text-ink">
+            {article.relatedCta.label}
+          </h2>
+          <p className="mt-2 text-xs text-ink-soft sm:text-sm">
+            {article.relatedCta.description}
+          </p>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            <AppLink
+              to={article.relatedCta.to}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-xs font-bold text-white shadow-sm shadow-accent/25 hover:bg-accent-hover transition-colors"
+            >
+              <Calculator className="h-4 w-4" aria-hidden="true" />
+              計算機で試してみる
+            </AppLink>
+            <AppLink
+              to="/guide/"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-2 border-line bg-surface px-4 py-2.5 text-xs font-bold text-ink hover:bg-surface-soft transition-colors"
+            >
+              計算の根拠ガイドを見る
+            </AppLink>
+          </div>
+        </section>
+
+        {/* 関連コラム */}
+        <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <BookOpen className="h-5 w-5 text-accent" aria-hidden="true" />
+              <h2 className="font-display text-lg font-extrabold text-ink">
+                あわせて読みたい解説コラム
+              </h2>
+            </div>
+            <AppLink
+              to="/columns/"
+              className="inline-flex items-center gap-1 text-xs font-bold text-accent-deep hover:underline"
+            >
+              全{COLUMNS.length}記事を見る
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </AppLink>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {relatedColumns.map((col) => (
+              <AppLink
+                key={col.slug}
+                to={`/columns/${col.slug}/`}
+                className="group rounded-2xl border border-line bg-[#FFFDFB] p-4 transition-colors hover:border-accent/50 hover:bg-accent-soft/35"
+              >
+                <span className="inline-block rounded bg-surface-soft px-2 py-0.5 text-[10px] font-bold text-ink-mute">
+                  {col.category}
+                </span>
+                <p className="mt-1.5 font-display text-xs font-extrabold leading-snug text-ink group-hover:text-accent-deep sm:text-sm">
+                  {col.shortTitle}
+                </p>
+                <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-ink-mute">
+                  {col.summary}
+                </p>
+              </AppLink>
+            ))}
+          </div>
+        </section>
+      </article>
+    </main>
+  );
+};

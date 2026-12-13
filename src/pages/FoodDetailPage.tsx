@@ -4,7 +4,6 @@ import { foodBySlug, FOODS } from '../data/foods';
 import { computeProfile, fmtInt } from '../lib/calc';
 import { AppLink } from '../lib/router';
 import { createStaticDefaultState } from '../lib/storage';
-import { AdSlot } from '../components/AdSlot';
 import { AffiliateLinks } from '../components/AffiliateLinks';
 import type { FoodTargetSize } from '../types/dog';
 
@@ -238,8 +237,6 @@ export const FoodDetailPage: React.FC<FoodDetailPageProps> = ({ slug }) => {
           ※商品の改定により代謝エネルギー値が変更される場合があります。実際にお手元にあるパッケージ記載の「代謝エネルギー」を確認のうえ、必要に応じて計算機の手入力欄で微調整してください。
         </p>
       </section>
-
-      <AdSlot slotKey="articleInfeed" format="auto" />
 
       {/* 同カテゴリの比較フード */}
       {similarFoods.length > 0 && (

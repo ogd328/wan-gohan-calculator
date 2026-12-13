@@ -30,7 +30,7 @@ export const PrivacyPage: React.FC = () => {
             プライバシーポリシー
           </h1>
           <p className="mt-1.5 text-xs text-ink-mute">
-            最終更新日：2026年12月3日 · {SITE_CONFIG.siteName}
+            最終更新日：2026年12月13日 · {SITE_CONFIG.siteName}
           </p>
         </header>
 
@@ -39,7 +39,7 @@ export const PrivacyPage: React.FC = () => {
             1. 計算入力データおよび体重記録の取り扱い
           </h2>
           <p>
-            当サイト（{SITE_CONFIG.siteName}）において、愛犬のプロフィール情報（名前、犬種、体重、目標体重、フード・おやつ設定、体重記録ログ等）は、利用者のブラウザ内の保存領域（localStorage）にのみ保存されます。これらの入力データが当サイトのサーバーへ送信・収集されることはありません。
+            当サイト（{SITE_CONFIG.siteName}）において、愛犬・愛猫のプロフィール情報（名前、犬種・猫種、体重、目標体重、フード・おやつ設定、体重記録ログ等）は、利用者のブラウザ内の保存領域（localStorage）にのみ保存されます。これらの入力データが当サイトのサーバーへ送信・収集されることはありません。
           </p>
         </section>
 
@@ -122,7 +122,7 @@ export const DisclaimerPage: React.FC = () => {
             免責事項・広告（PR）表記
           </h1>
           <p className="mt-1.5 text-xs text-ink-mute">
-            最終更新日：2026年12月3日 · {SITE_CONFIG.siteName}
+            最終更新日：2026年12月13日 · {SITE_CONFIG.siteName}
           </p>
         </header>
 
@@ -131,7 +131,7 @@ export const DisclaimerPage: React.FC = () => {
             1. 景品表示法に基づく広告（PR）表記および中立性について
           </h2>
           <p>
-            当サイト内のドッグフード紹介リンク・ショップリンク（「Amazonで見る」「楽天市場で見る」「Yahoo!で見る」「公式サイト」等）およびディスプレイ広告枠には、アフィリエイト広告・広告配信（PR）が含まれます。
+            当サイト内のドッグフード・キャットフード紹介リンク・ショップリンク（「Amazonで見る」「楽天市場で見る」「Yahoo!で見る」「公式サイト」等）およびディスプレイ広告枠には、アフィリエイト広告・広告配信（PR）が含まれます。
           </p>
           <p>
             ただし、カロリー計算式・体重プラン・おすすめフード候補の抽出ロジックは、WSAVA / AAHA / OSU VMC の栄養基準および各メーカー公表の代謝エネルギー値に基づき、広告収益の有無に関わらず中立に算出しています。
@@ -146,7 +146,7 @@ export const DisclaimerPage: React.FC = () => {
             当サイトが提供するカロリー計算結果、給餌量、減量・増量ペース、および解説情報は一般的な栄養管理の目安であり、獣医師による診断・治療・医療上のアドバイスに代わるものではありません。
           </p>
           <p>
-            持病（腎臓病、膵炎、糖尿病、アレルギー等）がある犬、療法食を使用中の犬、妊娠・授乳中の犬、急激な体重変化がある犬については、必ずかかりつけの獣医師にご相談のうえ食事内容を決定してください。
+            持病（腎臓病、膵炎、糖尿病、尿路結石、アレルギー等）がある犬・猫、療法食を使用中のペット、妊娠・授乳中、急激な体重変化がある場合は、必ずかかりつけの獣医師にご相談のうえ食事内容を決定してください。特に猫の急激な絶食や無理な減量は肝リピドーシス（脂肪肝）のリスクがあるためご注意ください。
           </p>
         </section>
 
@@ -155,7 +155,7 @@ export const DisclaimerPage: React.FC = () => {
             3. 掲載データ・外部リンク先の免責
           </h2>
           <p>
-            掲載している市販ドッグフードの代謝エネルギーや犬種情報は2026年11月時点の調査に基づいていますが、メーカーによる商品リニューアルやレシピ改定により数値が変動することがあります。実際にご使用の際は、お手元のパッケージ記載値を優先してください。
+            掲載している市販ドッグフード・キャットフードの代謝エネルギーや犬種・猫種情報は2026年12月時点の調査に基づいていますが、メーカーによる商品リニューアルやレシピ改定により数値が変動することがあります。実際にご使用の際は、お手元のパッケージ記載値を優先してください。
           </p>
           <p>
             当サイトから外部リンク・バナー等によって移動された先のサイトで提供される情報、商品価格、在庫状況、サービス内容について、当サイトは一切の責任を負いません。
@@ -196,7 +196,7 @@ export const AboutPage: React.FC = () => {
           <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[180px_1fr]">
             <dt className="font-bold text-ink-mute">サイトの目的</dt>
             <dd className="leading-relaxed text-ink-soft">
-              愛犬の犬種・体重・おやつ・フードのカロリーを踏まえた「毎日計量しやすいごはん量」を誰でも迷わず算出でき、健康的な体重管理をサポートすることを目的としています。
+              愛犬・愛猫の犬種/猫種・体重・おやつ・ウェット併用・フードのカロリーを踏まえた「毎日キッチンスケールで迷わず計量できるごはん量」を誰でもすぐ算出でき、健康的な体重管理をサポートすることを目的としています。
             </dd>
           </div>
           <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[180px_1fr]">
@@ -214,6 +214,72 @@ export const AboutPage: React.FC = () => {
             </dd>
           </div>
         </dl>
+
+        <section className="space-y-2.5 border-t border-line-subtle pt-5 text-sm leading-relaxed text-ink-soft">
+          <h2 className="font-display text-base font-extrabold text-ink">
+            制作の背景と運営方針
+          </h2>
+          <p>
+            市販ペットフードのパッケージ裏面に書かれた給与量表は便利な反面、「避妊・去勢済みかどうか」「おやつを多めにあげたい日の主食調整」「ドライとウェットの併用計算」「肝リピドーシス等に配慮した安全な減量ペース」までは反映しづらい課題がありました。
+          </p>
+          <p>
+            {SITE_CONFIG.siteName}では、愛犬・愛猫の多頭飼い管理から体重記録グラフ、1日・1ヶ月あたりの食費目安までをブラウザ上で完結でき（外部サーバーへの入力データ送信なし）、日々の食事管理を迷わず継続できるツールと解説コンテンツを継続的にアップデートしています。
+          </p>
+        </section>
+
+        <section className="space-y-2.5 text-sm leading-relaxed text-ink-soft">
+          <h2 className="font-display text-base font-extrabold text-ink">
+            計算根拠と主な一次情報出典
+          </h2>
+          <ul className="list-disc space-y-2 pl-5 text-xs sm:text-sm">
+            <li>
+              <a
+                href="https://wsava.org/global-guidelines/global-nutrition-guidelines/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-accent-deep underline"
+              >
+                WSAVA Global Nutrition Guidelines（世界小動物獣医師会）
+              </a>
+              ：安静時エネルギー要求量（RER＝70×体重^0.75）、BCS評価、おやつ10%以内の栄養基準を参照。
+            </li>
+            <li>
+              <a
+                href="https://vet.osu.edu/vmc/companion/our-services/nutrition-support-service/basic-calorie-calculator"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-accent-deep underline"
+              >
+                Ohio State University VMC（オハイオ州立大学獣医医療センター）
+              </a>
+              ：犬・猫のライフステージおよび避妊・去勢有無に応じた維持エネルギー係数（DER係数）を参照。
+            </li>
+            <li>
+              <a
+                href="https://www.aaha.org/resources/2014-aaha-weight-management-guidelines-for-dogs-and-cats/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-accent-deep underline"
+              >
+                AAHA 2014 Weight Management Guidelines（米国動物病院協会）
+              </a>
+              ：犬（週1〜2%減）および猫（週0.5〜1%減・肝リピドーシス予防下限）の安全な減量速度・カロリー設定を参照。
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2.5 text-sm leading-relaxed text-ink-soft">
+          <h2 className="font-display text-base font-extrabold text-ink">
+            掲載データの確認・更新プロセス
+          </h2>
+          <p>
+            掲載している市販ドッグフード（40商品）・キャットフード（16商品）の代謝エネルギー（kcal/100g）は、メーカー公式サイトおよび公式製品仕様の最新公表値を確認のうえ登録しています。リニューアル等による数値変更が判明した場合やユーザー様からご連絡いただいた場合は、順次確認のうえ更新を行っています（
+            <AppLink to="/contact/" className="font-bold text-accent-deep underline">
+              データ修正・掲載リクエスト窓口
+            </AppLink>
+            ）。
+          </p>
+        </section>
       </article>
     </main>
   );
@@ -232,7 +298,7 @@ export const ContactPage: React.FC = () => {
             お問い合わせ
           </h1>
           <p className="mt-2 text-sm text-ink-soft">
-            掲載フードデータの修正連絡、追加してほしいドッグフードのリクエスト、広告掲載・不具合のご連絡などを受け付けています。
+            掲載フードデータの修正連絡、追加してほしいドッグフード・キャットフードのリクエスト、広告掲載・不具合のご連絡などを受け付けています。通常2〜3営業日以内を目安に内容を確認しております。
           </p>
         </header>
 

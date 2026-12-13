@@ -5,7 +5,6 @@ import { CAT_FOODS } from '../data/catFoods';
 import { computeProfile, fmtInt, fmtKg } from '../lib/calc';
 import { AppLink } from '../lib/router';
 import { createStaticDefaultCatProfile } from '../lib/storage';
-import { AdSlot } from '../components/AdSlot';
 import { AffiliateLinks } from '../components/AffiliateLinks';
 import type { AgeStage, NeuteredStatus } from '../types/dog';
 
@@ -175,8 +174,6 @@ export const CatBreedDetailPage: React.FC<CatBreedDetailPageProps> = ({ breedId 
           </table>
         </div>
       </section>
-
-      <AdSlot slotKey="articleInfeed" format="auto" />
 
       {/* 体重管理・フード選びのコツ */}
       <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">

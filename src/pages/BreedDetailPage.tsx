@@ -5,7 +5,6 @@ import { FOODS } from '../data/foods';
 import { computeProfile, fmtInt, fmtKg, sizeMatches } from '../lib/calc';
 import { AppLink } from '../lib/router';
 import { createStaticDefaultState } from '../lib/storage';
-import { AdSlot } from '../components/AdSlot';
 import { AffiliateLinks } from '../components/AffiliateLinks';
 import type { AgeStage, NeuteredStatus } from '../types/dog';
 
@@ -178,8 +177,6 @@ export const BreedDetailPage: React.FC<BreedDetailPageProps> = ({ breedId }) => 
           </table>
         </div>
       </section>
-
-      <AdSlot slotKey="articleInfeed" format="auto" />
 
       {/* 体重管理・フード選びのコツ */}
       <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">

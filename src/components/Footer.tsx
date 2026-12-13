@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { getNamedBreeds } from '../data/breeds';
 import { getNamedCatBreeds } from '../data/catBreeds';
 import { CAT_FOODS } from '../data/catFoods';
+import { COLUMNS } from '../data/columns';
 import { FOODS } from '../data/foods';
 import { AppLink } from '../lib/router';
 
@@ -61,6 +62,11 @@ export const Footer: React.FC = () => {
               <li>
                 <AppLink to="/guide/" className="hover:text-accent hover:underline">
                   カロリー計算・フード切り替えガイド
+                </AppLink>
+              </li>
+              <li>
+                <AppLink to="/columns/" className="hover:text-accent hover:underline">
+                  ごはん・ダイエット解説コラム（{COLUMNS.length}記事）
                 </AppLink>
               </li>
             </ul>

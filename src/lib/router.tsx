@@ -3,6 +3,7 @@ import { getSiteUrl, SITE_CONFIG } from '../config/site';
 import { breedById, getNamedBreeds } from '../data/breeds';
 import { catBreedById, getNamedCatBreeds } from '../data/catBreeds';
 import { CAT_FOODS, catFoodBySlug } from '../data/catFoods';
+import { COLUMNS, columnBySlug } from '../data/columns';
 import { foodBySlug, FOODS } from '../data/foods';
 
 export type RouteMatch =
@@ -16,6 +17,8 @@ export type RouteMatch =
   | { kind: 'cat-breed'; breedId: string }
   | { kind: 'cat-foods' }
   | { kind: 'cat-food'; slug: string }
+  | { kind: 'columns' }
+  | { kind: 'column'; slug: string }
   | { kind: 'guide' }
   | { kind: 'privacy' }
   | { kind: 'disclaimer' }
@@ -30,6 +33,7 @@ export interface PageMeta {
   canonicalUrl: string;
   ogType: 'website' | 'article';
   noindex?: boolean;
+  nofollow?: boolean;
   jsonLd: Record<string, unknown>[];
 }
 
@@ -61,6 +65,7 @@ export function matchRoute(pathname: string): RouteMatch {
   if (normalized === '/cat/') return { kind: 'cat' };
   if (normalized === '/cat/breeds/') return { kind: 'cat-breeds' };
   if (normalized === '/cat/foods/') return { kind: 'cat-foods' };
+  if (normalized === '/columns/') return { kind: 'columns' };
   if (normalized === '/guide/') return { kind: 'guide' };
   if (normalized === '/privacy/') return { kind: 'privacy' };
   if (normalized === '/disclaimer/') return { kind: 'disclaimer' };
@@ -107,6 +112,16 @@ export function matchRoute(pathname: string): RouteMatch {
     return { kind: 'notfound' };
   }
 
+  const columnMatch = /^\/columns\/([^/]+)\/$/.exec(normalized);
+  if (columnMatch) {
+    const slug = decodeURIComponent(columnMatch[1]);
+    const col = columnBySlug(slug);
+    if (col) {
+      return { kind: 'column', slug: col.slug };
+    }
+    return { kind: 'notfound' };
+  }
+
   return { kind: 'notfound' };
 }
 
@@ -122,6 +137,8 @@ export function getAllStaticRoutes(): string[] {
     ...getNamedCatBreeds().map((b) => `/cat/breeds/${b.id}/`),
     '/cat/foods/',
     ...CAT_FOODS.map((f) => `/cat/foods/${f.slug}/`),
+    '/columns/',
+    ...COLUMNS.map((c) => `/columns/${c.slug}/`),
     '/guide/',
     '/privacy/',
     '/disclaimer/',
@@ -287,6 +304,7 @@ export function getPageMeta(pathname: string): PageMeta {
       canonicalPath: path,
       canonicalUrl,
       ogType: 'article',
+      noindex: true,
       jsonLd: [
         buildBreadcrumbs([
           { name: 'ホーム', path: '/' },
@@ -336,6 +354,7 @@ export function getPageMeta(pathname: string): PageMeta {
       canonicalPath: path,
       canonicalUrl,
       ogType: 'article',
+      noindex: true,
       jsonLd: [
         buildBreadcrumbs([
           { name: 'ホーム', path: '/' },
@@ -382,6 +401,7 @@ export function getPageMeta(pathname: string): PageMeta {
       canonicalPath: path,
       canonicalUrl,
       ogType: 'article',
+      noindex: true,
       jsonLd: [
         buildBreadcrumbs([
           { name: 'ホーム', path: '/' },
@@ -428,6 +448,7 @@ export function getPageMeta(pathname: string): PageMeta {
       canonicalPath: path,
       canonicalUrl,
       ogType: 'article',
+      noindex: true,
       jsonLd: [
         buildBreadcrumbs([
           { name: 'ホーム', path: '/' },
@@ -442,6 +463,68 @@ export function getPageMeta(pathname: string): PageMeta {
           inLanguage: 'ja',
           mainEntityOfPage: canonicalUrl,
           author: { '@type': 'Organization', name: SITE_CONFIG.operatorName },
+        },
+      ],
+    };
+  }
+
+  if (match.kind === 'columns') {
+    const canonicalUrl = makeUrl('/columns/');
+    return {
+      title: `犬・猫のごはん量・ダイエット解説コラム一覧（全${COLUMNS.length}記事）｜${siteName}`,
+      description:
+        '愛犬・愛猫の安全なダイエットペース、肝リピドーシス予防、おやつ10%ルール、ドライ×ウェット併用計算、BCS判定など獣医栄養ガイドラインに基づく食事管理コラムを一覧で掲載。',
+      canonicalPath: '/columns/',
+      canonicalUrl,
+      ogType: 'website',
+      jsonLd: [
+        buildBreadcrumbs([
+          { name: 'ホーム', path: '/' },
+          { name: '食事・体重管理コラム一覧', path: '/columns/' },
+        ]),
+      ],
+    };
+  }
+
+  if (match.kind === 'column') {
+    const article = columnBySlug(match.slug)!;
+    const path = `/columns/${article.slug}/`;
+    const canonicalUrl = makeUrl(path);
+    return {
+      title: `${article.title}｜${siteName}`,
+      description: article.summary,
+      canonicalPath: path,
+      canonicalUrl,
+      ogType: 'article',
+      jsonLd: [
+        buildBreadcrumbs([
+          { name: 'ホーム', path: '/' },
+          { name: '食事・体重管理コラム一覧', path: '/columns/' },
+          { name: article.shortTitle, path },
+        ]),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: article.title,
+          description: article.summary,
+          datePublished: article.publishedAt,
+          dateModified: article.updatedAt,
+          inLanguage: 'ja',
+          mainEntityOfPage: canonicalUrl,
+          author: { '@type': 'Organization', name: SITE_CONFIG.operatorName },
+          publisher: { '@type': 'Organization', name: siteName },
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: article.faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.q,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.a,
+            },
+          })),
         },
       ],
     };
@@ -525,6 +608,7 @@ export function getPageMeta(pathname: string): PageMeta {
     canonicalUrl: makeUrl('/404/'),
     ogType: 'website',
     noindex: true,
+    nofollow: true,
     jsonLd: [],
   };
 }
@@ -578,6 +662,13 @@ function updateClientHeadMeta(pathname: string): void {
   canonical.href = canonicalHref;
 
   setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalHref);
+
+  const robotsEl = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+  if (meta.noindex) {
+    setMeta('meta[name="robots"]', 'name', 'robots', meta.nofollow ? 'noindex, nofollow' : 'noindex, follow');
+  } else if (robotsEl) {
+    robotsEl.remove();
+  }
 }
 
 interface RouterProviderProps {
