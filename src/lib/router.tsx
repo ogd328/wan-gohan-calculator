@@ -514,18 +514,22 @@ export function getPageMeta(pathname: string): PageMeta {
           author: { '@type': 'Organization', name: SITE_CONFIG.operatorName },
           publisher: { '@type': 'Organization', name: siteName },
         },
-        {
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: article.faqs.map((faq) => ({
-            '@type': 'Question',
-            name: faq.q,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: faq.a,
-            },
-          })),
-        },
+        ...(article.faqs.length > 0
+          ? [
+              {
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                mainEntity: article.faqs.map((faq) => ({
+                  '@type': 'Question',
+                  name: faq.q,
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: faq.a,
+                  },
+                })),
+              },
+            ]
+          : []),
       ],
     };
   }

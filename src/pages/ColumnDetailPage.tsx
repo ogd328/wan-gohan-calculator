@@ -1,12 +1,37 @@
 import React from 'react';
 import { ArrowRight, BookOpen, Calculator, CheckCircle2, Clock } from 'lucide-react';
 import { AdSlot } from '../components/AdSlot';
-import { COLUMNS, columnBySlug } from '../data/columns';
+import { COLUMNS, columnBySlug, type ColumnBlock } from '../data/columns';
 import { AppLink } from '../lib/router';
 
 interface ColumnDetailPageProps {
   slug: string;
 }
+
+const renderBold = (text: string): React.ReactNode[] =>
+  text.split('**').map((part, idx) =>
+    idx % 2 === 1 ? (
+      <strong key={idx} className="font-bold text-ink">
+        {part}
+      </strong>
+    ) : (
+      part
+    )
+  );
+
+const renderBlock = (block: ColumnBlock, idx: number): React.ReactNode => {
+  if (block.type === 'p') return <p key={idx}>{renderBold(block.text)}</p>;
+  const items = block.items.map((item) => <li key={item}>{renderBold(item)}</li>);
+  return block.type === 'ol' ? (
+    <ol key={idx} start={block.start} className="list-decimal space-y-2 pl-5">
+      {items}
+    </ol>
+  ) : (
+    <ul key={idx} className="list-disc space-y-2 pl-5">
+      {items}
+    </ul>
+  );
+};
 
 export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
   const article = columnBySlug(slug);
@@ -99,11 +124,13 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
                   </a>
                 </li>
               ))}
-              <li>
-                <a href="#sec-faq" className="hover:text-accent hover:underline">
-                  よくある質問（FAQ）
-                </a>
-              </li>
+              {article.faqs.length > 0 && (
+                <li>
+                  <a href="#sec-faq" className="hover:text-accent hover:underline">
+                    よくある質問（FAQ）
+                  </a>
+                </li>
+              )}
             </ol>
           </nav>
         </header>
@@ -122,6 +149,7 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
                 {section.paragraphs.map((p) => (
                   <p key={p}>{p}</p>
                 ))}
+                {section.blocks?.map(renderBlock)}
               </div>
 
               {section.bullets && section.bullets.length > 0 && (
@@ -185,24 +213,26 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
         ))}
 
         {/* FAQ */}
-        <section
-          id="sec-faq"
-          className="scroll-mt-24 rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]"
-        >
-          <h2 className="font-display text-lg font-extrabold text-ink">
-            よくある質問（FAQ）
-          </h2>
-          <dl className="mt-5 divide-y divide-line-subtle">
-            {article.faqs.map((faq) => (
-              <div key={faq.q} className="py-4 first:pt-0 last:pb-0">
-                <dt className="text-sm font-bold text-ink">{faq.q}</dt>
-                <dd className="mt-1.5 text-xs leading-relaxed text-ink-soft sm:text-sm">
-                  {faq.a}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        {article.faqs.length > 0 && (
+          <section
+            id="sec-faq"
+            className="scroll-mt-24 rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]"
+          >
+            <h2 className="font-display text-lg font-extrabold text-ink">
+              よくある質問（FAQ）
+            </h2>
+            <dl className="mt-5 divide-y divide-line-subtle">
+              {article.faqs.map((faq) => (
+                <div key={faq.q} className="py-4 first:pt-0 last:pb-0">
+                  <dt className="text-sm font-bold text-ink">{faq.q}</dt>
+                  <dd className="mt-1.5 text-xs leading-relaxed text-ink-soft sm:text-sm">
+                    {faq.a}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
 
         {/* CTA */}
         <section className="rounded-3xl border border-accent/25 bg-accent-soft/60 p-6 sm:p-8 text-center">
@@ -228,6 +258,29 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
             </AppLink>
           </div>
         </section>
+
+        {/* 参考にした資料 */}
+        {article.sources && article.sources.length > 0 && (
+          <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
+            <h2 className="font-display text-lg font-extrabold text-ink">
+              参考にした資料
+            </h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-xs leading-relaxed text-ink-soft">
+              {article.sources.map((source) => (
+                <li key={source.url}>
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-accent hover:underline"
+                  >
+                    {source.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* 関連コラム */}
         <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
