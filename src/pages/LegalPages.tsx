@@ -1,5 +1,5 @@
-import React from 'react';
-import { ExternalLink, Mail } from 'lucide-react';
+import React, { useState } from 'react';
+import { Check, Copy, ExternalLink, Mail } from 'lucide-react';
 import { getSiteUrl, SITE_CONFIG } from '../config/site';
 import { AppLink } from '../lib/router';
 
@@ -285,8 +285,66 @@ export const AboutPage: React.FC = () => {
   );
 };
 
+const INQUIRY_CATEGORIES = [
+  '掲載フードの数値修正依頼',
+  'フード追加リクエスト',
+  '計算機・不具合のご報告',
+  '広告・その他のお問い合わせ',
+] as const;
+
+const CONTACT_FAQS = [
+  {
+    q: '掲載されているフードのカロリーが袋の表示と違います。どうすればいいですか？',
+    a: 'メーカーのリニューアル等により代謝エネルギー（kcal/100g）が変更されている場合があります。お急ぎの場合は計算機の「その他・手入力」欄にパッケージ記載値を入れてご使用ください。あわせて商品名・公式URL等を添えてご連絡いただければ、確認のうえ掲載データを順次更新いたします。',
+  },
+  {
+    q: '追加してほしいドッグフード・キャットフードの条件はありますか？',
+    a: 'メーカー公式サイト上で「代謝エネルギー（kcal/100g）」および対象ライフステージが公表されている総合栄養食（ドライ・ウェット・フレッシュ）や主要療法食であれば、リクエストを受け付けております。製品名とメーカー名をお知らせください。',
+  },
+  {
+    q: '入力した愛犬・愛猫の体重や記録はどこに保存されていますか？削除や引き継ぎはできますか？',
+    a: 'すべてのプロフィールおよび体重ログはお使いのブラウザ内（localStorage）にのみ保存され、当サイトのサーバーへ送信されることはありません。端末を共有している場合やデータを消したい場合は、各プロフィールの削除ボタンまたはブラウザのサイトデータ消去で完全に削除できます。',
+  },
+];
+
 export const ContactPage: React.FC = () => {
   const { contactFormUrl, contactEmail } = SITE_CONFIG;
+  const [category, setCategory] = useState<(typeof INQUIRY_CATEGORIES)[number]>(
+    INQUIRY_CATEGORIES[0]
+  );
+  const [targetName, setTargetName] = useState('');
+  const [message, setMessage] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  const composedSubject = `【${SITE_CONFIG.siteName}】${category}${
+    targetName.trim() ? `：${targetName.trim()}` : ''
+  }`;
+  const composedBody = [
+    `お問い合わせ種別：${category}`,
+    `対象フード・機能名：${targetName.trim() || '（未記入）'}`,
+    '',
+    '内容：',
+    message.trim() || '（ここにご連絡内容をご記入ください）',
+  ].join('\n');
+
+  const mailtoHref = contactEmail
+    ? `mailto:${contactEmail}?subject=${encodeURIComponent(composedSubject)}&body=${encodeURIComponent(composedBody)}`
+    : '';
+
+  const handleCopyInquiry = () => {
+    const fullText = `宛先：${contactEmail || '運営窓口'}\n件名：${composedSubject}\n\n${composedBody}`;
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(fullText)
+        .then(() => {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 2500);
+        })
+        .catch(() => {
+          setCopied(false);
+        });
+    }
+  };
 
   return (
     <main className="mx-auto max-w-[860px] px-4 pt-8 pb-6 sm:px-6">
@@ -297,8 +355,8 @@ export const ContactPage: React.FC = () => {
           <h1 className="font-display text-2xl font-extrabold text-ink">
             お問い合わせ
           </h1>
-          <p className="mt-2 text-sm text-ink-soft">
-            掲載フードデータの修正連絡、追加してほしいドッグフード・キャットフードのリクエスト、広告掲載・不具合のご連絡などを受け付けています。通常2〜3営業日以内を目安に内容を確認しております。
+          <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+            掲載フードデータの修正連絡、追加してほしいドッグフード・キャットフードのリクエスト、計算機の不具合報告、運営・広告に関するご相談などを受け付けています。通常2〜3営業日以内を目安に内容を確認し、必要に応じて回答・データ更新を行っています。
           </p>
         </header>
 
@@ -317,7 +375,7 @@ export const ContactPage: React.FC = () => {
 
           {contactEmail ? (
             <div className="rounded-2xl border border-line bg-surface-soft p-4">
-              <p className="text-xs font-bold text-ink-mute">メールでのご連絡</p>
+              <p className="text-xs font-bold text-ink-mute">直接メールでのご連絡</p>
               <a
                 href={`mailto:${contactEmail}`}
                 className="mt-1 inline-flex items-center gap-2 font-numeral text-sm font-bold text-accent-deep hover:underline"
@@ -337,13 +395,113 @@ export const ContactPage: React.FC = () => {
           )}
         </section>
 
+        {/* お問い合わせテンプレート作成ヘルパー */}
+        <section className="space-y-4 rounded-2xl border border-line bg-[#FFFDFB] p-5">
+          <div>
+            <h2 className="font-display text-base font-extrabold text-ink">
+              お問い合わせ内容の作成ヘルパー
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-ink-mute">
+              下の項目を入力すると、件名と本文を自動で整えてメールソフトへ渡したり、Gmail等のWebメール向けにコピーしたりできます（入力内容はサーバーに送信されません）。
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="block space-y-1.5 text-xs font-bold text-ink-soft">
+              <span>お問い合わせ種別</span>
+              <select
+                value={category}
+                onChange={(e) =>
+                  setCategory(e.target.value as (typeof INQUIRY_CATEGORIES)[number])
+                }
+                className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm font-medium text-ink focus:border-accent focus:outline-none"
+              >
+                {INQUIRY_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block space-y-1.5 text-xs font-bold text-ink-soft">
+              <span>対象フード名・ページ名（任意）</span>
+              <input
+                type="text"
+                value={targetName}
+                onChange={(e) => setTargetName(e.target.value)}
+                placeholder="例：ロイヤルカナン ミニ インドア アダルト"
+                className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm font-medium text-ink placeholder:text-ink-mute/60 focus:border-accent focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <label className="block space-y-1.5 text-xs font-bold text-ink-soft">
+            <span>ご連絡内容</span>
+            <textarea
+              rows={4}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="メーカー公式URLやパッケージ記載のkcal/100g、不具合が発生した端末・ブラウザなどを添えていただけると確認がスムーズです。"
+              className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm font-medium text-ink placeholder:text-ink-mute/60 focus:border-accent focus:outline-none"
+            />
+          </label>
+
+          <div className="flex flex-wrap gap-3">
+            {mailtoHref && (
+              <a
+                href={mailtoHref}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl bg-accent px-5 py-2 text-xs font-bold text-white shadow-sm shadow-accent/25 hover:bg-accent-hover transition-colors"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                メールソフトで送信する
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={handleCopyInquiry}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border-2 border-line bg-surface px-4 py-2 text-xs font-bold text-ink hover:bg-surface-soft transition-colors"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4 text-mint" aria-hidden="true" />
+                  コピーしました
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  問い合わせ内容をコピー
+                </>
+              )}
+            </button>
+          </div>
+        </section>
+
+        {/* お問い合わせ前のFAQ */}
+        <section className="space-y-3 border-t border-line-subtle pt-5">
+          <h2 className="font-display text-base font-extrabold text-ink">
+            お問い合わせ前のよくある質問（FAQ）
+          </h2>
+          <dl className="divide-y divide-line-subtle">
+            {CONTACT_FAQS.map((item) => (
+              <div key={item.q} className="py-3.5 first:pt-1 last:pb-0">
+                <dt className="text-sm font-bold text-ink">{item.q}</dt>
+                <dd className="mt-1.5 text-xs leading-relaxed text-ink-soft sm:text-sm">
+                  {item.a}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
         <section className="rounded-2xl bg-surface-soft p-5 text-xs leading-relaxed text-ink-soft">
           <h2 className="font-display text-sm font-extrabold text-ink">
             ご連絡にあたってのお願い
           </h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
-            <li>ペットの体調不良や治療に関する個別のご相談にはお答えできません。かかりつけの動物病院を受診してください。</li>
+            <li>ペットの体調不良・アレルギー・投薬・治療方針に関する個別のご相談にはお答えできません。かかりつけの動物病院を受診してください。</li>
             <li>フード数値の修正をご連絡いただく際は、メーカー名・商品名・公式URL等を添えていただけますと確認がスムーズです。</li>
+            <li>返信には数日お時間をいただく場合があります。また営業・勧誘目的のご連絡には回答を控えさせていただく場合がございます。</li>
           </ul>
         </section>
       </article>

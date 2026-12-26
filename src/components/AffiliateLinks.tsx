@@ -1,5 +1,6 @@
 import React from 'react';
 import { ExternalLink, ShoppingBag } from 'lucide-react';
+import { SITE_CONFIG } from '../config/site';
 import { getFoodAffiliateLinks } from '../lib/affiliate';
 import type { FoodItem } from '../types/dog';
 
@@ -30,6 +31,10 @@ export const AffiliateLinks: React.FC<AffiliateLinksProps> = ({
   showPrBadge = true,
   className = '',
 }) => {
+  if (!SITE_CONFIG.affiliate.enabled) {
+    return null;
+  }
+
   const links = getFoodAffiliateLinks(food);
 
   if (variant === 'card') {

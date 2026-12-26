@@ -38,6 +38,7 @@ export const SITE_CONFIG = {
     },
   },
   affiliate: {
+    enabled: readEnv('VITE_AFFILIATES_ENABLED').toLowerCase() !== 'false',
     amazonAssociateTag: readEnv('VITE_AMAZON_TAG'),
     rakutenAffiliateId: readEnv('VITE_RAKUTEN_ID'),
     yahooSid: readEnv('VITE_YAHOO_SID'),
