@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import heroPopDogsImg from './assets/images/hero_pop_dogs_1795629772781.jpg';
 import { TopBar } from './components/TopBar';
 import { ProfileBar } from './components/ProfileBar';
 import { DogInfoSection } from './components/DogInfoSection';
@@ -512,28 +511,73 @@ function AppShell() {
               </div>
             </div>
 
-            <div className="relative overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_12px_34px_rgba(68,42,24,0.08)] min-h-[210px] no-print">
-              {!heroImgFailed ? (
-                <img
-                  src={heroPopDogsImg}
-                  alt={
-                    isCatView
-                      ? '毎日のちょうどいいごはん量を計量できるしっぽごはん計算機のイメージ'
-                      : 'フードボウルと計量カップの前でうれしそうに並んだ柴犬とトイプードルのイラスト'
-                  }
-                  referrerPolicy="no-referrer"
-                  onError={() => setHeroImgFailed(true)}
-                  className="h-full w-full object-cover"
-                />
+            <div className="relative overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_12px_34px_rgba(68,42,24,0.08)] min-h-[240px] no-print">
+              {isCatView ? (
+                <div className="flex h-full min-h-[240px] flex-col items-center justify-center bg-gradient-to-br from-[#ECF7F1] via-[#FFFDFB] to-[#FFF3EB] p-6 text-center">
+                  <svg
+                    viewBox="0 0 280 175"
+                    role="img"
+                    aria-label="猫とフードボウル・キッチンスケールのイラスト"
+                    className="h-auto w-full max-w-[260px]"
+                  >
+                    <ellipse cx="140" cy="152" rx="92" ry="12" fill="#E8DDD0" />
+                    {/* 猫シルエット */}
+                    <path
+                      d="M92 142 C82 142 78 130 82 114 C84 102 88 94 86 78 L80 54 L98 66 C108 62 122 62 132 66 L150 54 L144 78 C142 94 146 104 146 120 C146 136 136 142 124 142 Z"
+                      fill="#5D4D42"
+                    />
+                    <path
+                      d="M84 138 C64 136 52 120 58 106 C62 96 72 100 68 110"
+                      fill="none"
+                      stroke="#5D4D42"
+                      strokeWidth="9"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="104" cy="84" r="3.5" fill="#FFFDFB" />
+                    <circle cx="126" cy="84" r="3.5" fill="#FFFDFB" />
+                    <polygon points="115,91 111,95 119,95" fill="#F29E6E" />
+                    {/* スケール＆フードボウル */}
+                    <rect x="164" y="124" width="68" height="22" rx="8" fill="#FFFFFF" stroke="#D8CABB" strokeWidth="2" />
+                    <rect x="180" y="131" width="36" height="9" rx="3" fill="#2F7A56" />
+                    <text x="198" y="138" fontSize="6.5" fontWeight="800" fill="#FFFFFF" textAnchor="middle">
+                      52g
+                    </text>
+                    <path d="M170 108 L226 108 L220 124 L176 124 Z" fill="#EB6824" />
+                    <ellipse cx="198" cy="108" rx="28" ry="6" fill="#B8741E" />
+                    <circle cx="188" cy="106" r="3.5" fill="#7D4A18" />
+                    <circle cx="198" cy="104" r="4" fill="#8F5712" />
+                    <circle cx="209" cy="106" r="3.5" fill="#7D4A18" />
+                  </svg>
+                  <p className="mt-2 font-display text-sm font-extrabold text-mint">
+                    愛猫のドライ＆ウェット併用をやさしく計算
+                  </p>
+                  <p className="mt-1 text-[11px] text-ink-soft">
+                    肝リピドーシス予防の週0.5〜1%基準・おやつ10%枠に対応
+                  </p>
+                </div>
+              ) : !heroImgFailed ? (
+                <>
+                  <img
+                    src="/images/bisuke/bisuke-meal.jpg"
+                    alt="高台付きのフードボウルとお水皿の前に立つ看板犬のロングコートチワワ・ビスケ"
+                    width={1024}
+                    height={768}
+                    onError={() => setHeroImgFailed(true)}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent px-4 pt-8 pb-3">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/92 px-3 py-1 text-[11px] font-bold text-ink shadow-sm">
+                      🐾 看板犬ビスケ（ロングコートチワワ）のごはんタイム
+                    </span>
+                  </div>
+                </>
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-accent-soft to-mint-soft p-8 text-center">
                   <span className="font-display text-xl font-extrabold text-accent-deep">
                     しっぽごはん計算機
                   </span>
                   <span className="mt-1 text-xs font-medium text-ink-soft">
-                    {isCatView
-                      ? '愛猫のための毎日のごはん計量ツール'
-                      : '愛犬のための毎日のごはん計量ツール'}
+                    愛犬のための毎日のごはん計量ツール
                   </span>
                 </div>
               )}

@@ -14,6 +14,7 @@ import { FOODS, foodById } from '../data/foods';
 import { filterFoods, pickCandidates } from '../lib/calc';
 import { AppLink } from '../lib/router';
 import { AffiliateLinks } from './AffiliateLinks';
+import { SITE_CONFIG } from '../config/site';
 import type {
   DogProfile,
   FoodFilterOptions,
@@ -268,13 +269,15 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-3 shrink-0 no-print">
-                <AppLink
-                  to={foodDetailPath(selectedFood)}
-                  className="inline-flex items-center gap-1 font-bold text-mint hover:underline"
-                >
-                  <BookOpen className="h-3 w-3" aria-hidden="true" />
-                  体重別給与量表
-                </AppLink>
+                {SITE_CONFIG.detailPagesEnabled && (
+                  <AppLink
+                    to={foodDetailPath(selectedFood)}
+                    className="inline-flex items-center gap-1 font-bold text-mint hover:underline"
+                  >
+                    <BookOpen className="h-3 w-3" aria-hidden="true" />
+                    体重別給与量表
+                  </AppLink>
+                )}
                 {selectedFood.source && (
                   <a
                     href={selectedFood.source}
@@ -689,13 +692,15 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
                     <span className="block text-[11px] font-bold text-ink-mute">
                       {f.brand}
                     </span>
-                    <AppLink
-                      to={foodDetailPath(f)}
-                      onClick={(e) => e.stopPropagation()}
-                      className="text-[10.5px] font-bold text-mint hover:underline shrink-0"
-                    >
-                      詳細を見る
-                    </AppLink>
+                    {SITE_CONFIG.detailPagesEnabled && (
+                      <AppLink
+                        to={foodDetailPath(f)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="text-[10.5px] font-bold text-mint hover:underline shrink-0"
+                      >
+                        詳細を見る
+                      </AppLink>
+                    )}
                   </div>
                   <span
                     title={f.product}

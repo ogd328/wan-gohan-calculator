@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Calculator, ExternalLink, RotateCcw, Search, X } from 'lucide-react';
+import { SITE_CONFIG } from '../config/site';
 import { FOODS } from '../data/foods';
 import { computeProfile, fmtInt, normalizeSearchText } from '../lib/calc';
 import { AppLink, useRouter } from '../lib/router';
@@ -264,7 +265,11 @@ export const FoodsIndexPage: React.FC = () => {
 
                   <h2 className="mt-2 font-display text-base font-extrabold leading-snug text-ink">
                     <AppLink
-                      to={`/foods/${food.slug}/`}
+                      to={
+                        SITE_CONFIG.detailPagesEnabled
+                          ? `/foods/${food.slug}/`
+                          : `/?food=${food.id}`
+                      }
                       className="hover:text-accent hover:underline"
                     >
                       {food.product}
@@ -290,12 +295,14 @@ export const FoodsIndexPage: React.FC = () => {
                 <div className="space-y-2.5 border-t border-line-subtle pt-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-3">
-                      <AppLink
-                        to={`/foods/${food.slug}/`}
-                        className="font-bold text-accent-deep hover:underline"
-                      >
-                        体重別給与量表を見る →
-                      </AppLink>
+                      {SITE_CONFIG.detailPagesEnabled && (
+                        <AppLink
+                          to={`/foods/${food.slug}/`}
+                          className="font-bold text-accent-deep hover:underline"
+                        >
+                          体重別給与量表を見る →
+                        </AppLink>
+                      )}
                       {food.source && (
                         <a
                           href={food.source}

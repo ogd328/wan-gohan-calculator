@@ -215,6 +215,30 @@ export const AboutPage: React.FC = () => {
           </div>
         </dl>
 
+        <section className="rounded-2xl border border-amber-brand/25 bg-[#FFF9F0] p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <img
+              src="/images/bisuke/bisuke-portrait.jpg"
+              alt="看板犬のロングコートチワワ・ビスケ"
+              width={120}
+              height={120}
+              loading="lazy"
+              className="h-[112px] w-[112px] shrink-0 rounded-2xl border border-amber-brand/20 object-cover"
+            />
+            <div className="space-y-2 text-sm leading-relaxed text-ink-soft">
+              <p className="text-[11px] font-extrabold text-amber-brand">
+                🐾 看板犬ビスケと開発のきっかけ
+              </p>
+              <h2 className="font-display text-base font-extrabold text-ink">
+                ロングコートチワワ「ビスケ」との毎日の計量から生まれました
+              </h2>
+              <p className="text-xs leading-relaxed sm:text-sm">
+                超小型犬のビスケは少しおやつをあげすぎたり、目分量でフードを盛ったりするだけで体重に影響が出やすい体質です。「今日はおやつを多めにあげたいから、主食を何g減らせばいい？」を毎回手計算していた経験から、毎日のフード計量・おやつ個数調整・体重推移グラフをひとまとめにできるツールとして本サイトを開発・運用しています。
+              </p>
+            </div>
+          </div>
+        </section>
+
         <section className="space-y-2.5 border-t border-line-subtle pt-5 text-sm leading-relaxed text-ink-soft">
           <h2 className="font-display text-base font-extrabold text-ink">
             制作の背景と運営方針

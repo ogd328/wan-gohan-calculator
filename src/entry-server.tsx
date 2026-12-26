@@ -17,6 +17,7 @@ export function getAiSeoCatalog() {
     siteName: SITE_CONFIG.siteName,
     operatorName: SITE_CONFIG.operatorName,
     contactEmail: SITE_CONFIG.contactEmail,
+    detailPagesEnabled: SITE_CONFIG.detailPagesEnabled,
     breeds: getNamedBreeds(),
     catBreeds: getNamedCatBreeds(),
     foods: FOODS,

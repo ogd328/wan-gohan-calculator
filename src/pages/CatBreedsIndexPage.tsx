@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, Calculator } from 'lucide-react';
+import { SITE_CONFIG } from '../config/site';
 import { getNamedCatBreeds } from '../data/catBreeds';
 import { computeProfile, fmtInt, fmtKg } from '../lib/calc';
 import { AppLink } from '../lib/router';
@@ -103,7 +104,11 @@ export const CatBreedsIndexPage: React.FC = () => {
             return (
               <AppLink
                 key={breed.id}
-                to={`/cat/breeds/${breed.id}/`}
+                to={
+                  SITE_CONFIG.detailPagesEnabled
+                    ? `/cat/breeds/${breed.id}/`
+                    : `/cat/?breed=${breed.id}`
+                }
                 className="group flex flex-col justify-between rounded-2xl border border-line bg-[#FFFDFB] p-4 transition-all hover:border-accent/50 hover:bg-accent-soft/30"
               >
                 <div>

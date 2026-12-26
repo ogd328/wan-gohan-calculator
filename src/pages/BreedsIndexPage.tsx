@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, Calculator } from 'lucide-react';
+import { SITE_CONFIG } from '../config/site';
 import { BREEDS, SIZE_ORDER } from '../data/breeds';
 import { computeProfile, fmtInt, fmtKg } from '../lib/calc';
 import { AppLink } from '../lib/router';
@@ -68,7 +69,10 @@ export const BreedsIndexPage: React.FC = () => {
           犬種別ごはん量・適正カロリー早見表
         </h1>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-soft">
-          超小型犬から大型犬まで、人気24犬種の成犬体重目安・避妊去勢済み成犬の1日必要カロリー・標準フード（360kcal/100g換算）の給餌量目安をまとめました。各犬種ページでは子犬・高齢犬・減量期ごとの早見表と合いそうなフードも確認できます。
+          超小型犬から大型犬まで、人気24犬種の成犬体重目安・避妊去勢済み成犬の1日必要カロリー・標準フード（360kcal/100g換算）の給餌量目安をまとめました。
+          {SITE_CONFIG.detailPagesEnabled
+            ? '各犬種ページでは子犬・高齢犬・減量期ごとの早見表と合いそうなフードも確認できます。'
+            : '気になる犬種をタップすると、その犬種の目安体重で計算機をすぐ開けます。'}
         </p>
         <div className="mt-4">
           <AppLink
@@ -113,7 +117,11 @@ export const BreedsIndexPage: React.FC = () => {
                   return (
                     <AppLink
                       key={breed.id}
-                      to={`/breeds/${breed.id}/`}
+                      to={
+                        SITE_CONFIG.detailPagesEnabled
+                          ? `/breeds/${breed.id}/`
+                          : `/?breed=${breed.id}`
+                      }
                       className="group flex flex-col justify-between rounded-2xl border border-line bg-[#FFFDFB] p-4 transition-all hover:border-accent/50 hover:bg-accent-soft/30"
                     >
                       <div>

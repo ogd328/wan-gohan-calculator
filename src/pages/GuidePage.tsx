@@ -67,6 +67,19 @@ export const GuidePage: React.FC = () => {
               猫のごはん計算機へ
             </AppLink>
           </div>
+          <figure className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface-soft">
+            <img
+              src="/images/bisuke/bisuke-meal.jpg"
+              alt="高台付きフードボウルとお水皿の前に立つ看板犬ビスケ（ロングコートチワワ）"
+              width={1024}
+              height={768}
+              loading="lazy"
+              className="max-h-[360px] w-full object-cover"
+            />
+            <figcaption className="px-4 py-2.5 text-[11px] font-medium text-ink-mute">
+              看板犬ビスケ（ロングコートチワワ）のいつものごはん・お水スペース。高台ボウルごとスケールで計量しています。
+            </figcaption>
+          </figure>
         </header>
 
         {/* 1. RERとDER */}

@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
+import { SITE_CONFIG } from '../config/site';
 import { getNamedBreeds } from '../data/breeds';
 import { getNamedCatBreeds } from '../data/catBreeds';
 import { CAT_FOODS } from '../data/catFoods';
@@ -105,7 +106,9 @@ export const Footer: React.FC = () => {
               広告掲載と計算の中立性について
             </p>
             <p className="mt-2.5 text-[11.5px] leading-relaxed text-ink-mute">
-              当サイトはGoogle AdSenseおよび各種アフィリエイトプログラム（Amazon・楽天市場・Yahoo!ショッピング・ASP）の広告（PR）を利用しています。ただし、カロリー計算結果およびおすすめフード候補の抽出ロジックは広告の有無に関わらず中立に算出しています。Amazonのアソシエイトとして、しっぽごはん計算機は適格販売により収入を得ています。
+              {SITE_CONFIG.affiliate.enabled
+                ? '当サイトはGoogle AdSenseおよび各種アフィリエイトプログラム（Amazon・楽天市場・Yahoo!ショッピング・ASP）の広告（PR）を利用しています。ただし、カロリー計算結果およびおすすめフード候補の抽出ロジックは広告の有無に関わらず中立に算出しています。Amazonのアソシエイトとして、しっぽごはん計算機は適格販売により収入を得ています。'
+                : '当サイトはGoogle AdSenseプログラムポリシーに準拠した広告配信の準備を行っています。なお、カロリー計算結果および市販フードの掲載・比較ロジックは、WSAVA・AAHA等の公開栄養基準およびメーカー公表値に基づき中立に算出しています。'}
             </p>
           </div>
         </div>

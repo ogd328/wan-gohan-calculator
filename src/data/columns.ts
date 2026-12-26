@@ -1,3 +1,5 @@
+import type { ColumnDiagramId } from '../components/ColumnVisuals';
+
 export type ColumnCategory = '犬の食事管理' | '猫の食事管理' | '犬・猫共通';
 
 export interface ColumnTable {
@@ -44,6 +46,16 @@ export interface ColumnArticle {
   readMinutes: number;
   summary: string;
   lead: string;
+  heroImage?: {
+    src: string;
+    alt: string;
+    caption: string;
+  };
+  diagramId?: ColumnDiagramId;
+  ownerNote?: {
+    title: string;
+    body: string;
+  };
   keyTakeaways: string[];
   sections: ColumnSection[];
   faqs: ColumnFaq[];
@@ -59,6 +71,16 @@ export const COLUMNS: ColumnArticle[] = [
   {
     slug: 'dog-diet-safe-pace',
     title: '愛犬のダイエット完全ガイド｜週1〜2%の安全な減量ペースと停滞期の乗り越え方',
+    heroImage: {
+      src: '/images/bisuke/bisuke-toy.jpg',
+      alt: 'おもちゃと鼻ツンして遊ぶ看板犬ビスケ（ロングコートチワワ）',
+      caption: '看板犬ビスケ（ロングコートチワワ）。食べ物以外の「遊びタイム」もダイエット継続の大きな味方です。',
+    },
+    diagramId: 'rer-der-curve',
+    ownerNote: {
+      title: '超小型犬の「たった100g」は人間でいう約2kg分',
+      body: 'ロングコートチワワのビスケのように体が小さい超小型犬は、100g増えるだけでも見た目以上に体への負担になります。ごはんを削りすぎてストレスを溜めるより、1g単位の計量＋お気に入りのおもちゃ遊びで気分転換する方が続けやすいと実感しています。',
+    },
     shortTitle: '愛犬のダイエット安全ペース',
     category: '犬の食事管理',
     targetSpecies: 'dog',
@@ -150,6 +172,7 @@ export const COLUMNS: ColumnArticle[] = [
   {
     slug: 'cat-diet-hepatic-lipidosis',
     title: '愛猫のダイエットと肝リピドーシス予防｜急な減量・絶食が危険な理由と安全ライン',
+    diagramId: 'cat-safe-loss-pace',
     shortTitle: '愛猫の減量と肝リピドーシス予防',
     category: '猫の食事管理',
     targetSpecies: 'cat',
@@ -233,6 +256,16 @@ export const COLUMNS: ColumnArticle[] = [
   {
     slug: 'treat-10-percent-rule',
     title: 'おやつ10%ルールの実践ガイド｜おやつを多めにあげたい日の主食フード調整法',
+    heroImage: {
+      src: '/images/bisuke/bisuke-looking-up.jpg',
+      alt: 'フードボウルの横で見上げる看板犬ビスケ（ロングコートチワワ）',
+      caption: 'ごはん皿の横でじっと見上げてくるビスケ。おやつを多めにあげたい日こそ、主食の引き算でバランスを保ちます。',
+    },
+    diagramId: 'treat-10pct-bar',
+    ownerNote: {
+      title: '「個数ステッパー」はこのサイトで一番ほしかった機能',
+      body: '実際にビスケと暮らしていて、「今日おやつをたくさんあげたいから、夜のごはんを何g減らせばいい？」と毎回計算するのが手間でした。その経験から、1日の個数をポチポチ増減させるだけで主食g数を逆算する機能を計算機に追加しました。',
+    },
     shortTitle: 'おやつ10%ルールと主食調整',
     category: '犬・猫共通',
     targetSpecies: 'both',
@@ -322,6 +355,7 @@ export const COLUMNS: ColumnArticle[] = [
   {
     slug: 'dry-wet-mixed-feeding',
     title: 'ドライ×ウェットフード併用（トッピング）の正しいカロリー計算とコスパ比較',
+    diagramId: 'dry-vs-wet-volume',
     shortTitle: 'ドライ×ウェット併用計算',
     category: '犬・猫共通',
     targetSpecies: 'both',
@@ -396,6 +430,16 @@ export const COLUMNS: ColumnArticle[] = [
   {
     slug: 'bcs-ideal-weight-check',
     title: 'BCS（ボディコンディションスコア）5段階・9段階で愛犬・愛猫の理想体重を見極める方法',
+    heroImage: {
+      src: '/images/bisuke/bisuke-portrait.jpg',
+      alt: 'カメラを見つめる看板犬ビスケ（ロングコートチワワ）',
+      caption: 'ロングコートチワワのビスケのように長毛でモフモフした子は、見た目だけでは体型変化を見逃しがちです。',
+    },
+    diagramId: 'bcs-rib-check',
+    ownerNote: {
+      title: '長毛犬は「上から見る」より「手でそっと触れる」',
+      body: 'ビスケも飾り毛がふわっとしているので、ぱっと見のシルエットだけでは痩せたか太ったか判断しにくいタイプです。普段のなでなでタイムに胸の横へ指を添えて肋骨の感触をチェックするようにしています。',
+    },
     shortTitle: 'BCSで理想体重を見極める',
     category: '犬・猫共通',
     targetSpecies: 'both',
@@ -469,6 +513,11 @@ export const COLUMNS: ColumnArticle[] = [
   {
     slug: 'post-neuter-weight-management',
     title: '避妊・去勢後に太りやすくなる理由と、手術後すぐに見直すべきごはん量',
+    heroImage: {
+      src: '/images/bisuke/bisuke-toy.jpg',
+      alt: 'おもちゃと遊ぶ看板犬ビスケ',
+      caption: 'ごはん量を少し控える時期は、おもちゃ遊びやコミュニケーションの時間を増やして満足感をキープします。',
+    },
     shortTitle: '避妊・去勢後のごはん量見直し',
     category: '犬・猫共通',
     targetSpecies: 'both',
@@ -545,6 +594,11 @@ export const COLUMNS: ColumnArticle[] = [
   {
     slug: 'senior-pet-nutrition',
     title: 'シニア犬・シニア猫の食事量管理｜太りやすい時期と「痩せすぎ・食欲低下」の分かれ道',
+    heroImage: {
+      src: '/images/bisuke/bisuke-sitting.jpg',
+      alt: 'お座りする看板犬ビスケ（ロングコートチワワ）',
+      caption: 'ライフステージごとに体重だけでなく筋力や食いつきの変化も観察しておくと、シニア期の変化に早く気づけます。',
+    },
     shortTitle: 'シニア犬・シニア猫の食事管理',
     category: '犬・猫共通',
     targetSpecies: 'both',
@@ -621,6 +675,16 @@ export const COLUMNS: ColumnArticle[] = [
   {
     slug: 'package-table-vs-rer-calc',
     title: 'フード袋の「給与量表」とカロリー計算の結果が違う理由｜計量カップvsキッチンスケール比較',
+    heroImage: {
+      src: '/images/bisuke/bisuke-meal.jpg',
+      alt: '高台付きフードボウルとお水皿の前に立つ看板犬ビスケ',
+      caption: '実際に使っているビスケの高台付きフードボウルと水皿。器ごとスケールに乗せれば洗い物も増えません。',
+    },
+    diagramId: 'cup-vs-scale-error',
+    ownerNote: {
+      title: '高台ボウルごと「風袋引き0g」で毎食3秒計量',
+      body: 'ビスケのフードボウルをそのままデジタルキッチンスケールに乗せて0gリセットしてからフードを注ぐようにしたら、計量カップより圧倒的に正確で、しかもカップを洗う手間もなくなりました。',
+    },
     shortTitle: 'パッケージ表と計算機の違い',
     category: '犬・猫共通',
     targetSpecies: 'both',
@@ -817,6 +881,11 @@ export const COLUMNS: ColumnArticle[] = [
   {
     slug: 'puppy-kitten-feeding-schedule',
     title: '子犬・子猫の月齢別ごはん回数とふやかし方｜離乳後から1歳までの切り替え完全ガイド',
+    heroImage: {
+      src: '/images/bisuke/bisuke-sitting.jpg',
+      alt: 'ふわふわの耳でお座りする看板犬ビスケ',
+      caption: '成長期〜成犬期への移行期は、歯の生え変わりや便の状態を見ながら回数・硬さを調整します。',
+    },
     shortTitle: '子犬・子猫の月齢別ごはん',
     category: '犬・猫共通',
     targetSpecies: 'both',
@@ -906,6 +975,15 @@ export const COLUMNS: ColumnArticle[] = [
   {
     slug: 'pet-daily-water-intake',
     title: '愛犬・愛猫の1日の適正飲水量と水分補給の計算｜ドライ・ウェット別の目安と飲まない時の工夫',
+    heroImage: {
+      src: '/images/bisuke/bisuke-meal.jpg',
+      alt: 'フードボウルと並んだお水皿の前に立つ看板犬ビスケ',
+      caption: 'ごはん皿のすぐ横にあるビスケのお水皿。朝に注いだ量と翌朝の残量を見るだけで飲水量の変化に気づけます。',
+    },
+    ownerNote: {
+      title: 'お水の減り具合を見るのも毎日の大事なチェック',
+      body: 'うちでもごはんだけでなくお水皿の減り具合を毎日なんとなく確認するようにしています。冬場など飲む量が少ないと感じるときは、ぬるま湯にして香りを出したりウェット併用を取り入れたりすると安心です。',
+    },
     shortTitle: '適正飲水量と水分補給計算',
     category: '犬・猫共通',
     targetSpecies: 'both',
@@ -995,6 +1073,11 @@ export const COLUMNS: ColumnArticle[] = [
   {
     slug: 'dog-cat-not-eating-causes',
     title: '愛犬・愛猫がごはんを食べない・残すときの原因チェックと安全な対処ステップ',
+    heroImage: {
+      src: '/images/bisuke/bisuke-looking-up.jpg',
+      alt: 'ごはん皿の横で見上げる看板犬ビスケ',
+      caption: '元気や飲水がいつも通りなら、まずおやつの量・フードの鮮度・器の高さをひとつずつ見直してみます。',
+    },
     shortTitle: 'ごはんを食べない時の対処法',
     category: '犬・猫共通',
     targetSpecies: 'both',
@@ -1237,6 +1320,7 @@ export const COLUMNS: ColumnArticle[] = [
   {
     slug: 'food-allergy-and-switching',
     title: '食物アレルギー・お腹が弱い犬猫のフード選びと、失敗しない除去食・切り替えの進め方',
+    diagramId: 'food-switch-10days',
     shortTitle: '食物アレルギーとお腹のケア',
     category: '犬・猫共通',
     targetSpecies: 'both',

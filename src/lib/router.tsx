@@ -126,17 +126,18 @@ export function matchRoute(pathname: string): RouteMatch {
 }
 
 export function getAllStaticRoutes(): string[] {
+  const detailEnabled = SITE_CONFIG.detailPagesEnabled;
   return [
     '/',
     '/breeds/',
-    ...getNamedBreeds().map((b) => `/breeds/${b.id}/`),
+    ...(detailEnabled ? getNamedBreeds().map((b) => `/breeds/${b.id}/`) : []),
     '/foods/',
-    ...FOODS.map((f) => `/foods/${f.slug}/`),
+    ...(detailEnabled ? FOODS.map((f) => `/foods/${f.slug}/`) : []),
     '/cat/',
     '/cat/breeds/',
-    ...getNamedCatBreeds().map((b) => `/cat/breeds/${b.id}/`),
+    ...(detailEnabled ? getNamedCatBreeds().map((b) => `/cat/breeds/${b.id}/`) : []),
     '/cat/foods/',
-    ...CAT_FOODS.map((f) => `/cat/foods/${f.slug}/`),
+    ...(detailEnabled ? CAT_FOODS.map((f) => `/cat/foods/${f.slug}/`) : []),
     '/columns/',
     ...COLUMNS.map((c) => `/columns/${c.slug}/`),
     '/guide/',
@@ -507,6 +508,9 @@ export function getPageMeta(pathname: string): PageMeta {
           '@type': 'Article',
           headline: article.title,
           description: article.summary,
+          ...(article.heroImage
+            ? { image: `${getSiteUrl()}${article.heroImage.src}` }
+            : {}),
           datePublished: article.publishedAt,
           dateModified: article.updatedAt,
           inLanguage: 'ja',

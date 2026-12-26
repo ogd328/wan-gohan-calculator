@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, BookOpen, Calculator, CheckCircle2, Clock } from 'lucide-react';
 import { AdSlot } from '../components/AdSlot';
+import { ColumnDiagram, ColumnEditorialBox } from '../components/ColumnVisuals';
 import { COLUMNS, columnBySlug, type ColumnBlock } from '../data/columns';
 import { AppLink } from '../lib/router';
 
@@ -88,6 +89,22 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
           <p className="mt-4 text-sm leading-relaxed text-ink-soft">
             {article.lead}
           </p>
+
+          {article.heroImage && (
+            <figure className="mt-5 overflow-hidden rounded-2xl border border-line bg-surface-soft">
+              <img
+                src={article.heroImage.src}
+                alt={article.heroImage.alt}
+                width={1024}
+                height={768}
+                loading="lazy"
+                className="max-h-[420px] w-full object-cover"
+              />
+              <figcaption className="px-4 py-2.5 text-[11px] font-medium text-ink-mute">
+                {article.heroImage.caption}
+              </figcaption>
+            </figure>
+          )}
 
           {/* この記事のポイント */}
           <div className="mt-6 rounded-2xl border border-accent/20 bg-accent-soft/55 p-5">
@@ -204,6 +221,10 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
                   </p>
                 </div>
               )}
+
+              {idx === 0 && article.diagramId && (
+                <ColumnDiagram id={article.diagramId} />
+              )}
             </section>
 
             {idx === midInsertIndex && (
@@ -211,6 +232,33 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
             )}
           </React.Fragment>
         ))}
+
+        {/* 看板犬ビスケとの実体験メモ */}
+        {article.ownerNote && (
+          <section className="rounded-3xl border border-amber-brand/25 bg-[#FFF9F0] p-6 sm:p-7 shadow-[0_6px_20px_rgba(68,42,24,0.03)]">
+            <div className="flex items-start gap-3.5">
+              <img
+                src="/images/bisuke/bisuke-portrait.jpg"
+                alt="看板犬ビスケ（ロングコートチワワ）"
+                width={52}
+                height={52}
+                loading="lazy"
+                className="h-[52px] w-[52px] shrink-0 rounded-2xl border border-amber-brand/20 object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-extrabold text-amber-brand">
+                  🐾 看板犬ビスケとの実体験メモ
+                </p>
+                <h2 className="mt-1 font-display text-sm font-extrabold text-ink sm:text-base">
+                  {article.ownerNote.title}
+                </h2>
+                <p className="mt-2 text-xs leading-relaxed text-ink-soft sm:text-sm">
+                  {article.ownerNote.body}
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* FAQ */}
         {article.faqs.length > 0 && (
@@ -281,6 +329,9 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
             </ul>
           </section>
         )}
+
+        {/* 編集・確認方針 */}
+        <ColumnEditorialBox />
 
         {/* 関連コラム */}
         <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">

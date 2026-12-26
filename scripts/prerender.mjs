@@ -199,6 +199,7 @@ function buildLlmsTxt(catalog, baseUrl, today) {
     siteName,
     operatorName,
     contactEmail,
+    detailPagesEnabled = false,
     breeds,
     catBreeds,
     foods,
@@ -242,25 +243,25 @@ function buildLlmsTxt(catalog, baseUrl, today) {
     `## 犬種別ガイド（${breeds.length}犬種）`,
     ...breeds.map(
       (b) =>
-        `- [${b.name}](${baseUrl}/breeds/${b.id}/): ${b.size || '犬'} / 成犬体重目安 ${formatWeightRange(b.min, b.max)}${b.guideSummary ? ` — ${b.guideSummary}` : ''}`
+        `- [${b.name}](${detailPagesEnabled ? `${baseUrl}/breeds/${b.id}/` : `${baseUrl}/?breed=${b.id}`}): ${b.size || '犬'} / 成犬体重目安 ${formatWeightRange(b.min, b.max)}${b.guideSummary ? ` — ${b.guideSummary}` : ''}`
     ),
     '',
     `## 猫種別ガイド（${catBreeds.length}猫種）`,
     ...catBreeds.map(
       (cb) =>
-        `- [${cb.name}](${baseUrl}/cat/breeds/${cb.id}/): ${cb.sizeLabel || '猫'} / 成猫体重目安 ${formatWeightRange(cb.min, cb.max)}${cb.guideSummary ? ` — ${cb.guideSummary}` : ''}`
+        `- [${cb.name}](${detailPagesEnabled ? `${baseUrl}/cat/breeds/${cb.id}/` : `${baseUrl}/cat/?breed=${cb.id}`}): ${cb.sizeLabel || '猫'} / 成猫体重目安 ${formatWeightRange(cb.min, cb.max)}${cb.guideSummary ? ` — ${cb.guideSummary}` : ''}`
     ),
     '',
     `## 市販ドッグフード（${foods.length}商品）`,
     ...foods.map(
       (f) =>
-        `- [${f.brand} ${f.product}](${baseUrl}/foods/${f.slug}/): ${f.kcal_per_100g}kcal/100g（${f.life_stage} / ${f.size}${f.diet ? ' / ダイエット対応' : ''}）`
+        `- [${f.brand} ${f.product}](${detailPagesEnabled ? `${baseUrl}/foods/${f.slug}/` : `${baseUrl}/?food=${f.id}`}): ${f.kcal_per_100g}kcal/100g（${f.life_stage} / ${f.size}${f.diet ? ' / ダイエット対応' : ''}）`
     ),
     '',
     `## 市販キャットフード（${catFoods.length}商品）`,
     ...catFoods.map(
       (f) =>
-        `- [${f.brand} ${f.product}](${baseUrl}/cat/foods/${f.slug}/): ${f.kcal_per_100g}kcal/100g（${f.life_stage} / ${f.form === 'wet' ? 'ウェット' : 'ドライ'}${f.diet ? ' / ダイエット対応' : ''}）`
+        `- [${f.brand} ${f.product}](${detailPagesEnabled ? `${baseUrl}/cat/foods/${f.slug}/` : `${baseUrl}/cat/?food=${f.id}`}): ${f.kcal_per_100g}kcal/100g（${f.life_stage} / ${f.form === 'wet' ? 'ウェット' : 'ドライ'}${f.diet ? ' / ダイエット対応' : ''}）`
     ),
     '',
     '## 運営情報・ポリシー',
@@ -302,7 +303,7 @@ function buildWebMcpJs(catalog, baseUrl) {
       minWeightKg: b.min,
       maxWeightKg: b.max,
       guideSummary: b.guideSummary || '',
-      url: `${baseUrl}/breeds/${b.id}/`,
+      url: catalog.detailPagesEnabled ? `${baseUrl}/breeds/${b.id}/` : `${baseUrl}/?breed=${b.id}`,
     })),
     catBreeds: catalog.catBreeds.map((cb) => ({
       id: cb.id,
@@ -312,7 +313,7 @@ function buildWebMcpJs(catalog, baseUrl) {
       minWeightKg: cb.min,
       maxWeightKg: cb.max,
       guideSummary: cb.guideSummary || '',
-      url: `${baseUrl}/cat/breeds/${cb.id}/`,
+      url: catalog.detailPagesEnabled ? `${baseUrl}/cat/breeds/${cb.id}/` : `${baseUrl}/cat/?breed=${cb.id}`,
     })),
     foods: catalog.foods.map((f) => ({
       id: f.id,
@@ -325,7 +326,7 @@ function buildWebMcpJs(catalog, baseUrl) {
       size: f.size,
       life_stage: f.life_stage,
       diet: Boolean(f.diet),
-      url: `${baseUrl}/foods/${f.slug}/`,
+      url: catalog.detailPagesEnabled ? `${baseUrl}/foods/${f.slug}/` : `${baseUrl}/?food=${f.id}`,
     })),
     catFoods: catalog.catFoods.map((f) => ({
       id: f.id,
@@ -338,7 +339,7 @@ function buildWebMcpJs(catalog, baseUrl) {
       size: f.size,
       life_stage: f.life_stage,
       diet: Boolean(f.diet),
-      url: `${baseUrl}/cat/foods/${f.slug}/`,
+      url: catalog.detailPagesEnabled ? `${baseUrl}/cat/foods/${f.slug}/` : `${baseUrl}/cat/?food=${f.id}`,
     })),
   };
 

@@ -27,6 +27,7 @@ export const SITE_CONFIG = {
   operatorName: readEnv('VITE_OPERATOR_NAME') || 'しっぽごはん計算機 運営事務局',
   contactEmail: readEnv('VITE_CONTACT_EMAIL') || 'info@shippogohan.com',
   contactFormUrl: readEnv('VITE_CONTACT_FORM_URL'),
+  detailPagesEnabled: readEnv('VITE_DETAIL_PAGES_ENABLED').toLowerCase() === 'true',
   adsense: {
     clientId: readEnv('VITE_ADSENSE_CLIENT_ID'),
     pubId: readEnv('VITE_ADSENSE_PUB_ID'),

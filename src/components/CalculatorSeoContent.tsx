@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, BookOpen, Cat, Dog, HelpCircle, ShoppingBag } from 'lucide-react';
+import { SITE_CONFIG } from '../config/site';
 import { breedById } from '../data/breeds';
 import { catBreedById, getNamedCatBreeds } from '../data/catBreeds';
 import { catFoodById, CAT_FOODS } from '../data/catFoods';
@@ -245,7 +246,11 @@ export const CalculatorSeoContent: React.FC<{ species?: PetSpecies }> = ({
             ? popularCatBreeds.map((b) => (
                 <AppLink
                   key={b.id}
-                  to={`/cat/breeds/${b.id}/`}
+                  to={
+                    SITE_CONFIG.detailPagesEnabled
+                      ? `/cat/breeds/${b.id}/`
+                      : `/cat/?breed=${b.id}`
+                  }
                   className="group rounded-2xl border border-line bg-[#FFFDFB] p-3.5 transition-colors hover:border-accent/50 hover:bg-accent-soft/40"
                 >
                   <span className="inline-block rounded-md bg-surface-soft px-2 py-0.5 text-[10px] font-bold text-ink-mute">
@@ -262,7 +267,11 @@ export const CalculatorSeoContent: React.FC<{ species?: PetSpecies }> = ({
             : popularDogBreeds.map((b) => (
                 <AppLink
                   key={b.id}
-                  to={`/breeds/${b.id}/`}
+                  to={
+                    SITE_CONFIG.detailPagesEnabled
+                      ? `/breeds/${b.id}/`
+                      : `/?breed=${b.id}`
+                  }
                   className="group rounded-2xl border border-line bg-[#FFFDFB] p-3.5 transition-colors hover:border-accent/50 hover:bg-accent-soft/40"
                 >
                   <span className="inline-block rounded-md bg-surface-soft px-2 py-0.5 text-[10px] font-bold text-ink-mute">
@@ -306,7 +315,15 @@ export const CalculatorSeoContent: React.FC<{ species?: PetSpecies }> = ({
           {(isCat ? popularCatFoods : popularDogFoods).map((f) => (
             <AppLink
               key={f.id}
-              to={isCat ? `/cat/foods/${f.slug}/` : `/foods/${f.slug}/`}
+              to={
+                SITE_CONFIG.detailPagesEnabled
+                  ? isCat
+                    ? `/cat/foods/${f.slug}/`
+                    : `/foods/${f.slug}/`
+                  : isCat
+                    ? `/cat/?food=${f.id}`
+                    : `/?food=${f.id}`
+              }
               className="group flex flex-col justify-between rounded-2xl border border-line bg-[#FFFDFB] p-3.5 transition-colors hover:border-mint/50 hover:bg-mint-soft/35"
             >
               <div>
