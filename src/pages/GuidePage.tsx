@@ -172,6 +172,19 @@ export const GuidePage: React.FC = () => {
             <strong className="font-bold text-ink">グラム単位で測る</strong>
             のが体重管理を成功させる一番の近道です。成犬・成猫は1日2〜3回（子犬・子猫や胃腸が繊細な子は1日3〜4回）に分けて与えましょう。ドライとウェットフードを併用する場合は、ウェットのグラム数ではなく「ウェット1食分のkcal」を差し引いて残りをドライで補います。
           </p>
+          <figure className="mt-5 overflow-hidden rounded-2xl border border-line bg-[#FAF6F1]">
+            <img
+              src="/images/bisuke/bisuke-scale.jpg"
+              alt="高台付きフードボウルをデジタルキッチンスケールに乗せて21.6gを計量している実例"
+              width={768}
+              height={717}
+              loading="lazy"
+              className="max-h-[420px] w-full object-contain"
+            />
+            <figcaption className="border-t border-line-subtle bg-surface-soft px-4 py-2.5 text-[11px] font-medium text-ink-mute">
+              実際の計量の様子（ビスケの1食分を21.6gで測定中）。ボウルごとスケールに乗せて「0表示（風袋引き）」してから注ぐと、カップの洗い物も不要で正確に測れます。
+            </figcaption>
+          </figure>
         </section>
 
         {/* 3. おやつ10%ルール */}

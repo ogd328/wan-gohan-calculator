@@ -98,7 +98,11 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
                 width={1024}
                 height={768}
                 loading="lazy"
-                className="max-h-[420px] w-full object-cover"
+                className={`max-h-[440px] w-full ${
+                  article.heroImage.fit === 'contain'
+                    ? 'bg-[#FAF6F1] object-contain'
+                    : 'object-cover'
+                }`}
               />
               <figcaption className="px-4 py-2.5 text-[11px] font-medium text-ink-mute">
                 {article.heroImage.caption}

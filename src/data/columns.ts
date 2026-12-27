@@ -50,6 +50,7 @@ export interface ColumnArticle {
     src: string;
     alt: string;
     caption: string;
+    fit?: 'cover' | 'contain';
   };
   diagramId?: ColumnDiagramId;
   ownerNote?: {
@@ -676,9 +677,10 @@ export const COLUMNS: ColumnArticle[] = [
     slug: 'package-table-vs-rer-calc',
     title: 'フード袋の「給与量表」とカロリー計算の結果が違う理由｜計量カップvsキッチンスケール比較',
     heroImage: {
-      src: '/images/bisuke/bisuke-meal.jpg',
-      alt: '高台付きフードボウルとお水皿の前に立つ看板犬ビスケ',
-      caption: '実際に使っているビスケの高台付きフードボウルと水皿。器ごとスケールに乗せれば洗い物も増えません。',
+      src: '/images/bisuke/bisuke-scale.jpg',
+      alt: '高台付きフードボウルをデジタルキッチンスケールに乗せて21.6gを計量している様子',
+      caption: '高台付きの器ごとキッチンスケールに乗せて「0表示（風袋引き）」してから注ぐと、0.1g〜1g単位で正確に測れます。',
+      fit: 'contain',
     },
     diagramId: 'cup-vs-scale-error',
     ownerNote: {
@@ -757,6 +759,12 @@ export const COLUMNS: ColumnArticle[] = [
     slug: 'dog-food-label-guide',
     title: 'はじめての犬ごはん！ドッグフードの袋の表示の読み方',
     shortTitle: 'ドッグフードの袋の表示の読み方',
+    heroImage: {
+      src: '/images/bisuke/bisuke-scale.jpg',
+      alt: '市販ドッグフードのパッケージとデジタルキッチンスケールでの実計量',
+      caption: 'フード袋のカロリー表示を確認したら、デジタルスケールで1回あたりのグラム数を測るのが一番確実です。',
+      fit: 'contain',
+    },
     category: '犬の食事管理',
     targetSpecies: 'dog',
     publishedAt: '2026-12-15',
