@@ -30,9 +30,9 @@ import {
   PrivacyPage,
 } from './pages/LegalPages';
 import { breedById } from './data/breeds';
-import { catBreedById, getNamedCatBreeds } from './data/catBreeds';
-import { catFoodById, CAT_FOODS } from './data/catFoods';
-import { foodById, FOODS } from './data/foods';
+import { catBreedById } from './data/catBreeds';
+import { catFoodById } from './data/catFoods';
+import { foodById } from './data/foods';
 import { buildSummaryText, computeProfile } from './lib/calc';
 import { AppLink, RouterProvider, useRouter } from './lib/router';
 import {
@@ -99,7 +99,17 @@ function applyQueryParamsToState(
     return { nextState: speciesState, message: null };
   }
 
+  const active =
+    speciesState.profiles.find((p) => p.id === speciesState.activeProfileId) ??
+    speciesState.profiles[0];
+  const isDefaultUntouched =
+    Boolean(active) &&
+    active.log.length === 0 &&
+    /^愛[犬猫]\s*\d+$/.test(active.name.trim());
+
   const patch: Partial<DogProfile> = {};
+  let presetLabel: string | null = null;
+  let presetAvgWeight: number | null = null;
   const messages: string[] = [];
 
   if (targetSpecies === 'cat') {
@@ -108,10 +118,9 @@ function applyQueryParamsToState(
       if (b && b.id !== 'cat-other') {
         patch.breedMode = 'pure';
         patch.breed = b.id;
+        presetLabel = b.name;
         if (b.min !== null && b.max !== null) {
-          const avg = Number(((b.min + b.max) / 2).toFixed(1));
-          patch.weight = avg;
-          patch.target = avg;
+          presetAvgWeight = Number(((b.min + b.max) / 2).toFixed(1));
         }
         messages.push(`${b.name}`);
       }
@@ -131,10 +140,9 @@ function applyQueryParamsToState(
       if (b && b.id !== 'other') {
         patch.breedMode = 'pure';
         patch.breed = b.id;
+        presetLabel = b.name;
         if (b.min !== null && b.max !== null) {
-          const avg = Number(((b.min + b.max) / 2).toFixed(1));
-          patch.weight = avg;
-          patch.target = avg;
+          presetAvgWeight = Number(((b.min + b.max) / 2).toFixed(1));
         }
         messages.push(`${b.name}`);
       }
@@ -152,6 +160,45 @@ function applyQueryParamsToState(
 
   if (Object.keys(patch).length === 0) {
     return { nextState: speciesState, message: null };
+  }
+
+  // ユーザーがすでに名前を変更 or 体重記録済みの場合は、既存の体重を上書きしない
+  if (breedParam && presetAvgWeight !== null && !isDefaultUntouched) {
+    if (speciesState.profiles.length < 10) {
+      const created = createDefaultProfile(
+        {
+          species: targetSpecies,
+          name: `${presetLabel ?? (targetSpecies === 'cat' ? '猫' : '犬')}の試算`,
+          ...patch,
+          weight: presetAvgWeight,
+          target: presetAvgWeight,
+        },
+        speciesState.profiles.length
+      );
+      return {
+        nextState: {
+          ...speciesState,
+          activeProfileId: created.id,
+          profiles: [...speciesState.profiles, created],
+        },
+        message: `${messages.join('・')} の試算タブを作成しました（既存の記録はそのまま保持）`,
+      };
+    }
+    const nextState: AppStorageState = {
+      ...speciesState,
+      profiles: speciesState.profiles.map((p) =>
+        p.id === speciesState.activeProfileId ? { ...p, ...patch } : p
+      ),
+    };
+    return {
+      nextState,
+      message: `${messages.join('・')} を反映しました（体重はそのまま保持）`,
+    };
+  }
+
+  if (presetAvgWeight !== null && isDefaultUntouched) {
+    patch.weight = presetAvgWeight;
+    patch.target = presetAvgWeight;
   }
 
   const nextState: AppStorageState = {
@@ -437,122 +484,83 @@ function AppShell() {
     if (match.kind === 'notfound') return <NotFoundPage />;
 
     const isCatView = match.kind === 'cat';
-    const catBreedCount = getNamedCatBreeds().length;
-
     return (
       <>
-        {/* Pop & Friendly Sunlit Hero */}
-        <section className="mx-auto max-w-[1160px] px-4 pt-8 pb-6 sm:px-6 sm:pt-11 sm:pb-9">
-          <div className="mb-5 flex flex-wrap items-center gap-2 no-print">
-            <AppLink
-              to="/"
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
-                !isCatView
-                  ? 'bg-accent text-white shadow-sm'
-                  : 'border border-line bg-surface text-ink-soft hover:border-accent/50 hover:text-accent-deep'
-              }`}
-            >
-              🐶 犬のごはん計算機
-            </AppLink>
-            <AppLink
-              to="/cat/"
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
-                isCatView
-                  ? 'bg-accent text-white shadow-sm'
-                  : 'border border-line bg-surface text-ink-soft hover:border-accent/50 hover:text-accent-deep'
-              }`}
-            >
-              🐱 猫のごはん計算機
-            </AppLink>
+        {/* Clean Sunlit Hero */}
+        <section className="mx-auto max-w-[1160px] px-4 pt-7 pb-6 sm:px-6 sm:pt-9 sm:pb-8">
+          <div className="mb-5 flex items-center no-print">
+            <div className="inline-flex rounded-xl border border-line bg-surface p-1 shadow-2xs">
+              <AppLink
+                to="/"
+                className={`inline-flex min-h-[38px] items-center rounded-lg px-4 py-1.5 text-xs font-bold transition ${
+                  !isCatView
+                    ? 'bg-accent text-white shadow-xs'
+                    : 'text-ink-soft hover:text-ink'
+                }`}
+              >
+                犬の計算機
+              </AppLink>
+              <AppLink
+                to="/cat/"
+                className={`inline-flex min-h-[38px] items-center rounded-lg px-4 py-1.5 text-xs font-bold transition ${
+                  isCatView
+                    ? 'bg-accent text-white shadow-xs'
+                    : 'text-ink-soft hover:text-ink'
+                }`}
+              >
+                猫の計算機
+              </AppLink>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 items-stretch gap-7 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
+          <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[1.12fr_0.88fr] lg:gap-10">
             <div className="flex flex-col justify-center">
-              <p className="text-xs font-bold tracking-wider text-accent-deep">
+              <h1 className="font-display text-3xl font-extrabold leading-[1.28] tracking-tight text-ink sm:text-[40px]">
                 {isCatView
-                  ? '愛猫の体重管理とキャットフード・おやつ計算'
-                  : '愛犬の体重管理とごはん・おやつ計算'}
-              </p>
-              <h1 className="mt-2.5 font-display text-3xl font-extrabold leading-[1.22] tracking-tight text-ink sm:text-[42px]">
-                {isCatView ? (
-                  <>
-                    愛猫の毎日に、
-                    <br />
-                    <span className="text-accent">ちょうどいい</span>ごはんを。
-                  </>
-                ) : (
-                  <>
-                    愛犬の毎日に、
-                    <br />
-                    <span className="text-accent">ちょうどいい</span>ごはんを。
-                  </>
-                )}
+                  ? '愛猫のごはん、1回何グラム？'
+                  : '愛犬のごはん、1回何グラム？'}
               </h1>
-              <p className="mt-4 max-w-lg text-sm leading-relaxed text-ink-soft sm:text-[15px]">
+              <p className="mt-3.5 max-w-lg text-[15px] leading-[1.8] text-ink-soft sm:text-base">
                 {isCatView
-                  ? '猫種・年齢・避妊去勢・現在体重・目標体重から、1日と1回あたりのドライ＆ウェットフード量と1ヶ月のフード代をかんたん計算。肝リピドーシスに配慮した週0.5〜1%の減量管理や多頭飼いにも対応しています。'
-                  : '犬種（純血種・ミックス犬）・現在体重・目標体重から、1日と1回あたりのフード量・ウェット併用・1ヶ月のフード代までかんたん計算。減量目標期間の設定や多頭飼い切替、体重グラフ記録もこれひとつで管理できます。'}
+                  ? '体重とフード袋のカロリーから、1回分と1日分のグラム数を計算します。ウェットパウチの併用や、無理のない減量ペースの確認にも対応しています。'
+                  : '体重とフード袋のカロリーを入れると、1回分と1日分のグラム数を計算します。おやつをあげた日の引き算や、ウェットフードの併用にも対応しています。'}
               </p>
-
-              <div className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-ink-mute">
-                <span>
-                  {isCatView ? `猫種${catBreedCount}種対応` : '純血種・ミックス犬24種'}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {isCatView
-                    ? `キャットフード${CAT_FOODS.length}商品検索`
-                    : `市販フード${FOODS.length}商品検索`}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>ウェット併用＆月額試算</span>
-                <span aria-hidden="true">·</span>
-                <span>多頭飼い＆オフライン対応</span>
-              </div>
             </div>
 
-            <div className="relative overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_12px_34px_rgba(68,42,24,0.08)] min-h-[240px] no-print">
+            <figure className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_6px_20px_rgba(68,42,24,0.05)] no-print">
               {isCatView ? (
-                <div className="flex h-full min-h-[240px] flex-col items-center justify-center bg-gradient-to-br from-[#ECF7F1] via-[#FFFDFB] to-[#FFF3EB] p-6 text-center">
+                <div className="flex min-h-[210px] flex-col items-center justify-center bg-[#F4F9F6] p-6 text-center">
                   <svg
-                    viewBox="0 0 280 175"
+                    viewBox="0 0 280 165"
                     role="img"
                     aria-label="猫とフードボウル・キッチンスケールのイラスト"
-                    className="h-auto w-full max-w-[260px]"
+                    className="h-auto w-full max-w-[230px]"
                   >
-                    <ellipse cx="140" cy="152" rx="92" ry="12" fill="#E8DDD0" />
-                    {/* 猫シルエット */}
+                    <ellipse cx="140" cy="144" rx="88" ry="11" fill="#E3EAE6" />
                     <path
-                      d="M92 142 C82 142 78 130 82 114 C84 102 88 94 86 78 L80 54 L98 66 C108 62 122 62 132 66 L150 54 L144 78 C142 94 146 104 146 120 C146 136 136 142 124 142 Z"
+                      d="M92 134 C82 134 78 122 82 106 C84 94 88 86 86 70 L80 46 L98 58 C108 54 122 54 132 58 L150 46 L144 70 C142 86 146 96 146 112 C146 128 136 134 124 134 Z"
                       fill="#5D4D42"
                     />
                     <path
-                      d="M84 138 C64 136 52 120 58 106 C62 96 72 100 68 110"
+                      d="M84 130 C64 128 52 112 58 98 C62 88 72 92 68 102"
                       fill="none"
                       stroke="#5D4D42"
                       strokeWidth="9"
                       strokeLinecap="round"
                     />
-                    <circle cx="104" cy="84" r="3.5" fill="#FFFDFB" />
-                    <circle cx="126" cy="84" r="3.5" fill="#FFFDFB" />
-                    <polygon points="115,91 111,95 119,95" fill="#F29E6E" />
-                    {/* スケール＆フードボウル */}
-                    <rect x="164" y="124" width="68" height="22" rx="8" fill="#FFFFFF" stroke="#D8CABB" strokeWidth="2" />
-                    <rect x="180" y="131" width="36" height="9" rx="3" fill="#2F7A56" />
-                    <text x="198" y="138" fontSize="6.5" fontWeight="800" fill="#FFFFFF" textAnchor="middle">
-                      52g
+                    <circle cx="104" cy="76" r="3.5" fill="#FFFDFB" />
+                    <circle cx="126" cy="76" r="3.5" fill="#FFFDFB" />
+                    <polygon points="115,83 111,87 119,87" fill="#F29E6E" />
+                    <rect x="164" y="116" width="68" height="22" rx="8" fill="#FFFFFF" stroke="#D8CABB" strokeWidth="2" />
+                    <rect x="180" y="123" width="36" height="9" rx="3" fill="#117A58" />
+                    <text x="198" y="130" fontSize="7" fontWeight="700" fill="#FFFFFF" textAnchor="middle">
+                      40g
                     </text>
-                    <path d="M170 108 L226 108 L220 124 L176 124 Z" fill="#EB6824" />
-                    <ellipse cx="198" cy="108" rx="28" ry="6" fill="#B8741E" />
-                    <circle cx="188" cy="106" r="3.5" fill="#7D4A18" />
-                    <circle cx="198" cy="104" r="4" fill="#8F5712" />
-                    <circle cx="209" cy="106" r="3.5" fill="#7D4A18" />
+                    <path d="M170 100 L226 100 L220 116 L176 116 Z" fill="#EB6824" />
+                    <ellipse cx="198" cy="100" rx="28" ry="6" fill="#B8741E" />
                   </svg>
-                  <p className="mt-2 font-display text-sm font-extrabold text-mint">
-                    愛猫のドライ＆ウェット併用をやさしく計算
-                  </p>
-                  <p className="mt-1 text-[11px] text-ink-soft">
-                    肝リピドーシス予防の週0.5〜1%基準・おやつ10%枠に対応
+                  <p className="mt-2 text-xs font-medium text-ink-soft">
+                    ドライとウェットの併用計算・週0.5〜1%の減量目安に対応
                   </p>
                 </div>
               ) : !heroImgFailed ? (
@@ -563,25 +571,23 @@ function AppShell() {
                     width={1024}
                     height={768}
                     onError={() => setHeroImgFailed(true)}
-                    className="h-full w-full object-cover"
+                    className="aspect-[16/10] w-full object-cover"
                   />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent px-4 pt-8 pb-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/92 px-3 py-1 text-[11px] font-bold text-ink shadow-sm">
-                      🐾 看板犬ビスケ（ロングコートチワワ）のごはんタイム
-                    </span>
-                  </div>
+                  <figcaption className="border-t border-line-subtle bg-surface px-4 py-2.5 text-xs text-ink-soft">
+                    看板犬ビスケ（ロングコートチワワ・2.7〜3.0kg）。主食は1日45gを3回に分けてはかっています。
+                  </figcaption>
                 </>
               ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-accent-soft to-mint-soft p-8 text-center">
+                <div className="flex min-h-[210px] w-full flex-col items-center justify-center bg-surface-soft p-8 text-center">
                   <span className="font-display text-xl font-extrabold text-accent-deep">
                     しっぽごはん計算機
                   </span>
                   <span className="mt-1 text-xs font-medium text-ink-soft">
-                    愛犬のための毎日のごはん計量ツール
+                    毎日のごはん計量ツール
                   </span>
                 </div>
               )}
-            </div>
+            </figure>
           </div>
 
           <AdSlot slotKey="topBelowHero" format="horizontal" />
@@ -643,42 +649,6 @@ function AppShell() {
               />
 
               <AdSlot slotKey="sidebarResult" format="rectangle" />
-
-              <section className="rounded-3xl border border-line bg-surface p-6 shadow-[0_8px_24px_rgba(68,42,24,0.04)] no-print">
-                <h3 className="font-display text-sm font-extrabold text-ink">
-                  かんたん使い方ガイド
-                </h3>
-                <ol className="mt-3 space-y-2.5 text-xs leading-relaxed text-ink-soft">
-                  <li className="flex items-start gap-2.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft font-numeral text-[11px] font-bold text-accent-deep">
-                      1
-                    </span>
-                    <span>上部のタブで愛犬・愛猫を切り替え・追加できます（多頭飼い対応）</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft font-numeral text-[11px] font-bold text-accent-deep">
-                      2
-                    </span>
-                    <span>
-                      {isCatView
-                        ? '猫種・体重・目標体重・ごはん回数（必要に応じて減量期間）を入力'
-                        : '犬種・体重・目標体重・ごはん回数（必要に応じて減量目標期間）を入力'}
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft font-numeral text-[11px] font-bold text-accent-deep">
-                      3
-                    </span>
-                    <span>市販フード選択・ウェット併用・袋価格で1日量と月額コストを算出</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mint-soft font-numeral text-[11px] font-bold text-mint">
-                      4
-                    </span>
-                    <span>右側の結果カードで1日・1回あたりの計量と安全ペースを確認</span>
-                  </li>
-                </ol>
-              </section>
             </aside>
           </div>
         </main>

@@ -74,7 +74,7 @@ export const ProfileBar: React.FC<ProfileBarProps> = ({
       className="mb-6 rounded-2xl border border-line bg-surface p-3 shadow-[0_6px_22px_rgba(68,42,24,0.05)] no-print"
     >
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
+        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
           {profiles.map((p) => {
             const active = p.id === activeProfile.id;
             const c = colorInfo(p.color);
@@ -146,7 +146,7 @@ export const ProfileBar: React.FC<ProfileBarProps> = ({
             title="名前・カラーを編集"
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">名前編集</span>
+            <span className="hidden sm:inline">編集</span>
           </button>
           {profiles.length < 10 && (
             <button
@@ -257,7 +257,7 @@ export const ProfileBar: React.FC<ProfileBarProps> = ({
             >
               {editorMode === 'add'
                 ? `新しく追加する${draftSpecies === 'cat' ? '愛猫' : '愛犬'}の名前`
-                : 'おなまえ'}
+                : '名前'}
             </label>
             <input
               id="profileNameInput"
@@ -273,7 +273,7 @@ export const ProfileBar: React.FC<ProfileBarProps> = ({
 
           <div>
             <span className="block text-xs font-bold text-ink-soft">
-              目印カラー
+              目印の色
             </span>
             <div className="mt-1.5 flex h-11 items-center gap-2">
               {PROFILE_COLORS.map((c) => {

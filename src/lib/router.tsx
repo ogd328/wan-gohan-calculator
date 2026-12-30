@@ -515,7 +515,7 @@ export function getPageMeta(pathname: string): PageMeta {
           dateModified: article.updatedAt,
           inLanguage: 'ja',
           mainEntityOfPage: canonicalUrl,
-          author: { '@type': 'Organization', name: SITE_CONFIG.operatorName },
+          author: { '@type': 'Person', name: 'ビスケの飼い主（しっぽごはん計算機 個人運営）' },
           publisher: { '@type': 'Organization', name: siteName },
         },
         ...(article.faqs.length > 0
@@ -555,10 +555,10 @@ export function getPageMeta(pathname: string): PageMeta {
         {
           '@context': 'https://schema.org',
           '@type': 'Article',
-          headline: '犬・猫のカロリー計算とフード量の決め方完全ガイド',
+          headline: '犬・猫のカロリー計算とフード量の決め方ガイド',
           inLanguage: 'ja',
           mainEntityOfPage: canonicalUrl,
-          author: { '@type': 'Organization', name: SITE_CONFIG.operatorName },
+          author: { '@type': 'Person', name: 'ビスケの飼い主（しっぽごはん計算機 個人運営）' },
         },
       ],
     };

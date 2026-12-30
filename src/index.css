@@ -11,7 +11,7 @@
   --color-surface-soft: #F7F2EC;
   --color-ink: #2E231D;
   --color-ink-soft: #6D5B50;
-  --color-ink-mute: #948276;
+  --color-ink-mute: #756459;
   --color-line: #EFE6DD;
   --color-line-subtle: #F5EEE7;
 
@@ -24,6 +24,7 @@
 
   /* Fresh Mint Secondary (Healthy / Food) */
   --color-mint: #169C72;
+  --color-mint-deep: #117A58;
   --color-mint-soft: #E8F8F2;
 
   /* Friendly Sky Blue (Gain / Info) */
@@ -84,6 +85,15 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

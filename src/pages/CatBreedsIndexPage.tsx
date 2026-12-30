@@ -59,30 +59,29 @@ export const CatBreedsIndexPage: React.FC = () => {
       </nav>
 
       {/* 犬／猫 切替タブ */}
-      <div className="mt-4 inline-flex rounded-2xl border border-line bg-surface p-1 shadow-xs">
+      <div className="mt-4 inline-flex rounded-xl border border-line bg-surface p-1 shadow-2xs">
         <AppLink
           to="/breeds/"
-          className="rounded-xl px-4 py-2 text-xs font-bold text-ink-soft hover:text-ink"
+          className="inline-flex min-h-[38px] items-center rounded-lg px-4 py-1.5 text-xs font-bold text-ink-soft transition hover:text-ink"
         >
           犬種別一覧（24犬種）
         </AppLink>
-        <span className="rounded-xl bg-accent px-4 py-2 text-xs font-bold text-white">
+        <span className="inline-flex min-h-[38px] items-center rounded-lg bg-accent px-4 py-1.5 text-xs font-bold text-white">
           猫種別一覧（{breeds.length}猫種）
         </span>
       </div>
 
-      <header className="mt-4 rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.05)]">
-        <p className="text-xs font-bold text-accent-deep">全{breeds.length}猫種対応</p>
-        <h1 className="mt-1.5 font-display text-2xl font-extrabold text-ink sm:text-3xl">
+      <header className="mt-4 border-b border-line pb-6">
+        <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
           猫種別ごはん量・適正カロリー早見表
         </h1>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-soft">
+        <p className="mt-2.5 max-w-3xl text-sm leading-[1.8] text-ink-soft">
           日本猫（ミックス）からスコティッシュフォールド・マンチカン・アメリカンショートヘア・大型猫種（ラグドール・メインクーン）まで、人気{breeds.length}猫種の成猫体重目安・避妊去勢済み成猫の1日カロリー・標準フード（360kcal/100g換算）の給餌量目安をまとめました。
         </p>
         <div className="mt-4">
           <AppLink
             to="/cat/"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-accent/20 hover:bg-accent-hover transition-colors"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-bold text-white hover:bg-accent-hover transition-colors"
           >
             <Calculator className="h-4 w-4" aria-hidden="true" />
             猫のごはん計算機を開く
@@ -92,7 +91,7 @@ export const CatBreedsIndexPage: React.FC = () => {
 
       <AdSlot slotKey="articleInfeed" format="auto" />
 
-      <section className="mt-6 rounded-3xl border border-line bg-surface p-6 sm:p-7 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
+      <section className="mt-6">
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {breeds.map((breed) => {
             const ref = calcCatBreedReference(breed);
@@ -109,46 +108,46 @@ export const CatBreedsIndexPage: React.FC = () => {
                     ? `/cat/breeds/${breed.id}/`
                     : `/cat/?breed=${breed.id}`
                 }
-                className="group flex flex-col justify-between rounded-2xl border border-line bg-[#FFFDFB] p-4 transition-all hover:border-accent/50 hover:bg-accent-soft/30"
+                className="group flex flex-col justify-between rounded-xl border border-line bg-surface p-4 transition-colors hover:border-accent/50"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-md bg-surface-soft px-2 py-0.5 text-[10px] font-bold text-ink-mute">
+                    <span className="text-xs font-medium text-ink-mute">
                       {breed.sizeLabel}
                     </span>
                     <ArrowRight
-                      className="h-4 w-4 text-ink-mute transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                      className="h-4 w-4 text-ink-mute transition-transform group-hover:translate-x-0.5 group-hover:text-accent-deep"
                       aria-hidden="true"
                     />
                   </div>
-                  <h2 className="mt-2 font-display text-base font-extrabold text-ink group-hover:text-accent-deep">
+                  <h2 className="mt-1.5 font-display text-base font-extrabold text-ink group-hover:text-accent-deep">
                     {breed.name}
                   </h2>
                   <p className="mt-1 text-xs text-ink-mute">
                     成猫体重目安：{rangeLabel}
                   </p>
                   {breed.guideSummary && (
-                    <p className="mt-2 text-[11.5px] leading-relaxed text-ink-soft">
+                    <p className="mt-2 text-xs leading-[1.75] text-ink-soft sm:text-[13px]">
                       {breed.guideSummary}
                     </p>
                   )}
                 </div>
 
                 {ref && (
-                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-surface-soft px-3 py-2.5 text-xs">
+                  <div className="mt-3.5 grid grid-cols-2 gap-2 border-t border-line-subtle pt-3 text-xs">
                     <div>
-                      <span className="block text-[10px] font-bold text-ink-mute">
-                        {fmtKg(ref.avgWeight)}kg成猫の目安
+                      <span className="block text-[11px] font-medium text-ink-mute">
+                        {fmtKg(ref.avgWeight)}kg成猫
                       </span>
                       <strong className="font-numeral font-extrabold text-accent-deep">
                         約{fmtInt(ref.kcal)} kcal
                       </strong>
                     </div>
                     <div>
-                      <span className="block text-[10px] font-bold text-ink-mute">
-                        360kcalフード換算
+                      <span className="block text-[11px] font-medium text-ink-mute">
+                        360kcal換算
                       </span>
-                      <strong className="font-numeral font-extrabold text-mint">
+                      <strong className="font-numeral font-extrabold text-mint-deep">
                         約{fmtInt(ref.grams360)} g/日
                       </strong>
                     </div>

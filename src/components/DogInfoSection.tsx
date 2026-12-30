@@ -79,7 +79,7 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
           : `約${fmtKg(range.min)}〜${fmtKg(range.max)}kg`;
       breedHintText = `ミックス犬の成犬体重目安（推定）：${txt}（${currentBreedLabel(
         profile
-      )} · 個体差大）`;
+      )} · 体格には個体差があります）`;
     } else {
       breedHintText = 'ミックス犬は体重からサイズ（超小型〜大型）を判定して計算します';
     }
@@ -104,73 +104,59 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* 計算モード切替 */}
-      <section
-        aria-label="計算モード"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface px-5 py-4 shadow-[0_6px_22px_rgba(68,42,24,0.05)] no-print"
-      >
-        <div className="min-w-0 flex-1">
-          <h2 className="font-display text-sm font-extrabold text-ink">
-            計算モード
-          </h2>
-          <p className="mt-0.5 text-xs text-ink-soft">
-            {simple
-              ? isCat
-                ? 'かんたん：避妊・去勢済み成猫の標準値（55 kcal/kg）でサッと計算します。'
-                : 'かんたん：避妊・去勢済み成犬の標準値（サイズ別 kcal/kg）でサッと計算します。'
-              : 'しっかり：年齢・避妊/去勢・活動量から RER×係数 で細かく計算します。'}
-          </p>
-        </div>
-        <div
-          className="inline-flex rounded-xl bg-surface-soft p-1"
-          role="group"
-          aria-label="計算モードの切り替え"
-        >
-          <button
-            type="button"
-            onClick={() => onChange({ mode: 'simple' })}
-            aria-pressed={simple}
-            className={`min-h-[38px] rounded-lg px-4 py-1.5 text-xs font-bold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-              simple
-                ? 'bg-surface text-accent-deep shadow-xs'
-                : 'text-ink-soft hover:text-ink'
-            }`}
-          >
-            かんたん
-          </button>
-          <button
-            type="button"
-            onClick={() => onChange({ mode: 'full' })}
-            aria-pressed={!simple}
-            className={`min-h-[38px] rounded-lg px-4 py-1.5 text-xs font-bold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-              !simple
-                ? 'bg-surface text-accent-deep shadow-xs'
-                : 'text-ink-soft hover:text-ink'
-            }`}
-          >
-            しっかり
-          </button>
-        </div>
-      </section>
-
-      {/* STEP 1: 愛犬・愛猫のこと */}
+      {/* STEP 1: 愛犬・愛猫の体重・年齢 */}
       <section
         id="dog-section"
-        className="scroll-mt-20 rounded-3xl border border-line bg-surface p-6 sm:p-7 shadow-[0_8px_28px_rgba(68,42,24,0.05)] print-card"
+        className="scroll-mt-20 rounded-2xl border border-line bg-surface p-5 sm:p-7 shadow-[0_4px_16px_rgba(68,42,24,0.04)] print-card"
       >
-        <div className="mb-6 flex items-center gap-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF954D] to-[#EB6824] font-numeral text-sm font-bold text-white shadow-sm shadow-accent/25">
-            1
-          </span>
-          <div>
-            <h2 className="font-display text-lg font-extrabold leading-snug text-ink">
-              {isCat ? '愛猫のことをおしえてね' : '愛犬のことをおしえてね'}
-            </h2>
-            <p className="text-xs text-ink-mute">
-              {isCat
-                ? 'ミックス・日本猫から人気の純血猫種まで16種対応しています'
-                : '純血種・ミックス犬どちらも対応しています'}
-            </p>
+        <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-line-subtle pb-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft font-numeral text-xs font-extrabold text-accent-deep">
+              1
+            </span>
+            <div>
+              <h2 className="font-display text-lg font-extrabold leading-snug text-ink">
+                {isCat ? '愛猫の体重・年齢' : '愛犬の体重・年齢'}
+              </h2>
+              <p className="text-xs text-ink-mute">
+                {simple
+                  ? isCat
+                    ? '避妊・去勢済み成猫の標準値（55 kcal/kg）で概算中'
+                    : '避妊・去勢済み成犬の標準値（サイズ別 kcal/kg）で概算中'
+                  : '年齢・避妊去勢・活動量から RER×係数で計算中'}
+              </p>
+            </div>
+          </div>
+
+          <div
+            className="inline-flex rounded-xl bg-surface-soft p-1 no-print"
+            role="group"
+            aria-label="計算モードの切り替え"
+          >
+            <button
+              type="button"
+              onClick={() => onChange({ mode: 'simple' })}
+              aria-pressed={simple}
+              className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-bold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                simple
+                  ? 'bg-surface text-accent-deep shadow-xs'
+                  : 'text-ink-soft hover:text-ink'
+              }`}
+            >
+              かんたん
+            </button>
+            <button
+              type="button"
+              onClick={() => onChange({ mode: 'full' })}
+              aria-pressed={!simple}
+              className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-bold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                !simple
+                  ? 'bg-surface text-accent-deep shadow-xs'
+                  : 'text-ink-soft hover:text-ink'
+              }`}
+            >
+              詳細
+            </button>
           </div>
         </div>
 
@@ -180,7 +166,7 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor={profile.breedMode === 'pure' || isCat ? 'breed' : 'mixA'}
-                className="text-xs font-bold text-ink-soft"
+                className="text-sm font-bold text-ink"
               >
                 {isCat ? '猫種' : '犬種'}
               </label>
@@ -413,12 +399,9 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
 
           {/* 1日の給餌回数（1〜4回） */}
           <div className="sm:col-span-2">
-            <div className="mb-2 flex items-baseline justify-between gap-2">
-              <span className="text-xs font-bold text-ink-soft">
+            <div className="mb-2">
+              <span className="text-sm font-bold text-ink">
                 1日のごはん回数
-              </span>
-              <span className="text-[11px] text-ink-mute">
-                1回あたりの計量目安に反映されます
               </span>
             </div>
             <div
@@ -434,7 +417,7 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
                     type="button"
                     onClick={() => onChange({ mealsPerDay: opt.value })}
                     aria-pressed={active}
-                    className={`flex min-h-[54px] flex-col items-center justify-center rounded-xl border-2 px-2 py-1.5 transition-all duration-150 cursor-pointer ${
+                    className={`flex min-h-[46px] items-center justify-center rounded-xl border-2 px-2 py-1.5 transition-all duration-150 cursor-pointer ${
                       active
                         ? 'border-accent bg-accent-soft text-accent-deep'
                         : 'border-line bg-[#FFFDFB] text-ink-soft hover:border-accent/40 hover:text-ink'
@@ -442,13 +425,6 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
                   >
                     <span className="font-display tabular-nums text-sm font-extrabold leading-tight whitespace-nowrap">
                       {opt.label}
-                    </span>
-                    <span
-                      className={`text-[10.5px] whitespace-nowrap ${
-                        active ? 'text-accent-deep/80 font-medium' : 'text-ink-mute'
-                      }`}
-                    >
-                      {opt.sub}
                     </span>
                   </button>
                 );
@@ -458,32 +434,28 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
         </div>
 
         {/* 目標体重との差 */}
-        <div className="mt-5 rounded-2xl bg-accent-soft px-4 py-3 text-xs text-ink-soft">
+        <div className="mt-5 rounded-xl bg-surface-soft px-4 py-3 text-xs text-ink-soft">
           {!calc.valid ? (
             <span>
               現在の体重と目標体重（0.5〜120kg）を入れると、減量・増量のペースまで計算します。
             </span>
           ) : calc.status === 'maintain' ? (
             <span>
-              目標との差はほとんどありません。
-              <strong className="font-bold text-mint">今の体重をキープ</strong>
-              する給与量を計算します。
+              現在の体重（<strong className="font-numeral font-bold text-ink">{fmtKg(calc.w)}kg</strong>）を維持する設定です。
             </span>
           ) : calc.status === 'loss' ? (
             <span>
-              現在より{' '}
+              現在体重と目標体重の差：{' '}
               <strong className="font-numeral tabular-nums font-bold text-accent-deep">
-                {Math.abs(calc.diff).toFixed(1)}kg 少ない
-              </strong>{' '}
-              目標です。無理のないペースで減量しましょう。
+                -{Math.abs(calc.diff).toFixed(1)}kg
+              </strong>
             </span>
           ) : (
             <span>
-              現在より{' '}
+              現在体重と目標体重の差：{' '}
               <strong className="font-numeral tabular-nums font-bold text-sky-brand">
-                {Math.abs(calc.diff).toFixed(1)}kg 多い
-              </strong>{' '}
-              目標です。少しずつ増やしていきましょう。
+                +{Math.abs(calc.diff).toFixed(1)}kg
+              </strong>
             </span>
           )}
         </div>
@@ -604,7 +576,7 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
                         ? 'ペースが速すぎます'
                         : custom.paceStatus === 'gentle'
                           ? 'ゆるやかペース'
-                          : '安全ペース'}
+                          : '目安の範囲内'}
                     </strong>
                   </span>
 
@@ -614,7 +586,7 @@ export const DogInfoSection: React.FC<DogInfoSectionProps> = ({
                       onClick={() => onChange({ targetWeeks: safeMinWeeks })}
                       className="min-h-[34px] rounded-xl bg-amber-brand px-3 py-1 text-[11px] font-bold text-white transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      安全な{safeMinWeeks}週間に調整
+                      {safeMinWeeks}週間に変更
                     </button>
                   )}
                 </div>

@@ -787,7 +787,7 @@ export function buildSummaryText(profile: DogProfile, c: CalcValidResult): strin
     `主食フード（おやつなし）：${c.foodGramsNoTreat === null ? '—' : `${fmtInt(c.foodGramsNoTreat)} g/日`}`
   );
   lines.push(
-    `1回あたり（1日${c.mealsPerDay}回）：${c.perMeal === null ? '—' : `${fmtInt(c.perMeal)} g`}`
+    `1回あたり（1日${c.mealsPerDay}回）：${c.perMeal === null ? '—' : `${fmt(c.perMeal, 1)} g`}`
   );
   lines.push(`体重：${fmtKg(c.w)}kg → ${fmtKg(c.t)}kg`);
 

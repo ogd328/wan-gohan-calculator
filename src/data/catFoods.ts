@@ -17,7 +17,7 @@ export const CAT_FOODS: FoodItem[] = [
     searchKeyword: 'モグニャン キャットフード',
     features: ['白身魚65%配合', 'グレインフリー', '379kcal/100g'],
     description:
-      '白身魚をたっぷり65%使用したグレインフリー・オールステージ対応のプレミアムキャットフードです。香ばしい魚の風味で食いつきと栄養バランスの両立を目指したい猫ちゃんに人気です。',
+      '白身魚を65%使用したグレインフリー・全年齢対応のキャットフードです。',
   },
   {
     id: 'cat-food-2',
@@ -53,7 +53,7 @@ export const CAT_FOODS: FoodItem[] = [
     searchKeyword: 'ジャガー キャットフード',
     features: ['動物性原材料約80%', 'グレインフリー', '387.5kcal/100g'],
     description:
-      'チキン・鴨・サーモン・マスなど動物性原材料を約80%配合した贅沢な高タンパクレシピです。387.5kcal/100gで子猫から成猫・シニアまで全年齢に対応しています。',
+      'チキン・鴨・サーモン・マスなど動物性原材料を約80%配合した高タンパク設計。387.5kcal/100gで子猫から成猫・シニアまで全年齢に対応しています。',
   },
   {
     id: 'cat-food-4',
@@ -71,7 +71,7 @@ export const CAT_FOODS: FoodItem[] = [
     searchKeyword: 'グランツ キャットフード チキン サーモン',
     features: ['500g小分け袋', 'グレインフリー', '361kcal/100g'],
     description:
-      '動物性原料をしっかり使いながら361kcal/100g・低糖質に抑えた全年齢対応キャットフードです。500gのフレッシュパックで酸化しにくく、室内猫でも計量しやすいバランス設計です。',
+      '動物性原料を主体に361kcal/100g・低糖質に抑えた全年齢対応キャットフード。500gの小分けパックで保存しやすい設計です。',
   },
   {
     id: 'cat-food-5',
@@ -231,7 +231,7 @@ export const CAT_FOODS: FoodItem[] = [
     confidence: 'high',
     source: 'https://nestle.jp/brand/purinaone/cat/product/grainfree_chicken/',
     searchKeyword: 'ピュリナワン グレインフリー チキン 猫',
-    features: ['穀物不使用', '高エネルギー413kcal', '小食な猫にも◎'],
+    features: ['穀物不使用', '413kcal/100g', '小分け管理向き'],
     description:
       '肉食である猫の本来の食性に合わせて穀物を使わず、チキンを主原料とした高栄養密度（413kcal/100g）のグレインフリーキャットフードです。',
   },
@@ -269,7 +269,7 @@ export const CAT_FOODS: FoodItem[] = [
     searchKeyword: 'ニュートロ ナチュラルチョイス 室内猫 アダルト チキン',
     features: ['自然素材厳選', '室内成猫用', '360kcal/100g'],
     description:
-      '高品質なチキンを第一主原料に使用し、室内で暮らす成猫の毛玉や便臭に配慮した自然素材ベースのキャットフードです。',
+      'チキンを第一主原料に使用し、室内で暮らす成猫の毛玉や便臭に配慮したキャットフードです。',
   },
   {
     id: 'cat-food-16',

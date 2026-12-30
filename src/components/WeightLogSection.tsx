@@ -146,20 +146,15 @@ export const WeightLogSection: React.FC<WeightLogSectionProps> = ({
   return (
     <section
       id="log-section"
-      className="scroll-mt-20 rounded-3xl border border-line bg-surface p-6 sm:p-7 shadow-[0_8px_28px_rgba(68,42,24,0.05)] print-card"
+      className="scroll-mt-20 rounded-2xl border border-line bg-surface p-5 sm:p-7 shadow-[0_4px_16px_rgba(68,42,24,0.04)] print-card"
     >
-      <div className="mb-6 flex items-center gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2CC693] to-[#169C72] font-numeral text-sm font-bold text-white shadow-sm shadow-mint/25">
-          4
-        </span>
-        <div>
-          <h2 className="font-display text-lg font-extrabold leading-snug text-ink">
-            体重のきろく（{profile.name}）
-          </h2>
-          <p className="text-xs text-ink-mute">
-            この端末に最大90件まで保存 · 目標ラインつきグラフ
-          </p>
-        </div>
+      <div className="mb-5 border-b border-line-subtle pb-4">
+        <h2 className="font-display text-lg font-extrabold leading-snug text-ink">
+          体重の記録（{profile.name}）
+        </h2>
+        <p className="mt-0.5 text-xs text-ink-mute">
+          この端末に最大90件まで保存 · 目標ライン付きグラフ
+        </p>
       </div>
 
       <form
@@ -203,17 +198,12 @@ export const WeightLogSection: React.FC<WeightLogSectionProps> = ({
         </button>
       </form>
 
-      {/* Friendly Mint + Tangerine SVG Chart */}
-      <div className="mt-5 rounded-2xl border border-line bg-[#FFFDFB] p-3.5">
+      {/* Mint + Tangerine SVG Chart */}
+      <div className="mt-5 rounded-xl border border-line bg-[#FFFDFB] p-3.5">
         {!chart ? (
-          <div className="flex h-[180px] flex-col items-center justify-center text-center">
-            <p className="font-display text-sm font-bold text-ink-soft">
-              まだ体重の記録がありません
-            </p>
-            <p className="mt-1 text-xs text-ink-mute">
-              日付と体重を入れて「記録する」を押すと、目標ライン付きグラフが描かれます
-            </p>
-          </div>
+          <p className="py-2 text-center text-xs text-ink-mute">
+            日付と体重を入れて「記録する」を押すと、ここに推移グラフが表示されます。
+          </p>
         ) : (
           <svg
             viewBox={`0 0 ${chart.W} ${chart.H}`}
@@ -244,9 +234,9 @@ export const WeightLogSection: React.FC<WeightLogSectionProps> = ({
                     x={chart.P.l - 9}
                     y={yy + 3.5}
                     textAnchor="end"
-                    fill="#948276"
+                    fill="#756459"
                     fontFamily="Outfit, sans-serif"
-                    fontSize="11"
+                    fontSize="13"
                     fontWeight="600"
                   >
                     {round(v, 1)}
@@ -276,7 +266,7 @@ export const WeightLogSection: React.FC<WeightLogSectionProps> = ({
                   textAnchor="end"
                   fill="#C44A0E"
                   fontFamily="Outfit, sans-serif"
-                  fontSize="10.5"
+                  fontSize="13"
                   fontWeight="700"
                 >
                   目標 {fmtKg(chart.targetW)}kg
@@ -318,9 +308,9 @@ export const WeightLogSection: React.FC<WeightLogSectionProps> = ({
               x={chart.P.l}
               y={chart.H - 8}
               textAnchor="start"
-              fill="#948276"
+              fill="#756459"
               fontFamily="Outfit, sans-serif"
-              fontSize="11"
+              fontSize="13"
               fontWeight="600"
             >
               {chart.firstLabel}
@@ -342,9 +332,9 @@ export const WeightLogSection: React.FC<WeightLogSectionProps> = ({
               x={Math.min(chart.lastPt.x + 8, chart.W - chart.P.r - 2)}
               y={Math.max(15, chart.lastPt.y - 11)}
               textAnchor="end"
-              fill="#169C72"
+              fill="#117A58"
               fontFamily="Outfit, sans-serif"
-              fontSize="12"
+              fontSize="14"
               fontWeight="700"
             >
               {fmtKg(chart.lastPt.w)}kg

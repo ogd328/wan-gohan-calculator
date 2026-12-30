@@ -104,7 +104,7 @@ export function createDefaultProfile(
     activity: 'normal',
     mealsPerDay: 2,
     weight: 3.5,
-    target: 3.0,
+    target: 3.5,
     targetWeeks: null,
     foodId: '__manual',
     foodKcal: 360,

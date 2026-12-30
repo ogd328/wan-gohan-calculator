@@ -4,7 +4,6 @@ import { SITE_CONFIG } from '../config/site';
 import { getNamedBreeds } from '../data/breeds';
 import { getNamedCatBreeds } from '../data/catBreeds';
 import { CAT_FOODS } from '../data/catFoods';
-import { COLUMNS } from '../data/columns';
 import { FOODS } from '../data/foods';
 import { AppLink } from '../lib/router';
 
@@ -16,58 +15,25 @@ export const Footer: React.FC = () => {
     <footer className="mt-16 border-t border-line bg-surface/85 py-10 text-xs leading-relaxed text-ink-mute">
       <div className="mx-auto max-w-[1160px] space-y-6 px-4 sm:px-6">
         {/* サイトマップ & ポリシーリンク */}
-        <div className="grid grid-cols-1 gap-6 border-b border-line-subtle pb-6 sm:grid-cols-2 lg:grid-cols-4 no-print">
+        <div className="grid grid-cols-1 gap-6 border-b border-line-subtle pb-6 sm:grid-cols-3 no-print">
           <div>
             <p className="font-display text-xs font-extrabold text-ink">
-              犬のごはん計算
+              計算する
             </p>
-            <ul className="mt-2.5 space-y-1.5 font-medium text-ink-soft">
+            <ul className="mt-2.5 space-y-2 font-medium text-ink-soft">
               <li>
-                <AppLink to="/" className="hover:text-accent hover:underline">
-                  犬のごはん計算機（トップ）
+                <AppLink to="/" className="hover:text-accent-deep hover:underline">
+                  犬のごはん計算機
                 </AppLink>
               </li>
               <li>
-                <AppLink to="/breeds/" className="hover:text-accent hover:underline">
-                  犬種別ごはん量早見表（{dogBreedCount}犬種）
-                </AppLink>
-              </li>
-              <li>
-                <AppLink to="/foods/" className="hover:text-accent hover:underline">
-                  市販ドッグフード比較（{FOODS.length}商品）
-                </AppLink>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <p className="font-display text-xs font-extrabold text-ink">
-              猫のごはん計算
-            </p>
-            <ul className="mt-2.5 space-y-1.5 font-medium text-ink-soft">
-              <li>
-                <AppLink to="/cat/" className="hover:text-accent hover:underline">
+                <AppLink to="/cat/" className="hover:text-accent-deep hover:underline">
                   猫のごはん計算機
                 </AppLink>
               </li>
               <li>
-                <AppLink to="/cat/breeds/" className="hover:text-accent hover:underline">
-                  猫種別ごはん量早見表（{catBreedCount}猫種）
-                </AppLink>
-              </li>
-              <li>
-                <AppLink to="/cat/foods/" className="hover:text-accent hover:underline">
-                  市販キャットフード比較（{CAT_FOODS.length}商品）
-                </AppLink>
-              </li>
-              <li>
-                <AppLink to="/guide/" className="hover:text-accent hover:underline">
-                  カロリー計算・フード切り替えガイド
-                </AppLink>
-              </li>
-              <li>
-                <AppLink to="/columns/" className="hover:text-accent hover:underline">
-                  ごはん・ダイエット解説コラム（{COLUMNS.length}記事）
+                <AppLink to="/guide/" className="hover:text-accent-deep hover:underline">
+                  計算方法ガイド
                 </AppLink>
               </li>
             </ul>
@@ -75,56 +41,82 @@ export const Footer: React.FC = () => {
 
           <div>
             <p className="font-display text-xs font-extrabold text-ink">
-              サイトについて・規約
+              調べる
             </p>
-            <ul className="mt-2.5 space-y-1.5 font-medium text-ink-soft">
+            <ul className="mt-2.5 space-y-2 font-medium text-ink-soft">
               <li>
-                <AppLink to="/privacy/" className="hover:text-accent hover:underline">
-                  プライバシーポリシー
+                <AppLink to="/breeds/" className="hover:text-accent-deep hover:underline">
+                  犬種別・早見表
                 </AppLink>
               </li>
               <li>
-                <AppLink to="/disclaimer/" className="hover:text-accent hover:underline">
-                  免責事項・広告（PR）表記
+                <AppLink to="/cat/breeds/" className="hover:text-accent-deep hover:underline">
+                  猫種別・早見表
                 </AppLink>
               </li>
               <li>
-                <AppLink to="/about/" className="hover:text-accent hover:underline">
+                <AppLink to="/foods/" className="hover:text-accent-deep hover:underline">
+                  ドッグフード一覧
+                </AppLink>
+              </li>
+              <li>
+                <AppLink to="/cat/foods/" className="hover:text-accent-deep hover:underline">
+                  キャットフード一覧
+                </AppLink>
+              </li>
+              <li>
+                <AppLink to="/columns/" className="hover:text-accent-deep hover:underline">
+                  コラム一覧
+                </AppLink>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p className="font-display text-xs font-extrabold text-ink">
+              サイトについて
+            </p>
+            <ul className="mt-2.5 space-y-2 font-medium text-ink-soft">
+              <li>
+                <AppLink to="/about/" className="hover:text-accent-deep hover:underline">
                   運営者情報
                 </AppLink>
               </li>
               <li>
-                <AppLink to="/contact/" className="hover:text-accent hover:underline">
+                <AppLink to="/contact/" className="hover:text-accent-deep hover:underline">
                   お問い合わせ
+                </AppLink>
+              </li>
+              <li>
+                <AppLink to="/privacy/" className="hover:text-accent-deep hover:underline">
+                  プライバシーポリシー
+                </AppLink>
+              </li>
+              <li>
+                <AppLink to="/disclaimer/" className="hover:text-accent-deep hover:underline">
+                  免責事項
                 </AppLink>
               </li>
             </ul>
           </div>
-
-          <div>
-            <p className="font-display text-xs font-extrabold text-ink">
-              {SITE_CONFIG.affiliate.enabled
-                ? '広告掲載と計算の中立性について'
-                : '計算の中立性について'}
-            </p>
-            <p className="mt-2.5 text-[11.5px] leading-relaxed text-ink-mute">
-              {SITE_CONFIG.affiliate.enabled
-                ? '当サイトはGoogle AdSenseおよび各種アフィリエイトプログラム（Amazon・楽天市場・Yahoo!ショッピング・ASP）の広告（PR）を利用しています。ただし、カロリー計算結果およびおすすめフード候補の抽出ロジックは広告の有無に関わらず中立に算出しています。Amazonのアソシエイトとして、しっぽごはん計算機は適格販売により収入を得ています。'
-                : 'カロリー計算結果および市販フードの掲載・比較ロジックは、特定のメーカーに偏らず、WSAVA・AAHA等の公開栄養基準および各メーカー公表値に基づき中立に算出しています。'}
-            </p>
-          </div>
         </div>
 
-        <div className="max-w-3xl space-y-2">
+        <div className="max-w-3xl space-y-2 text-xs leading-[1.8] text-ink-soft">
           <p>
-            <strong className="font-bold text-ink-soft">ご注意：</strong>
-            本サイトの計算は一般的な目安です。持病のある犬・猫、妊娠・授乳中、成長期の子犬・子猫は、かかりつけの獣医師に相談してください。特に猫の急激な減量や絶食は肝リピドーシスの危険があるためご注意ください。
+            <strong className="font-bold text-ink">ご注意：</strong>
+            計算結果は家庭向けの一般的な目安です。持病のある子や妊娠・授乳中、成長期の子はかかりつけの獣医師にご相談ください。猫の急な減量・絶食は肝リピドーシスの危険があるためご注意ください。
           </p>
           <p>
-            フードのカロリーは各メーカーの公表値をもとにした目安です。商品の改定などで数値が変わることがあるため、必ずお手持ちのパッケージ記載の「代謝エネルギー」をご確認ください。
+            計算式は WSAVA・Ohio State University VMC・AAHA（2014）の公開栄養ガイドライン、フードのカロリー数値は各メーカー公式公表値を参照しています。商品改定で数値が変わる場合があるため、パッケージ記載値を優先してください。
           </p>
           <p>
-            愛犬・愛猫のプロフィールと体重の記録は、このブラウザ内（localStorage）にのみ保存されます。外部への送信は行いません。
+            入力したプロフィールと体重記録はお使いのブラウザ内（localStorage）にのみ保存され、外部サーバーへ送信されません。
+            {SITE_CONFIG.affiliate.enabled && (
+              <>
+                {' '}
+                一部ショップリンクには広告（PR）が含まれます。Amazonのアソシエイトとして、しっぽごはん計算機は適格販売により収入を得ています。
+              </>
+            )}
           </p>
         </div>
 

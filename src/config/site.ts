@@ -21,10 +21,16 @@ function readEnv(key: string): string {
   return '';
 }
 
+const rawOperator = readEnv('VITE_OPERATOR_NAME');
+const normalizedOperator =
+  !rawOperator || rawOperator.includes('運営事務局')
+    ? 'しっぽごはん計算機（個人運営）'
+    : rawOperator;
+
 export const SITE_CONFIG = {
   siteName: 'しっぽごはん計算機',
   siteUrl: readEnv('VITE_SITE_URL') || 'https://shippogohan.com',
-  operatorName: readEnv('VITE_OPERATOR_NAME') || 'しっぽごはん計算機 運営事務局',
+  operatorName: normalizedOperator,
   contactEmail: readEnv('VITE_CONTACT_EMAIL') || 'info@shippogohan.com',
   contactFormUrl: readEnv('VITE_CONTACT_FORM_URL'),
   detailPagesEnabled: readEnv('VITE_DETAIL_PAGES_ENABLED').toLowerCase() === 'true',

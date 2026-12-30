@@ -9,9 +9,9 @@ import {
   Info,
   ChevronDown,
   PackageCheck,
-  Sparkles,
   Coins,
 } from 'lucide-react';
+import { SITE_CONFIG } from '../config/site';
 import { catFoodById } from '../data/catFoods';
 import { foodById } from '../data/foods';
 import {
@@ -127,9 +127,11 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
       detailLines.push(
         `減量中の給与カロリー：${fmtInt(calc.allowance)} kcal（目標期間 ${
           cp.targetWeeks
-        }週間 · 1日あたり約${fmtInt(cp.dailyDeficit)}kcal減${
-          cp.clampedToFloor ? '・安全下限適用' : ''
-        }）`
+        }週間 · 1日あたり約${fmtInt(
+          cp.clampedToFloor
+            ? Math.max(0, calc.mainCurrent - calc.allowance)
+            : cp.dailyDeficit
+        )}kcal減${cp.clampedToFloor ? '・安全下限適用' : ''}）`
       );
     } else {
       detailLines.push(
@@ -199,7 +201,10 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
     ? catFoodById(profile.foodId)
     : foodById(profile.foodId);
   const showRestockReminder =
-    calc.bagDays !== null && calc.bagDays <= 10 && Boolean(selectedFood);
+    SITE_CONFIG.affiliate.enabled &&
+    calc.bagDays !== null &&
+    calc.bagDays <= 10 &&
+    Boolean(selectedFood);
   const showDietSuggestion =
     calc.status === 'loss' && (!selectedFood || !selectedFood.diet);
   const dietCompareUrl = isCat ? '/cat/foods/?diet=1' : '/foods/?diet=1';
@@ -209,10 +214,10 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
       id="result-section"
       aria-label="計算結果"
       aria-live="polite"
-      className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_12px_36px_rgba(68,42,24,0.08)] print-card"
+      className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_8px_24px_rgba(68,42,24,0.06)] print-card"
     >
-      {/* サニー・ヒーローカロリーエリア */}
-      <div className="bg-gradient-to-br from-[#FFF4EA] via-[#FFF8F2] to-[#EEF9F4] p-6 sm:p-7 border-b border-line-subtle">
+      {/* 1回のごはん量を主役にした結果ヘッダー */}
+      <div className="border-b border-line bg-[#FFF7EF] p-6 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-xs">
             <StatusIcon
@@ -230,22 +235,58 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
           </span>
         </div>
 
-        <p className="mt-4 text-xs font-bold text-ink-soft">
-          1日にあげていいカロリー
-        </p>
-        <div className="mt-1 flex items-baseline gap-2">
-          <span className="font-numeral tabular-nums text-[54px] font-extrabold leading-none tracking-tight text-accent-deep sm:text-[60px]">
-            {fmtInt(calc.allowance)}
-          </span>
-          <span className="font-numeral text-base font-bold text-ink-soft">
-            kcal / 日
-          </span>
-        </div>
+        {calc.perMeal !== null && calc.foodGrams !== null ? (
+          <>
+            <p className="mt-4 text-xs font-bold text-ink-soft">
+              1回のごはん量（1日{calc.mealsPerDay}回）
+            </p>
+            <div className="mt-1 flex items-baseline gap-2">
+              <strong className="font-numeral tabular-nums text-[48px] font-extrabold leading-none tracking-tight text-accent-deep sm:text-[54px]">
+                {fmt(calc.perMeal, 1)}
+              </strong>
+              <span className="font-numeral text-base font-bold text-ink-soft">
+                g / 回
+              </span>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-accent/15 pt-3.5 text-xs">
+              <div>
+                <span className="block font-medium text-ink-mute">
+                  {calc.wetKcalUsed > 0 ? '1日のドライ合計' : '1日のフード合計'}
+                </span>
+                <strong className="font-numeral tabular-nums mt-0.5 block text-lg font-extrabold text-ink">
+                  {fmtInt(calc.foodGrams)} <span className="text-xs font-bold text-ink-soft">g / 日</span>
+                </strong>
+              </div>
+              <div>
+                <span className="block font-medium text-ink-mute">
+                  1日のカロリー目安
+                </span>
+                <strong className="font-numeral tabular-nums mt-0.5 block text-lg font-extrabold text-mint-deep">
+                  {fmtInt(calc.allowance)} <span className="text-xs font-bold text-ink-soft">kcal</span>
+                </strong>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="mt-4 text-xs font-bold text-ink-soft">
+              1日のカロリー目安
+            </p>
+            <div className="mt-1 flex items-baseline gap-2">
+              <strong className="font-numeral tabular-nums text-[48px] font-extrabold leading-none tracking-tight text-accent-deep sm:text-[54px]">
+                {fmtInt(calc.allowance)}
+              </strong>
+              <span className="font-numeral text-base font-bold text-ink-soft">
+                kcal / 日
+              </span>
+            </div>
+          </>
+        )}
 
         {/* 配分ビジュアルバー */}
-        <div className="mt-5">
+        <div className="mt-4">
           <div
-            className="flex h-2.5 w-full overflow-hidden rounded-full bg-surface shadow-inner"
+            className="flex h-2 w-full overflow-hidden rounded-full bg-surface"
             aria-hidden="true"
           >
             <div className="h-full bg-mint transition-all duration-200" style={{ width: `${calc.foodPct}%` }} />
@@ -256,15 +297,15 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
               style={{ width: `${calc.treatPct}%` }}
             />
           </div>
-          <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-ink-soft">
+          <div className="mt-2 flex items-center justify-between gap-2 text-xs text-ink-soft">
             <span className="tabular-nums">
               主食 {calc.foodPct}% ·{' '}
-              <strong className="font-numeral font-bold text-mint">
+              <strong className="font-numeral font-bold text-mint-deep">
                 {fmtInt(foodKcalShare)} kcal
               </strong>
             </span>
             <span className="tabular-nums">
-              {calc.isCustomTreatMode ? `おやつ ${calc.treatPct}%` : 'おやつ上限 10%'} ·{' '}
+              {calc.isCustomTreatMode ? `おやつ ${calc.treatPct}%` : 'おやつ枠 10%'} ·{' '}
               <strong
                 className={`font-numeral font-bold ${
                   calc.treatPct > 20 ? 'text-amber-brand' : 'text-accent-deep'
@@ -278,55 +319,12 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
       </div>
 
       {/* メインボディ */}
-      <div className="p-6 sm:p-7">
-        {/* キッチン計量用 2-Up プライマリハイライト */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-accent-soft p-4">
-            <span className="block text-[11px] font-bold text-ink-soft">
-              {calc.wetKcalUsed > 0 ? '1日のドライ量' : '1日のフード量'}
-            </span>
-            <div className="mt-1.5 flex items-baseline gap-1">
-              <strong className="font-numeral tabular-nums text-3xl font-extrabold leading-none text-accent-deep">
-                {calc.foodGrams === null ? '—' : fmtInt(calc.foodGrams)}
-              </strong>
-              <span className="text-xs font-bold text-ink-soft">g/日</span>
-            </div>
-            <span className="mt-1 block text-[10.5px] text-ink-mute">
-              {calc.isCustomTreatMode
-                ? calc.treatBudget === 0
-                  ? calc.wetKcalUsed > 0
-                    ? 'ウェット込み・おやつなし'
-                    : 'おやつなし'
-                  : `${calc.wetKcalUsed > 0 ? 'ウェット・' : ''}おやつ${fmtInt(
-                      calc.treatBudget
-                    )}kcal差引`
-                : calc.wetKcalUsed > 0
-                  ? 'ウェット・おやつ上限込み'
-                  : 'おやつ上限込み'}
-            </span>
-          </div>
-
-          <div className="rounded-2xl bg-mint-soft p-4">
-            <span className="block text-[11px] font-bold text-ink-soft">
-              1回あたり（1日{calc.mealsPerDay}回）
-            </span>
-            <div className="mt-1.5 flex items-baseline gap-1">
-              <strong className="font-numeral tabular-nums text-3xl font-extrabold leading-none text-mint">
-                {calc.perMeal === null ? '—' : fmt(calc.perMeal, 1)}
-              </strong>
-              <span className="text-xs font-bold text-ink-soft">g/回</span>
-            </div>
-            <span className="mt-1 block text-[10.5px] text-ink-mute">
-              1日 {calc.mealsPerDay} 回に分けて給与
-            </span>
-          </div>
-        </div>
-
+      <div className="p-5 sm:p-6">
         {/* ウェット併用サマリー */}
         {calc.wetKcalUsed > 0 && (
-          <div className="mt-3 rounded-2xl bg-mint-soft/60 px-4 py-2.5 text-xs text-ink-soft">
-            混ぜるウェット／フレッシュフード：{' '}
-            <strong className="font-numeral font-extrabold text-mint">
+          <div className="mb-3 rounded-xl bg-mint-soft/60 px-4 py-2.5 text-xs text-ink-soft">
+            混ぜるウェットフード：{' '}
+            <strong className="font-numeral font-extrabold text-mint-deep">
               1日 {fmtInt(calc.wetGrams)} g（{fmtInt(calc.wetKcalUsed)} kcal）
             </strong>
           </div>
@@ -334,9 +332,9 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
 
         {/* 月額・日額の食費目安 */}
         {calc.monthlyCostYen !== null && calc.dailyCostYen !== null && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface-soft px-4 py-3 text-xs">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-soft px-4 py-3 text-xs">
             <div className="flex items-center gap-1.5 font-bold text-ink">
-              <Coins className="h-4 w-4 text-accent" aria-hidden="true" />
+              <Coins className="h-4 w-4 text-accent-deep" aria-hidden="true" />
               <span>主食の食費目安</span>
             </div>
             <div className="font-numeral tabular-nums text-right">
@@ -346,7 +344,7 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
                 月額 約{fmtInt(calc.monthlyCostYen)}円
               </strong>
               {calc.fullBagDays !== null && (
-                <span className="ml-1.5 text-[11px] text-ink-mute">
+                <span className="ml-1.5 text-xs text-ink-mute">
                   （1袋 約{calc.fullBagDays}日分）
                 </span>
               )}
@@ -355,7 +353,7 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
         )}
 
         {/* 詳細リスト */}
-        <dl className="mt-5 divide-y divide-line-subtle text-xs">
+        <dl className="divide-y divide-line-subtle text-xs">
           {activeTreats.length > 0 ? (
             activeTreats.map(({ r, name, id }) => (
               <div
@@ -480,9 +478,14 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
                   </span>
                 </div>
               </div>
-              <p className="mt-2.5 text-[11px] leading-relaxed text-ink-mute">
-                維持カロリーから1日約{fmtInt(calc.plan.custom.dailyDeficit)}
-                kcal差し引いて算出（脂肪1kg≒7,700kcal換算）。
+              <p className="mt-2.5 text-xs leading-relaxed text-ink-mute">
+                {calc.plan.custom.clampedToFloor
+                  ? `安全下限（${fmtInt(calc.allowance)} kcal/日）を適用しています（維持カロリーから1日約${fmtInt(
+                      Math.max(0, calc.mainCurrent - calc.allowance)
+                    )}kcal減）。`
+                  : `維持カロリーから1日約${fmtInt(
+                      calc.plan.custom.dailyDeficit
+                    )}kcal差し引いて算出（脂肪1kg≒7,700kcal換算）。`}
                 {isCat
                   ? '当サイトの推奨目安は週0.5〜1%'
                   : '安全目安は週1〜2%'}
@@ -645,27 +648,16 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
 
         {/* 減量時のダイエットフード提案 */}
         {showDietSuggestion && (
-          <div className="mt-4 rounded-2xl border border-mint/30 bg-mint-soft/75 p-4 no-print">
-            <div className="flex items-start gap-2.5">
-              <Sparkles
-                className="mt-0.5 h-4 w-4 shrink-0 text-mint"
-                aria-hidden="true"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-ink">
-                  減量中は低カロリー（ダイエット用）フードも選択肢
-                </p>
-                <p className="mt-1 text-[11px] leading-relaxed text-ink-soft">
-                  100gあたり305〜340kcal前後のダイエット用フードに切り替えると、同じカロリーでもごはんの量（g）を増やして満足感を保ちやすくなります。
-                </p>
-                <AppLink
-                  to={dietCompareUrl}
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-mint hover:underline"
-                >
-                  ダイエット用フードを比較する →
-                </AppLink>
-              </div>
-            </div>
+          <div className="mt-4 rounded-xl border border-line bg-surface-soft/70 p-4 text-xs leading-relaxed text-ink-soft no-print">
+            <p>
+              減量中は低カロリー（305〜340kcal/100g前後）のフードに切り替えると、同じカロリーでも量を減らしにくくなります。
+            </p>
+            <AppLink
+              to={dietCompareUrl}
+              className="mt-1.5 inline-flex items-center gap-1 font-bold text-mint-deep underline"
+            >
+              ダイエット用フードを見る
+            </AppLink>
           </div>
         )}
 

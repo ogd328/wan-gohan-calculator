@@ -23,22 +23,28 @@ export const MobileSummaryBar: React.FC<MobileSummaryBarProps> = ({
       }`}
       aria-hidden={!visible}
     >
-      <div className="flex items-baseline gap-1 shrink-0">
-        <strong className="font-numeral tabular-nums text-2xl font-extrabold text-accent-deep">
-          {fmtInt(calc.allowance)}
-        </strong>
-        <span className="text-[11px] font-bold text-ink-soft">kcal/日</span>
-      </div>
-
-      <div className="min-w-0 flex-1 text-right text-[11px] leading-tight">
-        <span className="block truncate font-numeral tabular-nums font-bold text-ink">
-          {calc.foodGrams === null ? 'フード —' : `${fmtInt(calc.foodGrams)}g/日`}
-        </span>
-        <span className="block truncate font-numeral tabular-nums text-[10.5px] font-semibold text-mint">
-          {calc.perMeal === null
-            ? ''
-            : `1回 ${fmt(calc.perMeal, 1)}g × ${calc.mealsPerDay}`}
-        </span>
+      <div className="min-w-0 flex-1">
+        {calc.perMeal !== null ? (
+          <>
+            <div className="flex items-baseline gap-1">
+              <span className="text-xs font-bold text-ink-soft">1回</span>
+              <strong className="font-numeral tabular-nums text-xl font-extrabold leading-none text-accent-deep">
+                {fmt(calc.perMeal, 1)}
+              </strong>
+              <span className="text-xs font-bold text-ink-soft">g</span>
+            </div>
+            <span className="mt-0.5 block truncate font-numeral tabular-nums text-xs font-medium text-ink-soft">
+              1日 {calc.foodGrams === null ? '—' : `${fmtInt(calc.foodGrams)}g`}（{calc.mealsPerDay}回）· {fmtInt(calc.allowance)}kcal
+            </span>
+          </>
+        ) : (
+          <div className="flex items-baseline gap-1">
+            <strong className="font-numeral tabular-nums text-xl font-extrabold leading-none text-accent-deep">
+              {fmtInt(calc.allowance)}
+            </strong>
+            <span className="text-xs font-bold text-ink-soft">kcal/日</span>
+          </div>
+        )}
       </div>
 
       <button

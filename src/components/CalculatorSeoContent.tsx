@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, BookOpen, Cat, Dog, HelpCircle, ShoppingBag } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 import { breedById } from '../data/breeds';
 import { catBreedById, getNamedCatBreeds } from '../data/catBreeds';
@@ -38,7 +38,7 @@ const POPULAR_CAT_BREED_IDS = [
   'munchkin',
   'american-shorthair',
   'ragdoll',
-  'norwegian',
+  'norwegian-forest',
   'russian-blue',
   'bengal',
 ];
@@ -61,7 +61,7 @@ const DOG_FAQS = [
   },
   {
     q: 'ウェットフードやフレッシュフードとの併用計算はできますか？',
-    a: 'はい。フード選択欄の「ウェット・フレッシュ併用計算」をONにすると、ウェット・手作りトッピングのカロリー（100gあたりkcalと1日の給与量g）を自動で差し引き、残りに必要なドライフードのグラム数を算出します。',
+    a: 'はい。フード選択欄の「ウェットフードを混ぜる」をONにすると、ウェット・手作りトッピングのカロリー（100gあたりkcalと1日の給与量g）を自動で差し引き、残りに必要なドライフードのグラム数を算出します。',
   },
   {
     q: 'おやつ10%ルールとは何ですか？',
@@ -92,19 +92,19 @@ const CAT_FAQS = [
   },
   {
     q: 'ドライフードとウェットフード（パウチ・缶詰）の併用計算はできますか？',
-    a: 'はい。フード選択欄の「ウェット・フレッシュ併用計算」をONにして1日のウェット給与量(g)とカロリーを入力すると、ウェット分のカロリーを差し引いた1日・1回あたりのドライフード給与量(g)を自動算出します。',
+    a: 'はい。フード選択欄の「ウェットフードを混ぜる」をONにして1日のウェット給与量(g)とカロリーを入力すると、ウェット分のカロリーを差し引いた1日・1回あたりのドライフード給与量(g)を自動算出します。',
   },
   {
     q: '1日・1ヶ月のフード代は計算できますか？',
-    a: 'フード設定の「1ヶ月のフード代を計算」を開いて袋の価格（円）と内容量（g）を入力すると、現在の給与量に応じた1日あたり・30日あたりのコストと1袋の消費日数を表示します。',
+    a: 'フード設定の「1日・1ヶ月のフード代を計算する」を開いて袋の価格（円）と内容量（g）を入力すると、現在の給与量に応じた1日あたり・30日あたりのコストと1袋の消費日数を表示します。',
   },
   {
     q: 'おやつ（ちゅ〜る等）の量はどう反映されますか？',
-    a: 'おやつ・トッピング欄に入力した1日の合計カロリーが総エネルギー上限から差し引かれます。猫もおやつは1日の総カロリーの10%以内（WSAVA推奨）に抑えるのが理想です。',
+    a: 'おやつ欄の「今日あげる個数」に入力した1日の合計カロリーが総エネルギー上限から差し引かれます。猫もおやつは1日の総カロリーの10%以内（WSAVA推奨）に抑えるのが理想です。',
   },
   {
     q: '犬と猫の両方を同じ端末で管理できますか？',
-    a: 'はい。画面上部のプロフィールバーから犬・猫を最大6頭まで追加・切り替えでき、データはお使いのブラウザ内（localStorage）にのみ保存されます。',
+    a: 'はい。画面上部のプロフィールバーから犬・猫を最大10頭まで追加・切り替えでき、データはお使いのブラウザ内（localStorage）にのみ保存されます。',
   },
 ];
 
@@ -135,106 +135,75 @@ export const CalculatorSeoContent: React.FC<{ species?: PetSpecies }> = ({
       aria-label={
         isCat ? '猫種別・キャットフード別ガイドとよくある質問' : '犬種別・フード別ガイドとよくある質問'
       }
-      className="mx-auto mt-12 max-w-[1160px] space-y-10 px-4 sm:px-6 no-print"
+      className="mx-auto mt-14 max-w-[1160px] space-y-12 px-4 sm:px-6 no-print"
     >
       <AdSlot slotKey="midContent" format="auto" />
 
       {/* 計算の仕組みダイジェスト */}
-      <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <BookOpen className="h-5 w-5 text-accent" aria-hidden="true" />
-            <h2 className="font-display text-lg font-extrabold text-ink">
-              しっぽごはん計算機の栄養ロジックと使い方
-            </h2>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <AppLink
-              to={isCat ? '/' : '/cat/'}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-soft px-3 py-1.5 text-xs font-bold text-ink-soft hover:border-accent/50 hover:text-accent-deep"
-            >
-              {isCat ? '🐶 犬のごはん計算機へ' : '🐱 猫のごはん計算機へ'}
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </AppLink>
-            <AppLink
-              to="/guide/"
-              className="inline-flex items-center gap-1 text-xs font-bold text-accent-deep hover:underline"
-            >
-              計算ガイドをくわしく読む
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </AppLink>
-          </div>
+      <div className="border-t border-line pt-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="font-display text-xl font-extrabold text-ink">
+            ごはん量の計算方法
+          </h2>
+          <AppLink
+            to="/guide/"
+            className="inline-flex items-center gap-1 text-sm font-bold text-accent-deep hover:underline"
+          >
+            計算ガイドを読む
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </AppLink>
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-2xl bg-surface-soft p-4">
-            <p className="text-xs font-extrabold text-accent-deep">
-              1. 科学的ベース式（RER × 係数）
+        <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div>
+            <p className="text-sm font-bold text-ink">
+              1. 1日の必要カロリー（RER × 係数）
             </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">
-              動物病院や栄養ガイドライン（WSAVA・OSU）で標準的に使われる
+            <p className="mt-1.5 text-sm leading-[1.8] text-ink-soft">
+              WSAVA・OSU VMC で標準的に使われる
               <strong className="font-bold text-ink"> 70 × 体重(kg)^0.75 </strong>
-              に、{isCat ? '猫種・年齢・避妊去勢・活動量係数' : '避妊・去勢・年齢・活動量係数'}を乗算します。
+              に、{isCat ? '年齢・避妊去勢・活動量の係数' : '年齢・避妊去勢・活動量の係数'}を掛けます。
             </p>
           </div>
 
-          <div className="rounded-2xl bg-surface-soft p-4">
-            <p className="text-xs font-extrabold text-mint">
-              2. 主食90%＋おやつ10%・併用も自動配分
+          <div>
+            <p className="text-sm font-bold text-ink">
+              2. おやつ・ウェットを差し引く
             </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">
-              おやつやウェット・フレッシュフードの量を入力すると、それらを差し引いた
-              <strong className="font-bold text-ink">1日・1回あたりの主食量（g）と月額コスト</strong>
-              をすぐ計量できます。
+            <p className="mt-1.5 text-sm leading-[1.8] text-ink-soft">
+              おやつやウェットフードのカロリーを差し引き、残りを主食フードの kcal/100g で割ってグラム数を出します。
             </p>
           </div>
 
-          <div className="rounded-2xl bg-surface-soft p-4">
-            <p className="text-xs font-extrabold text-sky-brand">
-              3. 安全ペースの体重プラン
+          <div>
+            <p className="text-sm font-bold text-ink">
+              3. 体重の変化ペースを見る
             </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">
-              {isCat ? (
-                <>
-                  減量時は肝リピドーシス予防のため
-                  <strong className="font-bold text-ink">週0.5〜1%の安全ペース</strong>
-                  と到達予定月を自動算出。無理のない体重管理を支援します。
-                </>
-              ) : (
-                <>
-                  減量・増量時は AAHA 2014 に沿った
-                  <strong className="font-bold text-ink">週1〜2%の安全ペース</strong>
-                  と到達予定月を自動算出。減量目標期間の逆算にも対応します。
-                </>
-              )}
+            <p className="mt-1.5 text-sm leading-[1.8] text-ink-soft">
+              {isCat
+                ? '猫の減量は肝リピドーシス予防のため週0.5〜1%を目安に設定します（AAHA 2014原典は週0.5〜2%）。'
+                : '犬の減量は AAHA 2014 基準の週1〜2%を目安に、期間ごとの必要カロリーを確認できます。'}
             </p>
           </div>
         </div>
       </div>
 
       {/* 人気犬種・猫種別ページへの内部リンク */}
-      <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            {isCat ? (
-              <Cat className="h-5 w-5 text-accent" aria-hidden="true" />
-            ) : (
-              <Dog className="h-5 w-5 text-accent" aria-hidden="true" />
-            )}
-            <div>
-              <h2 className="font-display text-lg font-extrabold text-ink">
-                {isCat ? '猫種別のごはん量・適正カロリー早見表' : '犬種別のごはん量・適正カロリー早見表'}
-              </h2>
-              <p className="text-xs text-ink-mute">
-                {isCat
-                  ? '猫種ごとの標準体重・ライフステージ別の1日給与量目安と体重管理のコツ'
-                  : '犬種ごとの標準体重・ライフステージ別の1日給与量目安と体重管理のコツ'}
-              </p>
-            </div>
+      <div className="border-t border-line pt-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <div>
+            <h2 className="font-display text-xl font-extrabold text-ink">
+              {isCat ? '猫種別の目安から試す' : '犬種別の目安から試す'}
+            </h2>
+            <p className="mt-1 text-sm text-ink-soft">
+              {isCat
+                ? '成猫体重の目安から計算機を開けます。'
+                : '成犬体重の目安から計算機を開けます。'}
+            </p>
           </div>
           <AppLink
             to={isCat ? '/cat/breeds/' : '/breeds/'}
-            className="inline-flex items-center gap-1 rounded-xl bg-accent-soft px-3.5 py-2 text-xs font-bold text-accent-deep hover:bg-accent hover:text-white transition-colors"
+            className="inline-flex items-center gap-1 text-sm font-bold text-accent-deep hover:underline"
           >
             {isCat ? `全${catBreedCount}猫種を見る` : '全24犬種を見る'}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -251,16 +220,13 @@ export const CalculatorSeoContent: React.FC<{ species?: PetSpecies }> = ({
                       ? `/cat/breeds/${b.id}/`
                       : `/cat/?breed=${b.id}`
                   }
-                  className="group rounded-2xl border border-line bg-[#FFFDFB] p-3.5 transition-colors hover:border-accent/50 hover:bg-accent-soft/40"
+                  className="group rounded-xl border border-line bg-surface p-3.5 transition-colors hover:border-accent/50"
                 >
-                  <span className="inline-block rounded-md bg-surface-soft px-2 py-0.5 text-[10px] font-bold text-ink-mute">
-                    {b.sizeLabel}
-                  </span>
-                  <p className="mt-1.5 font-display text-sm font-extrabold text-ink group-hover:text-accent-deep">
+                  <p className="font-display text-sm font-extrabold text-ink group-hover:text-accent-deep">
                     {b.name}
                   </p>
-                  <p className="mt-0.5 font-numeral text-[11px] font-medium text-ink-mute">
-                    目安 {b.min !== null && b.max !== null ? (b.min === b.max ? `${b.min}kg` : `${b.min}〜${b.max}kg`) : '個体差'}
+                  <p className="mt-1 font-numeral text-xs text-ink-mute">
+                    {b.sizeLabel} · {b.min !== null && b.max !== null ? (b.min === b.max ? `${b.min}kg` : `${b.min}〜${b.max}kg`) : '個体差'}
                   </p>
                 </AppLink>
               ))
@@ -272,16 +238,13 @@ export const CalculatorSeoContent: React.FC<{ species?: PetSpecies }> = ({
                       ? `/breeds/${b.id}/`
                       : `/?breed=${b.id}`
                   }
-                  className="group rounded-2xl border border-line bg-[#FFFDFB] p-3.5 transition-colors hover:border-accent/50 hover:bg-accent-soft/40"
+                  className="group rounded-xl border border-line bg-surface p-3.5 transition-colors hover:border-accent/50"
                 >
-                  <span className="inline-block rounded-md bg-surface-soft px-2 py-0.5 text-[10px] font-bold text-ink-mute">
-                    {b.size}
-                  </span>
-                  <p className="mt-1.5 font-display text-sm font-extrabold text-ink group-hover:text-accent-deep">
+                  <p className="font-display text-sm font-extrabold text-ink group-hover:text-accent-deep">
                     {b.name}
                   </p>
-                  <p className="mt-0.5 font-numeral text-[11px] font-medium text-ink-mute">
-                    目安 {b.min === b.max ? `${b.min}kg` : `${b.min}〜${b.max}kg`}
+                  <p className="mt-1 font-numeral text-xs text-ink-mute">
+                    {b.size} · {b.min === b.max ? `${b.min}kg` : `${b.min}〜${b.max}kg`}
                   </p>
                 </AppLink>
               ))}
@@ -289,26 +252,21 @@ export const CalculatorSeoContent: React.FC<{ species?: PetSpecies }> = ({
       </div>
 
       {/* 人気市販フード別ページへの内部リンク */}
-      <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <ShoppingBag className="h-5 w-5 text-mint" aria-hidden="true" />
-            <div>
-              <h2 className="font-display text-lg font-extrabold text-ink">
-                {isCat ? '市販キャットフード別の体重別給与量ガイド' : '市販ドッグフード別の体重別給与量ガイド'}
-              </h2>
-              <p className="text-xs text-ink-mute">
-                {SITE_CONFIG.detailPagesEnabled
-                  ? 'メーカー公表の代謝エネルギーをもとに体重別グラム数・1袋の消費日数を掲載'
-                  : 'メーカー公表の代謝エネルギーを比較し、ワンタップで計算機にセットできます'}
-              </p>
-            </div>
+      <div className="border-t border-line pt-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <div>
+            <h2 className="font-display text-xl font-extrabold text-ink">
+              {isCat ? '市販キャットフードから試す' : '市販ドッグフードから試す'}
+            </h2>
+            <p className="mt-1 text-sm text-ink-soft">
+              メーカー公表の代謝エネルギー（kcal/100g）を計算機へ反映できます。
+            </p>
           </div>
           <AppLink
             to={isCat ? '/cat/foods/' : '/foods/'}
-            className="inline-flex items-center gap-1 rounded-xl bg-mint-soft px-3.5 py-2 text-xs font-bold text-mint hover:bg-mint hover:text-white transition-colors"
+            className="inline-flex items-center gap-1 text-sm font-bold text-mint-deep hover:underline"
           >
-            全{isCat ? CAT_FOODS.length : FOODS.length}商品を比較
+            全{isCat ? CAT_FOODS.length : FOODS.length}商品を見る
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </AppLink>
         </div>
@@ -326,28 +284,17 @@ export const CalculatorSeoContent: React.FC<{ species?: PetSpecies }> = ({
                     ? `/cat/?food=${f.id}`
                     : `/?food=${f.id}`
               }
-              className="group flex flex-col justify-between rounded-2xl border border-line bg-[#FFFDFB] p-3.5 transition-colors hover:border-mint/50 hover:bg-mint-soft/35"
+              className="group flex flex-col justify-between rounded-xl border border-line bg-surface p-3.5 transition-colors hover:border-mint/50"
             >
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10.5px] font-bold text-ink-mute">
-                    {f.brand}
-                  </span>
-                  {f.diet ? (
-                    <span className="rounded bg-mint-soft px-1.5 py-0.5 text-[10px] font-bold text-mint">
-                      ダイエット
-                    </span>
-                  ) : f.form === 'fresh' ? (
-                    <span className="rounded bg-sky-brand/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-brand">
-                      フレッシュ
-                    </span>
-                  ) : null}
-                </div>
-                <p className="mt-1 line-clamp-2 text-xs font-bold leading-snug text-ink group-hover:text-mint">
+                <span className="block text-xs font-medium text-ink-mute">
+                  {f.brand}
+                </span>
+                <p className="mt-0.5 line-clamp-2 text-sm font-bold leading-snug text-ink group-hover:text-mint-deep">
                   {f.product}
                 </p>
               </div>
-              <p className="mt-2.5 border-t border-line-subtle pt-2 font-numeral text-xs font-bold text-accent-deep">
+              <p className="mt-2.5 font-numeral text-xs font-bold text-accent-deep">
                 {f.kcal_per_100g} kcal/100g
               </p>
             </AppLink>
@@ -356,73 +303,54 @@ export const CalculatorSeoContent: React.FC<{ species?: PetSpecies }> = ({
       </div>
 
       {/* おすすめ解説コラム */}
-      <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <BookOpen className="h-5 w-5 text-accent" aria-hidden="true" />
-            <div>
-              <h2 className="font-display text-lg font-extrabold text-ink">
-                {isCat ? '愛猫のごはん・体重管理コラム' : '愛犬のごはん・体重管理コラム'}
-              </h2>
-              <p className="text-xs text-ink-mute">
-                安全な減量ペース・おやつ10%調整・BCS判定などを徹底解説
-              </p>
-            </div>
-          </div>
+      <div className="border-t border-line pt-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="font-display text-xl font-extrabold text-ink">
+            関連する読みもの
+          </h2>
           <AppLink
             to="/columns/"
-            className="inline-flex items-center gap-1 rounded-xl bg-accent-soft px-3.5 py-2 text-xs font-bold text-accent-deep hover:bg-accent hover:text-white transition-colors"
+            className="inline-flex items-center gap-1 text-sm font-bold text-accent-deep hover:underline"
           >
-            全{COLUMNS.length}記事を読む
+            全{COLUMNS.length}記事を見る
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </AppLink>
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-5 grid grid-cols-1 gap-x-8 gap-y-4 divide-y divide-line-subtle md:grid-cols-2 md:divide-y-0">
           {COLUMNS.filter((c) =>
             isCat ? c.targetSpecies !== 'dog' : c.targetSpecies !== 'cat'
           )
             .slice(0, 4)
             .map((col) => (
-              <AppLink
-                key={col.slug}
-                to={`/columns/${col.slug}/`}
-                className="group flex flex-col justify-between rounded-2xl border border-line bg-[#FFFDFB] p-4 transition-colors hover:border-accent/50 hover:bg-accent-soft/35"
-              >
-                <div>
-                  <span className="inline-block rounded-md bg-surface-soft px-2 py-0.5 text-[10px] font-bold text-ink-mute">
-                    {col.category}
-                  </span>
-                  <p className="mt-1.5 font-display text-xs font-extrabold leading-snug text-ink group-hover:text-accent-deep sm:text-sm">
-                    {col.shortTitle}
+              <li key={col.slug} className="pt-4 first:pt-0 md:border-b md:border-line-subtle md:pb-4 md:pt-0">
+                <AppLink
+                  to={`/columns/${col.slug}/`}
+                  className="group block"
+                >
+                  <p className="font-display text-[15px] font-bold leading-snug text-ink group-hover:text-accent-deep">
+                    {col.title}
                   </p>
-                  <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-ink-mute">
+                  <p className="mt-1 line-clamp-2 text-xs leading-[1.7] text-ink-soft">
                     {col.summary}
                   </p>
-                </div>
-                <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-bold text-accent-deep">
-                  記事を見る
-                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                </span>
-              </AppLink>
+                </AppLink>
+              </li>
             ))}
-        </div>
+        </ul>
       </div>
 
       {/* FAQ */}
-      <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
-        <div className="flex items-center gap-2.5">
-          <HelpCircle className="h-5 w-5 text-accent" aria-hidden="true" />
-          <h2 className="font-display text-lg font-extrabold text-ink">
-            よくある質問（FAQ）
-          </h2>
-        </div>
+      <div className="border-t border-line pt-10">
+        <h2 className="font-display text-xl font-extrabold text-ink">
+          よくある質問
+        </h2>
 
-        <dl className="mt-5 divide-y divide-line-subtle">
+        <dl className="mt-5 max-w-3xl divide-y divide-line-subtle">
           {faqs.map((item) => (
             <div key={item.q} className="py-4 first:pt-0 last:pb-0">
-              <dt className="text-sm font-bold text-ink">{item.q}</dt>
-              <dd className="mt-1.5 text-xs leading-relaxed text-ink-soft">
+              <dt className="text-[15px] font-bold text-ink">{item.q}</dt>
+              <dd className="mt-1.5 text-sm leading-[1.8] text-ink-soft">
                 {item.a}
               </dd>
             </div>

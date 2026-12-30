@@ -6,25 +6,26 @@ interface TopBarProps {
   onCopyFallback?: () => void;
 }
 
-const NAV_ITEMS = [
-  { to: '/', label: '犬の計算機' },
-  { to: '/cat/', label: '猫の計算機' },
-  { to: '/breeds/', label: '犬種・猫種' },
-  { to: '/foods/', label: 'フード一覧' },
-  { to: '/columns/', label: 'コラム' },
-  { to: '/guide/', label: '計算ガイド' },
-] as const;
-
 export const TopBar: React.FC<TopBarProps> = ({ onCopyFallback }) => {
   const { pathname } = useRouter();
+
+  const inCat = pathname.startsWith('/cat');
+  const navItems = [
+    { to: '/', label: '犬の計算機' },
+    { to: '/cat/', label: '猫の計算機' },
+    { to: inCat ? '/cat/breeds/' : '/breeds/', label: '犬種・猫種' },
+    { to: inCat ? '/cat/foods/' : '/foods/', label: 'フード一覧' },
+    { to: '/columns/', label: 'コラム' },
+    { to: '/guide/', label: '計算ガイド' },
+  ] as const;
 
   const isActive = (to: string) => {
     if (to === '/') return pathname === '/';
     if (to === '/cat/') return pathname === '/cat/';
-    if (to === '/breeds/') {
+    if (to === '/breeds/' || to === '/cat/breeds/') {
       return pathname.startsWith('/breeds/') || pathname.startsWith('/cat/breeds/');
     }
-    if (to === '/foods/') {
+    if (to === '/foods/' || to === '/cat/foods/') {
       return pathname.startsWith('/foods/') || pathname.startsWith('/cat/foods/');
     }
     return pathname === to || pathname.startsWith(to);
@@ -46,17 +47,17 @@ export const TopBar: React.FC<TopBarProps> = ({ onCopyFallback }) => {
           aria-label="メインナビゲーション"
           className="hidden items-center gap-5 text-sm font-bold md:flex"
         >
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const active = isActive(item.to);
             return (
               <AppLink
-                key={item.to}
+                key={item.label}
                 to={item.to}
                 aria-current={active ? 'page' : undefined}
                 className={`whitespace-nowrap shrink-0 transition-colors duration-150 underline-offset-8 decoration-2 ${
                   active
-                    ? 'text-accent underline'
-                    : 'text-ink-soft hover:text-accent hover:underline'
+                    ? 'text-accent-deep underline'
+                    : 'text-ink-soft hover:text-accent-deep hover:underline'
                 }`}
               >
                 {item.label}
@@ -76,13 +77,13 @@ export const TopBar: React.FC<TopBarProps> = ({ onCopyFallback }) => {
       {/* Mobile Compact Nav */}
       <nav
         aria-label="モバイルナビゲーション"
-        className="flex items-center gap-1.5 overflow-x-auto border-t border-line-subtle px-4 py-2 md:hidden"
+        className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-line-subtle px-4 py-2 md:hidden"
       >
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const active = isActive(item.to);
           return (
             <AppLink
-              key={item.to}
+              key={item.label}
               to={item.to}
               aria-current={active ? 'page' : undefined}
               className={`rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${

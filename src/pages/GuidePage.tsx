@@ -43,31 +43,30 @@ export const GuidePage: React.FC = () => {
         </ol>
       </nav>
 
-      <article className="mt-4 space-y-8">
-        <header className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.05)]">
-          <p className="text-xs font-bold text-accent-deep">栄養管理の基本（犬・猫対応）</p>
-          <h1 className="mt-1.5 font-display text-2xl font-extrabold text-ink sm:text-3xl">
-            愛犬・愛猫の1日カロリー計算と正しいごはん量の決め方ガイド
+      <article className="mt-4 rounded-2xl border border-line bg-surface px-5 py-7 sm:px-10 sm:py-10 shadow-[0_4px_16px_rgba(68,42,24,0.03)]">
+        <header>
+          <h1 className="font-display text-2xl font-extrabold leading-[1.35] text-ink sm:text-3xl">
+            愛犬・愛猫の1日カロリー計算とごはん量の決め方
           </h1>
-          <p className="mt-3 text-sm leading-[1.85] text-ink-soft">
-            ドッグフードやキャットフードの袋に書かれている給与量表はあくまで大まかな目安です。避妊・去勢の有無や毎日の運動量、おやつの個数・カロリー、ウェットフードの併用、減量目標に合わせて計算することで、その子にちょうどいい毎日のごはん量（g）が分かります。
+          <p className="mt-3 max-w-[42em] text-[15.5px] leading-[1.85] text-ink-soft sm:text-base">
+            フード袋の給与量表は大まかな目安です。避妊・去勢の有無やおやつの量、ウェットフードの併用、減量目標に合わせて計算することで、その子に合った1回分と1日分のグラム数が分かります。
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <AppLink
               to="/"
-              className="inline-flex items-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-xs font-bold text-white shadow-sm shadow-accent/25 hover:bg-accent-hover transition-colors"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-accent px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-accent-hover"
             >
               <Calculator className="h-4 w-4" aria-hidden="true" />
-              犬のごはん計算機へ
+              犬の計算機を開く
             </AppLink>
             <AppLink
               to="/cat/"
-              className="inline-flex items-center gap-2 rounded-2xl border-2 border-line bg-surface px-4 py-2.5 text-xs font-bold text-ink hover:bg-surface-soft transition-colors"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-line bg-surface-soft px-4 py-2 text-xs font-bold text-ink transition-colors hover:border-accent/40"
             >
-              猫のごはん計算機へ
+              猫の計算機を開く
             </AppLink>
           </div>
-          <figure className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface-soft">
+          <figure className="mt-6 overflow-hidden rounded-xl border border-line bg-surface-soft">
             <img
               src="/images/bisuke/bisuke-meal.jpg"
               alt="高台付きフードボウルとお水皿の前に立つ看板犬ビスケ（ロングコートチワワ）"
@@ -76,18 +75,18 @@ export const GuidePage: React.FC = () => {
               loading="lazy"
               className="max-h-[360px] w-full object-cover"
             />
-            <figcaption className="px-4 py-2.5 text-[11px] font-medium text-ink-mute">
-              看板犬ビスケ（ロングコートチワワ）のいつものごはん・お水スペース。高台ボウルごとスケールで計量しています。
+            <figcaption className="border-t border-line-subtle bg-surface px-4 py-2.5 text-xs text-ink-mute">
+              看板犬ビスケ（ロングコートチワワ）のごはんスペース。高台ボウルごとスケールで計量しています。
             </figcaption>
           </figure>
         </header>
 
         {/* 1. RERとDER */}
-        <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
-          <h2 className="font-display text-lg font-extrabold text-ink">
+        <section className="mt-9 border-t border-line-subtle pt-8">
+          <h2 className="font-display text-lg font-extrabold text-ink sm:text-xl">
             1. 1日に必要なカロリー（RER × 維持係数）の仕組み
           </h2>
-          <p className="mt-3 text-sm leading-[1.85] text-ink-soft">
+          <p className="mt-3 max-w-[42em] text-[15.5px] leading-[1.85] text-ink-soft sm:text-base">
             犬の必要カロリーは、まず生きているだけで消費する基礎エネルギーである
             <strong className="font-bold text-ink">安静時エネルギー要求量（RER）</strong>
             を求め、そこにライフステージごとの係数（DER係数）を掛けて計算します。
@@ -157,11 +156,11 @@ export const GuidePage: React.FC = () => {
         <AdSlot slotKey="articleInfeed" format="auto" />
 
         {/* 2. グラム換算と食事回数 */}
-        <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
-          <h2 className="font-display text-lg font-extrabold text-ink">
+        <section className="mt-10 border-t border-line-subtle pt-8">
+          <h2 className="font-display text-lg font-extrabold text-ink sm:text-xl">
             2. カロリーからフードのグラム数（g）と1回量を出す方法
           </h2>
-          <p className="mt-3 text-sm leading-[1.85] text-ink-soft">
+          <p className="mt-3 max-w-[42em] text-[15.5px] leading-[1.85] text-ink-soft sm:text-base">
             1日の適正カロリーが決まったら、使っているドッグフードのパッケージ裏面にある「代謝エネルギー（100gあたり〇〇kcal）」で割ります。
           </p>
           <div className="mt-4 rounded-2xl bg-mint-soft px-4 py-3.5 text-sm font-bold text-mint">
@@ -198,11 +197,11 @@ export const GuidePage: React.FC = () => {
         </section>
 
         {/* 3. おやつ10%ルール */}
-        <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
-          <h2 className="font-display text-lg font-extrabold text-ink">
+        <section className="mt-10 border-t border-line-subtle pt-8">
+          <h2 className="font-display text-lg font-extrabold text-ink sm:text-xl">
             3. おやつ10%ルールと「おやつを多くあげる日」の主食調整
           </h2>
-          <p className="mt-3 text-sm leading-[1.85] text-ink-soft">
+          <p className="mt-3 max-w-[42em] text-[15.5px] leading-[1.85] text-ink-soft sm:text-base">
             WSAVA（世界小動物獣医師会）の栄養ガイドラインでは、1日の総摂取カロリーのうち
             <strong className="font-bold text-ink">おやつやトッピングは10%以内</strong>
             に収めることが推奨されています。残りの90%以上を「総合栄養食」である主食から摂ることで、ビタミンやミネラルなどの栄養バランスが崩れるのを防ぎます。
@@ -210,16 +209,16 @@ export const GuidePage: React.FC = () => {
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-ink-soft sm:text-sm">
             <li>例：1日300kcalの犬なら、おやつ上限は30kcalまで（猫で220kcalなら約22kcalまで）。</li>
             <li>30kcal分のおやつを与えたら、主食フードは270kcal分（約75g前後）へ引き算して総量を揃えます。</li>
-            <li>しつけのご褒美で回数を多くあげたい日は、1日の計量フードから数粒を取り分けるか、計算機の「1日の個数指定」で主食g数を自動調整して管理しましょう。</li>
+            <li>しつけのご褒美で回数を多くあげたい日は、1日の計量フードから数粒を取り分けるか、計算機の「今日あげる個数」で主食g数を調整して管理しましょう。</li>
           </ul>
         </section>
 
         {/* 4. 安全な減量ペース */}
-        <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
-          <h2 className="font-display text-lg font-extrabold text-ink">
+        <section className="mt-10 border-t border-line-subtle pt-8">
+          <h2 className="font-display text-lg font-extrabold text-ink sm:text-xl">
             4. 無理のないダイエット（犬 週1〜2%・猫 週0.5〜1%）と肝リピドーシス予防
           </h2>
-          <p className="mt-3 text-sm leading-[1.85] text-ink-soft">
+          <p className="mt-3 max-w-[42em] text-[15.5px] leading-[1.85] text-ink-soft sm:text-base">
             AAHA 2014 ガイドライン（原典）では、安全な減量ペースの目安を
             <strong className="font-bold text-ink">犬は現在体重の週1〜2%・猫は週0.5〜2%</strong>
             としています。当サイトでは、猫の急激な減量や2日以上の絶食による「肝リピドーシス（脂肪肝）」への安全マージンを重視し、猫は
@@ -240,11 +239,11 @@ export const GuidePage: React.FC = () => {
         </section>
 
         {/* 5. フードの切り替え方 */}
-        <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">
-          <h2 className="font-display text-lg font-extrabold text-ink">
-            5. ドッグフードを切り替えるときの7〜10日スケジュール
+        <section className="mt-10 border-t border-line-subtle pt-8">
+          <h2 className="font-display text-lg font-extrabold text-ink sm:text-xl">
+            5. フードを切り替えるときの7〜10日スケジュール
           </h2>
-          <p className="mt-3 text-sm leading-[1.85] text-ink-soft">
+          <p className="mt-3 max-w-[42em] text-[15.5px] leading-[1.85] text-ink-soft sm:text-base">
             新しいフードをいきなり100%に切り替えると、軟便や嘔吐につながることがあります。7〜10日ほどかけて少しずつ割合を増やすのが安心です。
           </p>
 
@@ -274,25 +273,25 @@ export const GuidePage: React.FC = () => {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-accent/25 bg-accent-soft/60 p-6 sm:p-8 text-center">
-          <h2 className="font-display text-lg font-extrabold text-ink">
-            愛犬・愛猫の条件で1日のごはん量を計算してみる
+        <section className="mt-10 rounded-xl bg-accent-soft/60 p-5 sm:p-6">
+          <h2 className="font-display text-base font-extrabold text-ink sm:text-lg">
+            愛犬・愛猫の条件で1日のごはん量を計算する
           </h2>
-          <p className="mt-2 text-xs text-ink-soft sm:text-sm">
-            犬種・猫種・体重・フードのkcal・おやつ個数を入力すると、1日と1回あたりの計量目安がすぐに出ます。詳しい解説コラムもあわせてご覧ください。
+          <p className="mt-1.5 text-sm leading-[1.75] text-ink-soft">
+            犬種・猫種・体重・フードのkcal・おやつ個数を入力すると、1回分と1日分のグラム数がすぐに出ます。
           </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-3">
+          <div className="mt-4 flex flex-wrap gap-3">
             <AppLink
               to="/"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-accent px-5 py-2.5 text-xs font-bold text-white shadow-sm shadow-accent/25 hover:bg-accent-hover transition-colors"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-accent px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-accent-hover"
             >
-              犬の計算機トップへ
+              犬の計算機を開く
             </AppLink>
             <AppLink
               to="/cat/"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-2 border-line bg-surface px-4 py-2.5 text-xs font-bold text-ink hover:bg-surface-soft transition-colors"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2 text-xs font-bold text-ink transition-colors hover:border-accent/40"
             >
-              猫の計算機を見る
+              猫の計算機を開く
             </AppLink>
             <AppLink
               to="/columns/"

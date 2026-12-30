@@ -44,18 +44,18 @@ export const TreatSection: React.FC<TreatSectionProps> = ({
   return (
     <section
       id="treat-section"
-      className="scroll-mt-20 rounded-3xl border border-line bg-surface p-6 sm:p-7 shadow-[0_8px_28px_rgba(68,42,24,0.05)] print-card"
+      className="scroll-mt-20 rounded-2xl border border-line bg-surface p-5 sm:p-7 shadow-[0_4px_16px_rgba(68,42,24,0.04)] print-card"
     >
-      <div className="mb-6 flex items-center gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF954D] to-[#EB6824] font-numeral text-sm font-bold text-white shadow-sm shadow-accent/25">
+      <div className="mb-5 flex items-center gap-3 border-b border-line-subtle pb-4">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft font-numeral text-xs font-extrabold text-accent-deep">
           3
         </span>
         <div>
           <h2 className="font-display text-lg font-extrabold leading-snug text-ink">
-            手持ちのおやつ
+            おやつ（任意）
           </h2>
           <p className="text-xs text-ink-mute">
-            10%上限の目安確認や、あげる個数を指定してごはん量を自動調整できます
+            今日あげる個数を入れると、その分のカロリーを主食から差し引きます
           </p>
         </div>
       </div>
@@ -329,13 +329,13 @@ export const TreatSection: React.FC<TreatSectionProps> = ({
               </button>
             </div>
           ) : (
-            <span>
-              おやつ上限は1日{' '}
-              <strong className="font-numeral tabular-nums font-bold text-mint">
-                {fmtInt(calc.treatLimit)} kcal
-              </strong>
-              （1日の10%）。「今日あげる個数」を調整すると、そのぶん主食のごはん量が自動で増減します。
-            </span>
+              <span>
+                おやつ目安枠（1日の10%）：{' '}
+                <strong className="font-numeral tabular-nums font-bold text-mint-deep">
+                  {fmtInt(calc.treatLimit)} kcal
+                </strong>
+                （個数未入力のため、10%枠を除いた主食量を表示しています）
+              </span>
           )
         ) : (
           <span>おやつは1日の必要カロリーの10%以内が目安です。</span>

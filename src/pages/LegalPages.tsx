@@ -146,7 +146,7 @@ export const DisclaimerPage: React.FC = () => {
             </p>
           )}
           <p>
-            ただし、カロリー計算式・体重プラン・おすすめフード候補の抽出ロジックは、WSAVA / AAHA / OSU VMC の栄養基準および各メーカー公表の代謝エネルギー値に基づき、広告収益の有無に関わらず中立に算出しています。
+            ただし、カロリー計算式・体重プラン・市販フード候補の抽出は、WSAVA / AAHA / OSU VMC の栄養基準および各メーカー公表の代謝エネルギー値に基づき、広告収益の有無に関わらず同じ計算式・基準で算出しています。
           </p>
         </section>
 
@@ -311,7 +311,7 @@ export const AboutPage: React.FC = () => {
             <li>猫の肝リピドーシス（脂肪肝）などに配慮した無理のない減量ペース</li>
           </ul>
           <p>
-            {SITE_CONFIG.siteName}では、こうした毎日の計算に加えて、最大6頭までの多頭飼い切り替え・体重グラフ記録・1ヶ月の食費目安までをひとつの画面で扱えるようにまとめています。
+            {SITE_CONFIG.siteName}では、こうした毎日の計算に加えて、最大10頭までの多頭飼い切り替え・体重グラフ記録・1ヶ月の食費目安までをひとつの画面で扱えるようにまとめています。
           </p>
           <p>
             入力したデータはすべてお使いのブラウザ内だけに保存され、外部サーバーには送信されません。
@@ -398,7 +398,7 @@ const INQUIRY_CATEGORIES = [
 const CONTACT_FAQS = [
   {
     q: '掲載されているフードのカロリーが袋の表示と違います。どうすればいいですか？',
-    a: 'メーカーのリニューアル等により代謝エネルギー（kcal/100g）が変更されている場合があります。お急ぎの場合は計算機の「その他・手入力」欄にパッケージ記載値を入れてご使用ください。あわせて商品名・公式URL等を添えてご連絡いただければ、確認のうえ掲載データを順次更新いたします。',
+    a: 'メーカーのリニューアル等により代謝エネルギー（kcal/100g）が変更されている場合があります。お急ぎの場合は計算機の「フードのカロリー（100gあたり）」欄にパッケージ記載値を入れてご使用ください。あわせて商品名・公式URL等を添えてご連絡いただければ、確認のうえ掲載データを順次更新いたします。',
   },
   {
     q: '追加してほしいドッグフード・キャットフードの条件はありますか？',
@@ -406,7 +406,7 @@ const CONTACT_FAQS = [
   },
   {
     q: '入力した愛犬・愛猫の体重や記録はどこに保存されていますか？削除や引き継ぎはできますか？',
-    a: 'すべてのプロフィールおよび体重ログはお使いのブラウザ内（localStorage）にのみ保存され、当サイトのサーバーへ送信されることはありません。端末を共有している場合やデータを消したい場合は、各プロフィールの削除ボタンまたはブラウザのサイトデータ消去で完全に削除できます。',
+    a: 'すべてのプロフィールおよび体重ログはお使いのブラウザ内（localStorage）にのみ保存され、当サイトのサーバーへ送信されることはありません。別端末への引き継ぎ機能はないため、新しい端末では再入力が必要です。データを消したい場合は、各プロフィールの削除ボタン、または最後の1頭を含む全消去はブラウザのサイトデータ削除で行えます。',
   },
 ];
 
@@ -418,6 +418,7 @@ export const ContactPage: React.FC = () => {
   const [targetName, setTargetName] = useState('');
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   const composedSubject = `【${SITE_CONFIG.siteName}】${category}${
     targetName.trim() ? `：${targetName.trim()}` : ''
@@ -440,12 +441,17 @@ export const ContactPage: React.FC = () => {
       navigator.clipboard
         .writeText(fullText)
         .then(() => {
+          setCopyFailed(false);
           setCopied(true);
           window.setTimeout(() => setCopied(false), 2500);
         })
         .catch(() => {
           setCopied(false);
+          setCopyFailed(true);
         });
+    } else {
+      setCopied(false);
+      setCopyFailed(true);
     }
   };
 
@@ -489,7 +495,7 @@ export const ContactPage: React.FC = () => {
             </div>
           ) : null}
 
-          {!contactFormUrl && !contactEmail && (
+          {import.meta.env.DEV && !contactFormUrl && !contactEmail && (
             <div className="rounded-2xl border border-amber-brand/30 bg-amber-soft p-4 text-xs leading-relaxed text-amber-brand">
               <strong className="font-bold">運営者設定メモ：</strong>
               公開前に環境変数 <code className="font-mono font-bold">VITE_CONTACT_FORM_URL</code>（Googleフォーム等）または{' '}
@@ -498,14 +504,14 @@ export const ContactPage: React.FC = () => {
           )}
         </section>
 
-        {/* お問い合わせテンプレート作成ヘルパー */}
+        {/* メール下書き作成 */}
         <section className="space-y-4 rounded-2xl border border-line bg-[#FFFDFB] p-5">
           <div>
             <h2 className="font-display text-base font-extrabold text-ink">
-              お問い合わせ内容の作成ヘルパー
+              メールの下書きを作る
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-ink-mute">
-              下の項目を入力すると、件名と本文を自動で整えてメールソフトへ渡したり、Gmail等のWebメール向けにコピーしたりできます（入力内容はサーバーに送信されません）。
+              下の項目を入れると、件名と本文をまとめてメールアプリで開いたり、Webメール用にコピーしたりできます（入力内容はサーバーに送信されません）。
             </p>
           </div>
 
@@ -539,51 +545,62 @@ export const ContactPage: React.FC = () => {
             </label>
           </div>
 
-          <label className="block space-y-1.5 text-xs font-bold text-ink-soft">
-            <span>ご連絡内容</span>
+          <div className="space-y-1.5">
+            <label htmlFor="contact-message" className="block text-xs font-bold text-ink-soft">
+              ご連絡内容
+            </label>
             <textarea
+              id="contact-message"
               rows={4}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="メーカー公式URLやパッケージ記載のkcal/100g、不具合が発生した端末・ブラウザなどを添えていただけると確認がスムーズです。"
+              placeholder="ご記入ください"
               className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm font-medium text-ink placeholder:text-ink-mute/60 focus:border-accent focus:outline-none"
             />
-          </label>
+            <p className="text-xs text-ink-mute">
+              メーカー公式URLやパッケージ記載のkcal/100g、不具合が出た端末・ブラウザを添えていただくと確認が早くなります。
+            </p>
+          </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {mailtoHref && (
               <a
                 href={mailtoHref}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl bg-accent px-5 py-2 text-xs font-bold text-white shadow-sm shadow-accent/25 hover:bg-accent-hover transition-colors"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-accent px-5 py-2 text-xs font-bold text-white hover:bg-accent-hover transition-colors"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
-                メールソフトで送信する
+                メールアプリで開く
               </a>
             )}
             <button
               type="button"
               onClick={handleCopyInquiry}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border-2 border-line bg-surface px-4 py-2 text-xs font-bold text-ink hover:bg-surface-soft transition-colors"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2 text-xs font-bold text-ink hover:bg-surface-soft transition-colors cursor-pointer"
             >
               {copied ? (
                 <>
-                  <Check className="h-4 w-4 text-mint" aria-hidden="true" />
+                  <Check className="h-4 w-4 text-mint-deep" aria-hidden="true" />
                   コピーしました
                 </>
               ) : (
                 <>
                   <Copy className="h-4 w-4" aria-hidden="true" />
-                  問い合わせ内容をコピー
+                  内容をコピー
                 </>
               )}
             </button>
+            {copyFailed && (
+              <span className="text-xs text-amber-brand">
+                自動コピーできませんでした。直接メールアプリから送信してください。
+              </span>
+            )}
           </div>
         </section>
 
         {/* お問い合わせ前のFAQ */}
         <section className="space-y-3 border-t border-line-subtle pt-5">
           <h2 className="font-display text-base font-extrabold text-ink">
-            お問い合わせ前のよくある質問（FAQ）
+            お問い合わせ前のよくある質問
           </h2>
           <dl className="divide-y divide-line-subtle">
             {CONTACT_FAQS.map((item) => (

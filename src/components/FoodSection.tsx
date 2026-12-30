@@ -173,18 +173,18 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
   return (
     <section
       id="food-section"
-      className="scroll-mt-20 rounded-3xl border border-line bg-surface p-6 sm:p-7 shadow-[0_8px_28px_rgba(68,42,24,0.05)] print-card"
+      className="scroll-mt-20 rounded-2xl border border-line bg-surface p-5 sm:p-7 shadow-[0_4px_16px_rgba(68,42,24,0.04)] print-card"
     >
-      <div className="mb-6 flex items-center gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF954D] to-[#EB6824] font-numeral text-sm font-bold text-white shadow-sm shadow-accent/25">
+      <div className="mb-5 flex items-center gap-3 border-b border-line-subtle pb-4">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft font-numeral text-xs font-extrabold text-accent-deep">
           2
         </span>
         <div>
           <h2 className="font-display text-lg font-extrabold leading-snug text-ink">
-            手持ちのフード
+            いつものフード
           </h2>
           <p className="text-xs text-ink-mute">
-            パッケージ裏のカロリー入力、または市販{catalog.length}商品から検索できます
+            袋の裏のカロリー入力、または市販{catalog.length}商品から選択
           </p>
         </div>
       </div>
@@ -194,9 +194,9 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
         <div>
           <label
             htmlFor="foodKcal"
-            className="mb-1.5 block text-xs font-bold text-ink-soft"
+            className="mb-1.5 block text-sm font-bold text-ink"
           >
-            主食の代謝エネルギー（100gあたり）
+            フードのカロリー（100gあたり）
           </label>
           <div className="relative">
             <input
@@ -316,7 +316,7 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
             <div className="flex items-center gap-2">
               <Utensils className="h-4 w-4 text-mint" aria-hidden="true" />
               <span className="text-xs font-extrabold text-ink">
-                ウェット・フレッシュフードを混ぜる（併用計算）
+                ウェットフードを混ぜる
               </span>
             </div>
             <button
@@ -417,7 +417,7 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-extrabold text-ink">
             <span className="flex items-center gap-2">
               <Coins className="h-4 w-4 text-accent" aria-hidden="true" />
-              1日・1ヶ月の食費（月額コスパ）も計算する（任意）
+              1日・1ヶ月のフード代を計算する（任意）
             </span>
             <span className="text-[11px] font-bold text-accent-deep group-open:hidden">
               開く
@@ -660,9 +660,8 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
       <div className="mt-6 border-t border-line-subtle pt-5 no-print">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-display text-sm font-extrabold text-ink">
-            {isCat ? '愛猫に合いそうな代表フード' : '愛犬に合いそうな代表フード'}
+            条件に近い市販フード
           </h3>
-          <span className="text-[11px] text-ink-mute">タップですぐ反映</span>
         </div>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -722,8 +721,8 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
           })}
         </div>
 
-        <p className="mt-3 text-[11px] leading-relaxed text-ink-mute">
-          ※おすすめ候補は年齢・減量設定（犬時はサイズも考慮）とカロリー情報をもとに中立的に抽出しています
+        <p className="mt-3 text-xs leading-relaxed text-ink-mute">
+          ※年齢区分・サイズ・減量条件に合う商品を優先表示しています
           {SITE_CONFIG.affiliate.enabled ? '（詳細・購入リンクにはPRを含みます）' : ''}。
         </p>
 

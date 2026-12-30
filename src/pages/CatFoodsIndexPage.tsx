@@ -80,28 +80,27 @@ export const CatFoodsIndexPage: React.FC = () => {
       </nav>
 
       {/* 犬／猫 切替タブ */}
-      <div className="mt-4 inline-flex rounded-2xl border border-line bg-surface p-1 shadow-xs">
+      <div className="mt-4 inline-flex rounded-xl border border-line bg-surface p-1 shadow-2xs">
         <AppLink
           to="/foods/"
-          className="rounded-xl px-4 py-2 text-xs font-bold text-ink-soft hover:text-ink"
+          className="inline-flex min-h-[38px] items-center rounded-lg px-4 py-1.5 text-xs font-bold text-ink-soft transition hover:text-ink"
         >
           ドッグフード一覧
         </AppLink>
-        <span className="rounded-xl bg-mint px-4 py-2 text-xs font-bold text-white">
+        <span className="inline-flex min-h-[38px] items-center rounded-lg bg-accent px-4 py-1.5 text-xs font-bold text-white">
           キャットフード一覧（{CAT_FOODS.length}商品）
         </span>
       </div>
 
-      <header className="mt-4 rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.05)]">
-        <p className="text-xs font-bold text-mint">メーカー公式数値ベース · {CAT_FOODS.length}商品</p>
-        <h1 className="mt-1.5 font-display text-2xl font-extrabold text-ink sm:text-3xl">
+      <header className="mt-4 border-b border-line pb-6">
+        <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
           市販キャットフード比較・カロリー一覧
         </h1>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-soft">
+        <p className="mt-2.5 max-w-3xl text-sm leading-[1.8] text-ink-soft">
           モグニャン・カナガン・ジャガー・グランツ・犬猫生活・ロイヤルカナン・ピュリナ ワン・ヒルズ・ニュートロなど人気{CAT_FOODS.length}商品の代謝エネルギー（kcal/100g）と体重4kg成猫時の1日給与量目安を比較できます。
         </p>
-        <p className="mt-2 text-[11px] text-ink-mute">
-          ※比較・掲載順はメーカー公式情報をもとに中立的に並べています。
+        <p className="mt-2 text-xs text-ink-mute">
+          ※各メーカー公式サイトの公表値（kcal/100g）をもとに掲載しています。
           {SITE_CONFIG.affiliate.enabled
             ? '各商品のショップリンクには広告（PR）を含みます。'
             : ''}
@@ -213,17 +212,16 @@ export const CatFoodsIndexPage: React.FC = () => {
             return (
               <article
                 key={food.id}
-                className="flex flex-col justify-between gap-3 rounded-3xl border border-line bg-surface p-5 shadow-[0_6px_20px_rgba(68,42,24,0.04)]"
+                className="flex flex-col justify-between gap-3 rounded-xl border border-line bg-surface p-5"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                      <span className="text-ink-soft">{food.brand}</span>
-                      <span className="rounded-md bg-surface-soft px-2 py-0.5 text-ink-mute">
-                        {food.life_stage}
-                      </span>
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-ink-mute">
+                      <span className="font-bold text-ink-soft">{food.brand}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{food.life_stage}</span>
                       {food.diet && (
-                        <span className="rounded-md bg-mint-soft px-2 py-0.5 text-mint">
+                        <span className="rounded bg-mint-soft px-1.5 py-0.5 text-[11px] font-bold text-mint-deep">
                           ダイエット用
                         </span>
                       )}
@@ -240,22 +238,22 @@ export const CatFoodsIndexPage: React.FC = () => {
                           ? `/cat/foods/${food.slug}/`
                           : `/cat/?food=${food.id}`
                       }
-                      className="hover:text-accent hover:underline"
+                      className="hover:text-accent-deep hover:underline"
                     >
                       {food.product}
                     </AppLink>
                   </h2>
 
                   {food.description && (
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-ink-soft">
+                    <p className="mt-2 line-clamp-2 text-xs leading-[1.7] text-ink-soft sm:text-[13px]">
                       {food.description}
                     </p>
                   )}
 
                   {repGrams !== null && (
-                    <p className="mt-2.5 rounded-xl bg-surface-soft px-3 py-2 text-xs text-ink-soft">
-                      参考（体重4.0kg維持時）：
-                      <strong className="font-numeral font-extrabold text-mint">
+                    <p className="mt-2.5 text-xs text-ink-soft">
+                      目安（成猫4.0kg・維持時）：
+                      <strong className="font-numeral font-bold text-mint-deep">
                         約{fmtInt(repGrams)}g/日
                       </strong>
                     </p>
@@ -287,7 +285,7 @@ export const CatFoodsIndexPage: React.FC = () => {
                     </div>
                     <AppLink
                       to={`/cat/?food=${food.id}`}
-                      className="inline-flex items-center gap-1 font-bold text-mint hover:underline"
+                      className="inline-flex items-center gap-1 font-bold text-mint-deep hover:underline"
                     >
                       <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
                       計算機にセット
