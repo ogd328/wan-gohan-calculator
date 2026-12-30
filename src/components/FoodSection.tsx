@@ -723,7 +723,8 @@ export const FoodSection: React.FC<FoodSectionProps> = ({
         </div>
 
         <p className="mt-3 text-[11px] leading-relaxed text-ink-mute">
-          ※おすすめ候補は年齢・減量設定（犬時はサイズも考慮）とカロリー情報をもとに中立的に抽出しています（詳細・購入リンクにはPRを含みます）。
+          ※おすすめ候補は年齢・減量設定（犬時はサイズも考慮）とカロリー情報をもとに中立的に抽出しています
+          {SITE_CONFIG.affiliate.enabled ? '（詳細・購入リンクにはPRを含みます）' : ''}。
         </p>
 
         <p className="mt-4 border-t border-line-subtle pt-4 text-[11px] leading-relaxed text-ink-mute">

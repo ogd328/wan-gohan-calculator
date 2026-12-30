@@ -111,10 +111,16 @@ export const FoodsIndexPage: React.FC = () => {
           市販ドッグフード比較・カロリー一覧
         </h1>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-soft">
-          市販の主要ドライフード{FOODS.length}商品の代謝エネルギー（kcal/100g）、対象犬種サイズ、ライフステージ、ダイエット対応を一覧で比較できます。各商品ページでは体重別の1日給与量と1回量（2回食）の早見表を確認できます。
+          市販の主要ドライフード{FOODS.length}商品の代謝エネルギー（kcal/100g）、対象犬種サイズ、ライフステージ、ダイエット対応を一覧で比較できます。
+          {SITE_CONFIG.detailPagesEnabled
+            ? '各商品ページでは体重別の1日給与量と1回量（2回食）の早見表を確認できます。'
+            : '気になる商品の「計算機にセット」を押すと、その商品のカロリーで愛犬の1日・1回量をすぐ計算できます。'}
         </p>
         <p className="mt-2 text-[11px] text-ink-mute">
-          ※比較・掲載順はメーカー公式情報をもとに中立的に並べています。各商品のショップリンクには広告（PR）を含みます。
+          ※比較・掲載順はメーカー公式情報をもとに中立的に並べています。
+          {SITE_CONFIG.affiliate.enabled
+            ? '各商品のショップリンクには広告（PR）を含みます。'
+            : ''}
         </p>
       </header>
 

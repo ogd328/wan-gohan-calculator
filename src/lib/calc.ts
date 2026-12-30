@@ -266,7 +266,7 @@ export function computeProfile(profile: DogProfile): CalcResult {
       const requiredPacePct = (requiredPaceKg / w) * 100;
       const dailyDeficit = (absDiff * 7700) / (targetWeeks * 7);
       const paceStatus: PaceSafetyStatus = isCat
-        ? requiredPacePct > 1.55
+        ? requiredPacePct > 1.05
           ? 'too_fast'
           : requiredPacePct < 0.45
             ? 'gentle'
@@ -383,9 +383,9 @@ export function computeProfile(profile: DogProfile): CalcResult {
     perGram > 0
       ? Math.max(0, Math.floor((allowance - wetKcalUsed) / perGram + 1e-9))
       : null;
-  const perMeal = foodGrams !== null ? round(foodGrams / mealsPerDay, 0) : null;
+  const perMeal = foodGrams !== null ? round(foodGrams / mealsPerDay, 1) : null;
   const perMealNoTreat =
-    foodGramsNoTreat !== null ? round(foodGramsNoTreat / mealsPerDay, 0) : null;
+    foodGramsNoTreat !== null ? round(foodGramsNoTreat / mealsPerDay, 1) : null;
 
   const bag = safeNum(profile.bag, 0);
   const bagDays = bag > 0 && foodGrams && foodGrams > 0 ? Math.floor(bag / foodGrams) : null;
@@ -437,7 +437,7 @@ export function computeProfile(profile: DogProfile): CalcResult {
   }
   if (status === 'loss' && customPeriod && customPeriod.paceStatus === 'too_fast' && plan) {
     const safeMinWeeks = Math.max(1, Math.ceil(plan.weeksFast));
-    const maxPctLabel = isCat ? '週1〜1.5%' : '週2%';
+    const maxPctLabel = isCat ? '週1%（当サイト推奨上限）' : '週2%';
     warnings.push(
       `設定した減量期間（${customPeriod.targetWeeks}週間）は週${customPeriod.requiredPacePct.toFixed(
         1

@@ -298,7 +298,9 @@ export const CalculatorSeoContent: React.FC<{ species?: PetSpecies }> = ({
                 {isCat ? '市販キャットフード別の体重別給与量ガイド' : '市販ドッグフード別の体重別給与量ガイド'}
               </h2>
               <p className="text-xs text-ink-mute">
-                メーカー公表の代謝エネルギーをもとに体重別グラム数・1袋の消費日数を掲載
+                {SITE_CONFIG.detailPagesEnabled
+                  ? 'メーカー公表の代謝エネルギーをもとに体重別グラム数・1袋の消費日数を掲載'
+                  : 'メーカー公表の代謝エネルギーを比較し、ワンタップで計算機にセットできます'}
               </p>
             </div>
           </div>

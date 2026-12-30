@@ -103,12 +103,14 @@ export const Footer: React.FC = () => {
 
           <div>
             <p className="font-display text-xs font-extrabold text-ink">
-              広告掲載と計算の中立性について
+              {SITE_CONFIG.affiliate.enabled
+                ? '広告掲載と計算の中立性について'
+                : '計算の中立性について'}
             </p>
             <p className="mt-2.5 text-[11.5px] leading-relaxed text-ink-mute">
               {SITE_CONFIG.affiliate.enabled
                 ? '当サイトはGoogle AdSenseおよび各種アフィリエイトプログラム（Amazon・楽天市場・Yahoo!ショッピング・ASP）の広告（PR）を利用しています。ただし、カロリー計算結果およびおすすめフード候補の抽出ロジックは広告の有無に関わらず中立に算出しています。Amazonのアソシエイトとして、しっぽごはん計算機は適格販売により収入を得ています。'
-                : '当サイトはGoogle AdSenseプログラムポリシーに準拠した広告配信の準備を行っています。なお、カロリー計算結果および市販フードの掲載・比較ロジックは、WSAVA・AAHA等の公開栄養基準およびメーカー公表値に基づき中立に算出しています。'}
+                : 'カロリー計算結果および市販フードの掲載・比較ロジックは、特定のメーカーに偏らず、WSAVA・AAHA等の公開栄養基準および各メーカー公表値に基づき中立に算出しています。'}
             </p>
           </div>
         </div>
@@ -168,7 +170,7 @@ export const Footer: React.FC = () => {
               </a>
             </li>
             <li>
-              減量ペース（犬 週1〜2%／猫 週0.5〜1%）：
+              減量ペース（AAHA 2014原典は犬 週1〜2%／猫 週0.5〜2%。当サイトでは猫は肝リピドーシス予防のため週0.5〜1%を推奨目安に設定）：
               <a
                 href="https://jaaha.kglmeridian.com/view/journals/aaha/50/1/article-p1.xml"
                 target="_blank"

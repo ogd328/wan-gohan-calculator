@@ -38,7 +38,26 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
   const article = columnBySlug(slug);
   if (!article) return null;
 
-  const relatedColumns = COLUMNS.filter((c) => c.slug !== article.slug).slice(0, 3);
+  const currentIdx = COLUMNS.findIndex((c) => c.slug === article.slug);
+  const candidates = COLUMNS.filter((c) => c.slug !== article.slug);
+  const rotated =
+    currentIdx >= 0
+      ? [
+          ...candidates.slice(currentIdx % candidates.length),
+          ...candidates.slice(0, currentIdx % candidates.length),
+        ]
+      : candidates;
+  const relatedColumns = rotated
+    .map((c, order) => {
+      let score = 0;
+      if (c.category === article.category) score += 2;
+      if (c.targetSpecies === article.targetSpecies) score += 2;
+      else if (c.targetSpecies === 'both' || article.targetSpecies === 'both') score += 1;
+      return { c, score, order };
+    })
+    .sort((a, b) => b.score - a.score || a.order - b.order)
+    .slice(0, 3)
+    .map((x) => x.c);
   const midInsertIndex = Math.min(1, Math.max(0, article.sections.length - 1));
 
   return (
@@ -335,7 +354,7 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
         )}
 
         {/* 編集・確認方針 */}
-        <ColumnEditorialBox />
+        <ColumnEditorialBox hasOwnerExperience={Boolean(article.ownerNote)} />
 
         {/* 関連コラム */}
         <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-[0_8px_24px_rgba(68,42,24,0.04)]">

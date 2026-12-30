@@ -182,7 +182,7 @@ export const GuidePage: React.FC = () => {
               className="max-h-[420px] w-full object-contain"
             />
             <figcaption className="border-t border-line-subtle bg-surface-soft px-4 py-2.5 text-[11px] font-medium text-ink-mute">
-              実際の計量の様子（ビスケの1食分を21.6gで測定中）。ボウルごとスケールに乗せて「0表示（風袋引き）」してから注ぐと、カップの洗い物も不要で正確に測れます。
+              実際の計量の様子（ビスケ／ロングコートチワワ・4歳・去勢済・体重2.7〜3.0kg・1日3回合計45g）。感覚で透明カップですくってボウルへ注ぐと18g・20g・21.6g（撮影時）・24gと毎回ブレるため、デジタルスケール上で確かめて微調整しています。
             </figcaption>
           </figure>
         </section>
@@ -210,9 +210,11 @@ export const GuidePage: React.FC = () => {
             4. 無理のないダイエット（犬 週1〜2%・猫 週0.5〜1%）と肝リピドーシス予防
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            AAHA 2014 ガイドラインでは、安全な減量ペースを
-            <strong className="font-bold text-ink">犬は現在体重の週1〜2%・猫は週0.5〜1%</strong>
-            と定めています。特に猫は急激な減量や2日以上の絶食状態が続くと「肝リピドーシス（脂肪肝）」という重篤な疾患を引き起こすリスクがあるため、ゆっくり着実に進めることが必須です。
+            AAHA 2014 ガイドライン（原典）では、安全な減量ペースの目安を
+            <strong className="font-bold text-ink">犬は現在体重の週1〜2%・猫は週0.5〜2%</strong>
+            としています。当サイトでは、猫の急激な減量や2日以上の絶食による「肝リピドーシス（脂肪肝）」への安全マージンを重視し、猫は
+            <strong className="font-bold text-ink">週0.5〜1%</strong>
+            を推奨目安として採用しています。
           </p>
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
             減量中に食事量が少なく見えておねだりしてしまう場合は、グラム数を無理に減らすのではなく、

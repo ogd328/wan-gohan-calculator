@@ -110,7 +110,7 @@ export const ColumnDiagram: React.FC<{ id: ColumnDiagramId }> = ({ id }) => {
             </text>
           </svg>
           <figcaption className="mt-2.5 text-[11px] leading-relaxed text-ink-mute">
-            ※猫は犬の半分のスピードでじっくり落とすのが鉄則です。丸24〜48時間食べない状態が続く場合は必ず動物病院へ相談してください。
+            ※AAHA 2014原典では猫の減量速度を週0.5〜2%としていますが、当サイトでは肝リピドーシス予防の安全マージンを重視し、週0.5〜1%を推奨目安にしています。丸24〜48時間食べない状態が続く場合は必ず動物病院へ相談してください。
           </figcaption>
         </figure>
       );
@@ -326,21 +326,22 @@ export const ColumnDiagram: React.FC<{ id: ColumnDiagramId }> = ({ id }) => {
       return (
         <figure className="mt-5 rounded-2xl border border-line bg-[#FFFDFB] p-4 sm:p-5">
           <svg
-            viewBox="0 0 640 206"
+            viewBox="0 0 640 244"
             role="img"
             aria-labelledby="diag-switch-title"
             className="h-auto w-full"
           >
-            <title id="diag-switch-title">フードを安全に切り替える配合スケジュール図</title>
+            <title id="diag-switch-title">フードを安全に切り替える5段階配合スケジュール図</title>
             <text x="16" y="28" fontSize="14" fontWeight="800" fill="#2F231B">
-              お腹にやさしいフード切り替え配合（旧フード → 新フード）
+              お腹にやさしいフード切り替え配合（10〜14日間・5段階）
             </text>
 
             {[
-              { label: '1〜3日目', oldPct: 75, newPct: 25, y: 48 },
-              { label: '4〜6日目', oldPct: 50, newPct: 50, y: 86 },
-              { label: '7〜9日目', oldPct: 25, newPct: 75, y: 124 },
-              { label: '10日目〜', oldPct: 0, newPct: 100, y: 162 },
+              { label: '1〜3日目', oldPct: 80, newPct: 20, y: 48 },
+              { label: '4〜6日目', oldPct: 60, newPct: 40, y: 86 },
+              { label: '7〜9日目', oldPct: 40, newPct: 60, y: 124 },
+              { label: '10〜12日目', oldPct: 20, newPct: 80, y: 162 },
+              { label: '13日目〜', oldPct: 0, newPct: 100, y: 200 },
             ].map((row) => {
               const oldW = Math.round((row.oldPct / 100) * 480);
               const newW = 480 - oldW;
@@ -369,22 +370,25 @@ export const ColumnDiagram: React.FC<{ id: ColumnDiagramId }> = ({ id }) => {
                       fill="#2F7A56"
                     />
                   )}
+                  {oldW >= 72 && (
+                    <text
+                      x={110 + oldW / 2}
+                      y={row.y + 17}
+                      fontSize="11"
+                      fontWeight="800"
+                      fill="#FFFFFF"
+                      textAnchor="middle"
+                    >
+                      旧 {row.oldPct}%
+                    </text>
+                  )}
                   <text
-                    x={110 + Math.max(24, oldW / 2) - 24}
+                    x={110 + oldW + newW / 2}
                     y={row.y + 17}
                     fontSize="11"
                     fontWeight="800"
                     fill="#FFFFFF"
-                    style={{ display: oldW >= 70 ? undefined : 'none' }}
-                  >
-                    旧 {row.oldPct}%
-                  </text>
-                  <text
-                    x={110 + oldW + newW / 2 - 24}
-                    y={row.y + 17}
-                    fontSize="11"
-                    fontWeight="800"
-                    fill="#FFFFFF"
+                    textAnchor="middle"
                   >
                     新 {row.newPct}%
                   </text>
@@ -393,27 +397,35 @@ export const ColumnDiagram: React.FC<{ id: ColumnDiagramId }> = ({ id }) => {
             })}
           </svg>
           <figcaption className="mt-2.5 text-[11px] leading-relaxed text-ink-mute">
-            ※お腹が特に弱い子は、各段階を2〜3日ずつ延ばして10〜14日間かけると軟便を防ぎやすくなります。
+            ※途中で軟便になったら比率を1段階前に2〜3日戻し、改善しなければ元のフードへ戻して動物病院へ相談してください。
           </figcaption>
         </figure>
       );
   }
 };
 
-export const ColumnEditorialBox: React.FC = () => (
+export const ColumnEditorialBox: React.FC<{ hasOwnerExperience?: boolean }> = ({
+  hasOwnerExperience = false,
+}) => (
   <aside
     aria-label="この記事の作成・確認方針"
     className="rounded-3xl border border-line bg-[#FFFDFB] p-5 sm:p-6 shadow-[0_6px_20px_rgba(68,42,24,0.03)]"
   >
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-      <img
-        src="/images/bisuke/bisuke-portrait.jpg"
-        alt="看板犬のロングコートチワワ・ビスケ"
-        width={68}
-        height={68}
-        loading="lazy"
-        className="h-[68px] w-[68px] shrink-0 rounded-2xl border border-line object-cover"
-      />
+      {hasOwnerExperience ? (
+        <img
+          src="/images/bisuke/bisuke-portrait.jpg"
+          alt="看板犬のロングコートチワワ・ビスケ"
+          width={68}
+          height={68}
+          loading="lazy"
+          className="h-[68px] w-[68px] shrink-0 rounded-2xl border border-line object-cover"
+        />
+      ) : (
+        <div className="flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-2xl border border-mint/25 bg-mint-soft text-mint">
+          <ShieldCheck className="h-7 w-7" aria-hidden="true" />
+        </div>
+      )}
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-md bg-accent-soft px-2 py-0.5 text-[10.5px] font-bold text-accent-deep">
@@ -421,18 +433,22 @@ export const ColumnEditorialBox: React.FC = () => (
             編集・確認方針
           </span>
           <span className="text-xs font-extrabold text-ink">
-            しっぽごはん計算機 運営（看板犬：ビスケ／ロングコートチワワ）
+            {hasOwnerExperience
+              ? 'しっぽごはん計算機 運営（獣医師ではない飼い主／看板犬：ビスケ）'
+              : 'しっぽごはん計算機 運営（獣医師ではない個人運営者）'}
           </span>
         </div>
         <p className="text-xs leading-relaxed text-ink-soft">
-          本記事は、愛犬ビスケとの日々の計量・おやつ管理の実体験をもとに、WSAVA / Ohio State University VMC / AAHA 2014 の公開栄養ガイドラインおよび各メーカー公式公表値を参照して作成しています。家庭向けの一般的な栄養管理の目安であり、獣医師による診断・治療に代わるものではありません。
+          {hasOwnerExperience
+            ? '本記事は、愛犬ビスケ（ロングコートチワワ・4歳・去勢済・体重2.7〜3.0kg）との日々の計量実体験および記事末尾の公開資料・栄養ガイドラインをもとに整理しています。家庭向けの一般的な目安であり、獣医師による診断・治療に代わるものではありません。'
+            : '本記事は、WSAVA・AAHA・オハイオ州立大学VMC・農林水産省/環境省などの公開ガイドラインおよび記事末尾の参考資料をもとに整理した家庭向けの一般情報です。運営者は獣医師ではなく、本記事は診断・治療に代わるものではありません。体調に不安がある場合は必ず動物病院を受診してください。'}
         </p>
         <div className="flex flex-wrap items-center gap-4 pt-1 text-[11.5px] font-bold">
           <AppLink
             to="/about/"
             className="inline-flex items-center gap-1 text-accent-deep hover:underline"
           >
-            運営者・ビスケについて
+            運営者について
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </AppLink>
           <AppLink

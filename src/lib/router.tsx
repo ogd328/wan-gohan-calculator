@@ -223,7 +223,7 @@ export function getPageMeta(pathname: string): PageMeta {
               name: '安全なダイエット（減量）ペースはどのくらいですか？',
               acceptedAnswer: {
                 '@type': 'Answer',
-                text: 'AAHA 2014 ガイドラインに基づき、犬は現在体重の週1〜2%、猫は週0.5〜1%の減少を安全な目安としています。',
+                text: 'AAHA 2014 ガイドライン（犬は週1〜2%、猫は週0.5〜2%）を参照し、猫は肝リピドーシス予防のため週0.5〜1%の緩やかな減少を推奨目安としています。',
               },
             },
           ],

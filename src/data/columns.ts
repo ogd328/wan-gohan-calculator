@@ -79,8 +79,8 @@ export const COLUMNS: ColumnArticle[] = [
     },
     diagramId: 'rer-der-curve',
     ownerNote: {
-      title: '超小型犬の「たった100g」は人間でいう約2kg分',
-      body: 'ロングコートチワワのビスケのように体が小さい超小型犬は、100g増えるだけでも見た目以上に体への負担になります。ごはんを削りすぎてストレスを溜めるより、1g単位の計量＋お気に入りのおもちゃ遊びで気分転換する方が続けやすいと実感しています。',
+      title: '体重2.7〜3.0kgのビスケでも「100g」は大きな変化',
+      body: 'ロングコートチワワのビスケ（4歳・去勢済・体重2.7〜3.0kg）は、普段プロマネージ室内犬用を1日3回・合計45g（主食約169kcal）あげています。超小型犬はたった100g増えるだけでも見た目以上に負担になりやすいため、ごはんを削りすぎてストレスを溜めるより、スケール確認とお気に入りのおもちゃ遊びを組み合わせています。',
     },
     shortTitle: '愛犬のダイエット安全ペース',
     category: '犬の食事管理',
@@ -164,6 +164,20 @@ export const COLUMNS: ColumnArticle[] = [
         a: '元の太ってしまったときの量に戻すと確実にリバウンドします。目標体重に到達したら、まずは「目標体重 × 避妊去勢係数（1.6または1.4）」の維持カロリーを参考に少しずつ増やし、毎週体重を測りながら増えも減りもしない自分の子専用の維持量を見つけてください。',
       },
     ],
+    sources: [
+      {
+        title: '2014 AAHA Weight Management Guidelines for Dogs and Cats（PDF）',
+        url: 'https://www.aaha.org/wp-content/uploads/globalassets/02-guidelines/weight-management/2014-AAHA-Weight-Management-Guidelines-for-Dogs-and-Cats',
+      },
+      {
+        title: 'Ohio State University VMC Basic Calorie Calculator',
+        url: 'https://vet.osu.edu/vmc/companion/our-services/nutrition-support-service/basic-calorie-calculator',
+      },
+      {
+        title: 'WSAVA Global Nutrition Guidelines',
+        url: 'https://wsava.org/global-guidelines/global-nutrition-guidelines/',
+      },
+    ],
     relatedCta: {
       label: '愛犬の減量カロリーと目標期間を計算する',
       to: '/',
@@ -181,12 +195,12 @@ export const COLUMNS: ColumnArticle[] = [
     updatedAt: '2026-12-13',
     readMinutes: 6,
     summary:
-      '犬と同じ感覚で猫のダイエットを行うのは禁物です。猫特有の致死性疾患である「肝リピドーシス（脂肪肝）」を防ぐための週0.5〜1%ルール、安全カロリー下限（0.7×RER）、好き嫌いの強い猫でのフード切り替え対策を解説します。',
+      '犬と同じ感覚で猫のダイエットを行うのは禁物です。猫特有の致死性疾患である「肝リピドーシス（脂肪肝）」を防ぐため、当サイトが推奨する週0.5〜1%の緩やかな減量ペース（AAHA 2014原典は週0.5〜2%）、安全カロリー下限（0.7×RER）、好き嫌いの強い猫でのフード切り替え対策を解説します。',
     lead:
       '完全室内飼いの猫ちゃんでは運動量が少なくなりやすく、気づけばお腹のルーズスキンを超えてぷっくり体型になっているケースが少なくありません。しかし、猫のダイエットには犬とはまったく違う絶対ルールがあります。それは「絶対に急激な減量や絶食をさせてはいけない」という点です。',
     keyTakeaways: [
       '猫が急激なカロリー不足や2〜3日の絶食状態に陥ると、肝臓に脂肪が急速に蓄積する「肝リピドーシス（脂肪肝）」を発症する危険がある。',
-      'AAHA 2014 ガイドラインにおける猫の安全な減量ペースは「現在体重の週0.5〜1%」（4.5kgの猫なら週22〜45g減）。',
+      'AAHA 2014 ガイドライン（原典）は猫の減量速度を「週0.5〜2%」としているが、当サイトでは肝リピドーシス予防の安全マージンを重視し「週0.5〜1%」を推奨目安に設定している（4.5kgの猫なら週22〜45g減）。',
       '猫の減量カロリー標準目安は「目標体重のRER × 0.8」、安全下限は「目標体重のRER × 0.7」で、それ以下には落とさない。',
       '新しいダイエットフードを食べずに丸1日以上抜くくらいなら、まず従来のフードの計量微調整やウェットフード併用を優先する。',
     ],
@@ -207,7 +221,7 @@ export const COLUMNS: ColumnArticle[] = [
         heading: '2. 犬と猫でこんなに違う減量スピードと必要カロリー',
         paragraphs: [
           '犬は避妊・去勢済み成犬の維持係数が RER × 1.6、減量ペースが週1〜2%であるのに対し、猫はもともと省エネな体質のため、避妊・去勢済み成猫の維持係数が RER × 1.2 と低めに設定されています。',
-          '減量時の目標ペースも犬の半分となる「週0.5〜1%」が基本です。現在体重5.0kgの猫であれば、1週間に減らしてよいのは25〜50g（1ヶ月で100〜200g）まで。5.0kgから4.3kg（−700g）へ落とす場合は、半年（14〜28週間）ほどかけてじっくり取り組むのが王道です。',
+          '当サイトでは猫の肝リピドーシス予防のため、減量ペースを犬より緩やかな「週0.5〜1%」に設定しています（AAHA 2014原典は週0.5〜2%）。現在体重5.0kgの猫であれば、1週間に減らしてよいのは25〜50g（1ヶ月で100〜200g）まで。5.0kgから4.3kg（−700g）へ落とす場合は、半年（14〜28週間）ほどかけてじっくり取り組むのが王道です。',
           'しっぽごはん計算機の猫モード（/cat/）では、通常減量を「目標体重のRER × 0.8」、目標期間を指定したカスタム計算でも「目標体重のRER × 0.7」を下限ガードとして設定し、極端なカロリー削減を防ぐ設計になっています。',
         ],
         table: {
@@ -248,6 +262,20 @@ export const COLUMNS: ColumnArticle[] = [
         a: '避妊・去勢手術後は基礎代謝が落ちる一方で食欲が増しやすいため、子猫期や未避妊期と同じ感覚で与え続けると数ヶ月で一気に肥満へ進みます。手術から数週間〜1ヶ月をめどに、維持係数1.2（避妊・去勢済み成猫）を基準に食事量を再設定するのがおすすめです。',
       },
     ],
+    sources: [
+      {
+        title: 'Cornell Feline Health Center: Hepatic Lipidosis',
+        url: 'https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/hepatic-lipidosis',
+      },
+      {
+        title: '2014 AAHA Weight Management Guidelines for Dogs and Cats（PDF）',
+        url: 'https://www.aaha.org/wp-content/uploads/globalassets/02-guidelines/weight-management/2014-AAHA-Weight-Management-Guidelines-for-Dogs-and-Cats',
+      },
+      {
+        title: 'Ohio State University VMC Basic Calorie Calculator',
+        url: 'https://vet.osu.edu/vmc/companion/our-services/nutrition-support-service/basic-calorie-calculator',
+      },
+    ],
     relatedCta: {
       label: '猫専用ページで安全なダイエット量を計算する',
       to: '/cat/',
@@ -265,7 +293,7 @@ export const COLUMNS: ColumnArticle[] = [
     diagramId: 'treat-10pct-bar',
     ownerNote: {
       title: '「個数ステッパー」はこのサイトで一番ほしかった機能',
-      body: '実際にビスケと暮らしていて、「今日おやつをたくさんあげたいから、夜のごはんを何g減らせばいい？」と毎回計算するのが手間でした。その経験から、1日の個数をポチポチ増減させるだけで主食g数を逆算する機能を計算機に追加しました。',
+      body: 'ビスケ（4歳・去勢済・体重2.7〜3.0kg・普段は主食1日3回合計45g）と暮らしていて、「今日おやつをたくさんあげたいから、夜のごはんを何g減らせばいい？」と毎回計算するのが手間でした。その経験から、1日の個数をポチポチ増減させるだけで主食g数を逆算する機能を計算機に追加しました。',
     },
     shortTitle: 'おやつ10%ルールと主食調整',
     category: '犬・猫共通',
@@ -347,6 +375,20 @@ export const COLUMNS: ColumnArticle[] = [
         a: '歯磨きガムも商品によって1本10kcal程度の低カロリータイプから1本50kcal近い高カロリータイプまで幅があります。10%枠に収まる範囲であれば毎日与えても太りませんが、その分しっかり主食フードから差し引くことが大切です。',
       },
     ],
+    sources: [
+      {
+        title: 'WSAVA Global Nutrition Guidelines',
+        url: 'https://wsava.org/global-guidelines/global-nutrition-guidelines/',
+      },
+      {
+        title: 'Ohio State University VMC Basic Calorie Calculator',
+        url: 'https://vet.osu.edu/vmc/companion/our-services/nutrition-support-service/basic-calorie-calculator',
+      },
+      {
+        title: '飼い主のためのペットフード・ガイドライン（環境省）',
+        url: 'https://www.env.go.jp/nature/dobutsu/aigo/2_data/pamph/petfood_guide_1808.html',
+      },
+    ],
     relatedCta: {
       label: 'おやつの個数・kcalから主食フード量を自動調整する',
       to: '/',
@@ -403,7 +445,7 @@ export const COLUMNS: ColumnArticle[] = [
       {
         heading: '3. コスパ（月額食費）と保存・衛生面のバランス',
         paragraphs: [
-          'すべてをドライフードにする場合、体重4〜5kgの小型犬・猫なら市販プレミアムフードでも月額2,000〜5,500円程度に収まります。一方、1袋120〜200円のパウチを毎日1袋併用すると月額で+3,600〜6,000円が上乗せされ、100%フレッシュフードに切り替えると小型犬でも月10,000〜18,000円前後になるケースが一般的です。',
+          'すべてをドライフードにする場合、体重4〜5kgの小型犬・猫なら価格帯によって月額約2,000〜11,000円前後（エコノミー〜プレミアム）が目安です。一方、1袋120〜200円のパウチを毎日1袋併用すると月額で+3,600〜6,000円が上乗せされ、100%フレッシュフードに切り替えると小型犬でも月10,000〜18,000円前後になるケースが一般的です。',
           'コストと健康面のベストバランスを取りたい場合は、「朝はドライのみ、夜だけドライ＋パウチ半分（または1袋）」「週2〜3回だけウェットをトッピングする」といったハイブリッド運用も人気です。開封後のウェットやフレッシュフードは傷みやすいため、食べ残しは20〜30分以内に片付け、余った分はラップや密閉容器に入れて冷蔵庫で2日以内に使い切ってください。',
         ],
       },
@@ -420,6 +462,20 @@ export const COLUMNS: ColumnArticle[] = [
       {
         q: '缶詰のカロリー表記が100gあたりではなく「1缶あたり」のときはどう計算しますか？',
         a: '1缶（または1パウチ）あたりのkcalが表示されている場合は、「1日〇kcal − 1缶分のkcal ＝ 残りのドライkcal」と直接引き算できます。計算機に入力する際は「1缶kcal ÷ 内容量g × 100」で100g換算してから入力するとそのまま計算できます。',
+      },
+    ],
+    sources: [
+      {
+        title: '飼い主のためのペットフード・ガイドライン（環境省）',
+        url: 'https://www.env.go.jp/nature/dobutsu/aigo/2_data/pamph/petfood_guide_1808.html',
+      },
+      {
+        title: 'WSAVA Global Nutrition Guidelines',
+        url: 'https://wsava.org/global-guidelines/global-nutrition-guidelines/',
+      },
+      {
+        title: '公正競争規約に基づく必要表示事項及び表示制限について（ペットフード公正取引協議会）',
+        url: 'https://pffta.org/basic/08.html',
       },
     ],
     relatedCta: {
@@ -439,7 +495,7 @@ export const COLUMNS: ColumnArticle[] = [
     diagramId: 'bcs-rib-check',
     ownerNote: {
       title: '長毛犬は「上から見る」より「手でそっと触れる」',
-      body: 'ビスケも飾り毛がふわっとしているので、ぱっと見のシルエットだけでは痩せたか太ったか判断しにくいタイプです。普段のなでなでタイムに胸の横へ指を添えて肋骨の感触をチェックするようにしています。',
+      body: '体重2.7〜3.0kgを行ったり来たりするビスケ（4歳・去勢済）も飾り毛がふわっとしているので、ぱっと見のシルエットだけでは痩せたか太ったか判断しにくいタイプです。普段のなでなでタイムに胸の横へ指を添えて肋骨の感触をチェックするようにしています。',
     },
     shortTitle: 'BCSで理想体重を見極める',
     category: '犬・猫共通',
@@ -505,6 +561,16 @@ export const COLUMNS: ColumnArticle[] = [
         a: '従来日本でも使われてきた「BCS 1〜5段階」に対し、現在はWSAVAやAAHAが国際標準としてより細かく変化を捉えられる「BCS 1〜9段階」を推奨しているためです。5段階の「3」が9段階の「4〜5（理想）」に対応します。',
       },
     ],
+    sources: [
+      {
+        title: 'WSAVA Global Nutrition Guidelines（Body Condition Score）',
+        url: 'https://wsava.org/global-guidelines/global-nutrition-guidelines/',
+      },
+      {
+        title: '2014 AAHA Weight Management Guidelines for Dogs and Cats（PDF）',
+        url: 'https://www.aaha.org/wp-content/uploads/globalassets/02-guidelines/weight-management/2014-AAHA-Weight-Management-Guidelines-for-Dogs-and-Cats',
+      },
+    ],
     relatedCta: {
       label: '見つけた目標体重で1日のごはん量を計算する',
       to: '/',
@@ -528,7 +594,7 @@ export const COLUMNS: ColumnArticle[] = [
     summary:
       '避妊・去勢手術の直後から食欲が増し基礎代謝が落ちるメカニズムを解説。未手術期と同じフード量をあげ続けた場合に起きるエネルギー余剰の計算と、手術1〜2ヶ月後の理想的な食事シフト方法を紹介します。',
     lead:
-      '「避妊・去勢手術をしてから急に食欲が増えた」「量は変えていないはずなのに、半年で体重が2割も増えてしまった」という相談は、犬・猫の飼い主さんから最も多く寄せられる悩みのひとつです。実は避妊・去勢を境に、ペットの体内で必要カロリーが大きく切り替わるため、手術前と同じ量をあげ続けるだけで確実にカロリーオーバーになってしまいます。',
+      '「避妊・去勢手術をしてから急に食欲が増えた」「量は変えていないはずなのに、半年で体重が2割も増えてしまった」という変化は、避妊・去勢後の犬や猫でとてもよく見られます。実は避妊・去勢を境に、ペットの体内で必要カロリーが大きく切り替わるため、手術前と同じ量をあげ続けるだけで確実にカロリーオーバーになってしまいます。',
     keyTakeaways: [
       '避妊・去勢手術後は性ホルモンの減少により基礎代謝（エネルギー消費）が約15〜25%低下する一方、食欲中枢のブレーキが外れて食べたがる子が増える。',
       '維持係数（RERに掛ける係数）は、犬で 1.8 → 1.6、猫で 1.4 → 1.2 へ下がるため、約11〜14%の給与量見直しが必要になる。',
@@ -584,6 +650,16 @@ export const COLUMNS: ColumnArticle[] = [
       {
         q: '手術して太ったら、関節や寿命に影響はありますか？',
         a: 'はい。肥満状態が続くと膝蓋骨脱臼・椎間板ヘルニア・関節炎・糖尿病・猫の下部尿路疾患などのリスクが高まります。特に手術直後の半年間の食事管理で適正体重をキープしておくことが、その後の健康寿命に大きく影響します。',
+      },
+    ],
+    sources: [
+      {
+        title: 'Ohio State University VMC Basic Calorie Calculator',
+        url: 'https://vet.osu.edu/vmc/companion/our-services/nutrition-support-service/basic-calorie-calculator',
+      },
+      {
+        title: '2014 AAHA Weight Management Guidelines for Dogs and Cats（PDF）',
+        url: 'https://www.aaha.org/wp-content/uploads/globalassets/02-guidelines/weight-management/2014-AAHA-Weight-Management-Guidelines-for-Dogs-and-Cats',
       },
     ],
     relatedCta: {
@@ -667,6 +743,16 @@ export const COLUMNS: ColumnArticle[] = [
         a: '療法食でもエネルギー計算の基本式（RER × 状態係数）自体は同じですが、100gあたりのkcalが310kcalから430kcal以上まで商品により大きく異なります。しっぽごはん計算機の「その他・手入力」欄に療法食パッケージ記載のkcal/100gを入力してご使用ください。',
       },
     ],
+    sources: [
+      {
+        title: 'WSAVA Global Nutrition Guidelines（Muscle Condition Score）',
+        url: 'https://wsava.org/global-guidelines/global-nutrition-guidelines/',
+      },
+      {
+        title: 'Ohio State University VMC Basic Calorie Calculator',
+        url: 'https://vet.osu.edu/vmc/companion/our-services/nutrition-support-service/basic-calorie-calculator',
+      },
+    ],
     relatedCta: {
       label: 'シニア期の係数で1日・1回あたりのフード量を計算する',
       to: '/',
@@ -679,29 +765,29 @@ export const COLUMNS: ColumnArticle[] = [
     heroImage: {
       src: '/images/bisuke/bisuke-scale.jpg',
       alt: '高台付きフードボウルをデジタルキッチンスケールに乗せて21.6gを計量している様子',
-      caption: '高台付きの器ごとキッチンスケールに乗せて「0表示（風袋引き）」してから注ぐと、0.1g〜1g単位で正確に測れます。',
+      caption: 'ビスケ（4歳・去勢済・2.7〜3.0kg）の実計量。1日3回合計45gを目安に、感覚でカップですくってボウルへ注ぎ、スケール上で確かめています（撮影時は21.6g）。',
       fit: 'contain',
     },
     diagramId: 'cup-vs-scale-error',
     ownerNote: {
-      title: '高台ボウルごと「風袋引き0g」で毎食3秒計量',
-      body: 'ビスケのフードボウルをそのままデジタルキッチンスケールに乗せて0gリセットしてからフードを注ぐようにしたら、計量カップより圧倒的に正確で、しかもカップを洗う手間もなくなりました。',
+      title: 'ビスケ実測：同じ感覚でカップですくうと18g・20g・21.6g・24gにブレる',
+      body: 'ビスケ（ロングコートチワワ・4歳・去勢済・体重2.7〜3.0kg）には、プロマネージ 成犬用 室内犬用（375kcal/100g）を1日3回に分けて合計45g（主食約169kcal/日）あげています。毎日カップですくう感覚を確かめるためにスケールを使うと、同じつもりの1杯でも18g・20g・21.6g・24gとブレます。もし毎回24gを3回（72g＝270kcal）あげ続ければ、普段の45gより1日+101kcalも過剰になる計算です。',
     },
     shortTitle: 'パッケージ表と計算機の違い',
     category: '犬・猫共通',
     targetSpecies: 'both',
     publishedAt: '2026-12-13',
-    updatedAt: '2026-12-13',
-    readMinutes: 5,
+    updatedAt: '2026-12-31',
+    readMinutes: 6,
     summary:
-      'ドッグフード・キャットフードのパッケージ裏面の給与量表と、しっぽごはん計算機の計算結果（g）に差が出る4つの理由を解説。計量カップ計量で20〜40%誤差が生じる原因と、1gスケールへの切り替えメリットを紹介します。',
+      'ドッグフード・キャットフードのパッケージ裏面の給与量表と、しっぽごはん計算機の計算結果（g）に差が出る4つの理由を解説。ゲルフ大学の計量誤差研究や、ビスケでのカップ実測（18g/20g/21.6g/24g）をもとにスケール確認の重要性を紹介します。',
     lead:
       'フードのkcalを入力して計算してみたとき、「袋の裏に書いてある体重別のグラム数と少し違う気がする」と感じたことはありませんか？実はパッケージの給与量表と、獣医栄養学の計算式（RER × 係数）とでは、前提としている犬・猫の状態や安全マージンが異なるため、数値にズレが出るのが自然な仕組みです。',
     keyTakeaways: [
       'パッケージ裏面の給与量表は「メーカーが想定した標準係数（多くは未避妊・やや活発寄り〜中庸）」で作られており、個別条件まで細かく反映していない場合がある。',
       '袋の表が「現在体重」基準なのに対し、ダイエット時は「目標体重のRER」基準で計算するため、太り気味の子ほど差が大きく出る。',
-      '計量カップ（容積）はフードの粒サイズ・空気の隙間・すくい方によって実測グラム数が15〜40%ブレるため、体重管理失敗の隠れた原因になりやすい。',
-      '最初の基準は計算機で出し、その後は2〜4週間ごとの「実際の体重変化とBCS」を見て1日±5%ずつ微調整するのがプロの管理法。',
+      '計量カップ（容積）はフードの粒サイズ・空気の隙間・すくい方で大きな誤差が出やすく、体重管理失敗の隠れた原因になりやすい（ゲルフ大学研究：Coe et al., 2019）。',
+      '最初の基準は計算機で出し、その後は2〜4週間ごとの「実際の体重変化とBCS」を見て1日±5%ずつ微調整するのが確実。',
     ],
     sections: [
       {
@@ -721,17 +807,17 @@ export const COLUMNS: ColumnArticle[] = [
         },
       },
       {
-        heading: '2. 計量カップはなぜ20〜40%も誤差が出るのか',
+        heading: '2. 計量カップはなぜ大きくブレるのか（研究データと実測）',
         paragraphs: [
-          '研究機関の調査でも報告されている通り、プラスチック製の「計量カップ（cc / mL）」でフードを測ると、同じ人が同じカップですくっても毎回±10〜20%以上の誤差が生じます。大粒と小粒を混ぜたとき、袋の底の細かい粒をすくったとき、軽く山盛りにしたときでは、簡単に1回あたり10g近く違ってしまいます。',
-          '体重3〜4kgの小型犬や猫にとって「毎食10g（1日20g＝約72kcal）多くなる」ことは、人間の食事に置き換えると毎日おにぎり2〜3個分を無自覚に余分に食べているのと同じインパクトになります。「袋の目安通り計量カップ1杯しかあげていないのに太る」原因の大半はここにあります。',
+          'カナダ・ゲルフ大学の研究（Coe et al., Veterinary Record, 2019）でも、計量カップや目分量によるドライフード計量では、本来の適正量に対して −48%〜+152% もの大きな誤差が生じ得ることが報告されています。大粒と小粒の違い、袋の底の細かい粒をすくったとき、軽く山盛りにしたときで、同じカップでも実重量は簡単に変わります。',
+          '当サイトの看板犬ビスケ（4歳・去勢済・体重2.7〜3.0kg）でも、透明カップで感覚を掴みながらデジタルスケール上のボウルへ注いで確認すると、同じ感覚のつもりでも 18g・20g・21.6g・24g と数g単位でブレます。体重3kg前後の超小型犬にとって「毎食+5〜9g（1日+15〜27g＝約56〜101kcal）増える」のは大きな過食です。「カップ通りしかあげていないのに太る」原因はここにあります。',
         ],
       },
       {
         heading: '3. キッチンスケール×体重ログで「わが子専用ライン」を見つける',
         paragraphs: [
-          '1,000〜1,500円程度で手に入る0.1gまたは1g単位のデジタルキッチンスケールをフード置き場の横に1台常備し、毎回ボウルを乗せて0gリセット（風袋引き）してから注ぐだけで、毎日の誤差はゼロになります。',
-          'もうひとつ覚えておきたいのは、RER × 係数の計算式もあくまで「統計的な平均値（スタートライン）」だという点です。同じ犬種・同じ体重でも、基礎代謝が1割ほど高めの子も低めの子もいます。まずは計算結果の量で2週間続け、体重が少し増えるなら−5%、減りすぎるなら＋5%と調整していけば、あなたの子に完璧に合った生涯使える基準量が手に入ります。',
+          '1,000〜1,500円程度で手に入る0.1gまたは1g単位のデジタルキッチンスケールをフード置き場の横に1台常備し、毎回ボウルを乗せて0gリセット（風袋引き）してからカップ等で注いで確認するだけで、毎回のブレを1g単位以内に抑えられます。',
+          'もうひとつ覚えておきたいのは、RER × 係数の計算式もあくまで「統計的な平均値（スタートライン）」だという点です。同じ犬種・同じ体重でも、基礎代謝や普段の活動量には個体差があります。ビスケ（体重2.85kg前後・避妊去勢済）も、標準係数1.6×RERの維持目安は約246kcal（活動控えめ0.9倍で約221kcal）ですが、おやつ分の余白を残して主食を1日3回・合計45g（約169kcal）で運用することで2.7〜3.0kgを維持しています。まずは計算結果で2週間続け、体重変化に合わせて±5%ずつ微調整するのが一番確実です。',
         ],
       },
     ],
@@ -747,6 +833,20 @@ export const COLUMNS: ColumnArticle[] = [
       {
         q: 'フードを切り替えたら見た目のカサが急に減ったのですが計算間違いですか？',
         a: '100gあたりのkcalや粒の密度（重さあたりの大きさ）が違うフードに変えると、同じカロリーでも見た目のボリュームが大きく変わります。特に穀物不使用で肉原料が多い高カロリーフード（390〜420kcal/100g）は粒が重くギュッとしているため少なく見えますが、グラムで正しく測れていれば栄養量は満たされています。',
+      },
+    ],
+    sources: [
+      {
+        title: 'Coe JB et al. (2019) Dog owner\'s accuracy measuring different volumes of dry dog food using three different measuring devices（Veterinary Record / PubMed）',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/31186289/',
+      },
+      {
+        title: 'プロマネージ 成犬用 室内犬用 公式製品情報',
+        url: 'https://promanage-pet.jp/core-products/house.html',
+      },
+      {
+        title: 'Ohio State University VMC Basic Calorie Calculator',
+        url: 'https://vet.osu.edu/vmc/companion/our-services/nutrition-support-service/basic-calorie-calculator',
       },
     ],
     relatedCta: {
@@ -974,6 +1074,16 @@ export const COLUMNS: ColumnArticle[] = [
         a: '急な切り替えは軟便・下痢を起こしやすいため、7〜10日ほどかけて「旧フード75%＋新フード25% → 50%＋50% → 25%＋75% → 100%」と段階的に混ぜて切り替えてください。',
       },
     ],
+    sources: [
+      {
+        title: 'Ohio State University VMC Basic Calorie Calculator',
+        url: 'https://vet.osu.edu/vmc/companion/our-services/nutrition-support-service/basic-calorie-calculator',
+      },
+      {
+        title: '飼い主のためのペットフード・ガイドライン（環境省）',
+        url: 'https://www.env.go.jp/nature/dobutsu/aigo/2_data/pamph/petfood_guide_1808.html',
+      },
+    ],
     relatedCta: {
       label: '子犬・子猫モードで1日・1回あたりのフード量を計算する',
       to: '/',
@@ -1072,6 +1182,16 @@ export const COLUMNS: ColumnArticle[] = [
         a: '朝一番のおしっこはやや濃いめになりやすいですが、1日を通して常に濃いオレンジ〜茶褐色に近い場合やツンと強い臭いがする場合は、水分摂取不足または血尿・肝胆道系トラブルの可能性があります。飲水量と排尿回数を記録し、続く場合は尿を持参して動物病院で尿検査を受けてください。',
       },
     ],
+    sources: [
+      {
+        title: 'Cornell Feline Health Center: Hydration',
+        url: 'https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/hydration',
+      },
+      {
+        title: 'WSAVA Global Nutrition Guidelines',
+        url: 'https://wsava.org/global-guidelines/global-nutrition-guidelines/',
+      },
+    ],
     relatedCta: {
       label: 'ウェット併用で水分補給とカロリーのバランスを計算する',
       to: '/cat/',
@@ -1166,6 +1286,16 @@ export const COLUMNS: ColumnArticle[] = [
         a: 'はい、とてもよくあるケースです。パッケージ裏面の給与量表どおり（未避妊・標準寄り）に盛っていて、実際の必要量より2〜3割多く出しているために満腹で残しているだけの場合もあります。一度、しっぽごはん計算機で年齢・避妊去勢・おやつ込みの適正量と照らし合わせてみてください。',
       },
     ],
+    sources: [
+      {
+        title: 'Cornell Feline Health Center: Hepatic Lipidosis',
+        url: 'https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/hepatic-lipidosis',
+      },
+      {
+        title: '飼い主のためのペットフード・ガイドライン（環境省）',
+        url: 'https://www.env.go.jp/nature/dobutsu/aigo/2_data/pamph/petfood_guide_1808.html',
+      },
+    ],
     relatedCta: {
       label: 'そもそも今のフード量が多すぎないか計算機で確認する',
       to: '/',
@@ -1188,7 +1318,7 @@ export const COLUMNS: ColumnArticle[] = [
     keyTakeaways: [
       '食費比較の正しい基準は「袋の価格」ではなく「（袋価格 ÷ 内容量g）× 1日の適正給与量g × 30日」の月額コスト。',
       '高カロリー・高栄養密度のフード（例：390kcal/100g）は1日の給与量が少なく済むため、1kg単価が高くても月額差が縮まることがある。',
-      '超小型犬・猫は月1,200〜4,500円前後、大型犬は月6,000〜22,000円以上まで体格と価格帯で大きく幅が出る。',
+      '超小型犬・猫は月約2,000〜7,500円前後、大型犬は月約11,300〜39,700円前後まで体格と価格帯で大きく幅が出る。',
       '節約で「酸化しやすい大袋」を小型犬に買うと食いつき悪化や廃棄につながるため、消費日数（3〜4週間で食べきれる量）とのバランスが重要。',
     ],
     sections: [
@@ -1241,6 +1371,16 @@ export const COLUMNS: ColumnArticle[] = [
       {
         q: '冷蔵庫で保存すれば大袋でも安く買えますか？',
         a: '未開封の大袋を冷暗所で保管するのは問題ありませんが、開封後に大袋ごと冷蔵庫へ入れて毎回出し入れすると、温度差による結露で粒が湿気・カビやすくなります。大袋を使う場合は開封直後に1〜2週間分ずつ遮光・密閉できる容器や真空袋へ小分けし、常温冷暗所で回す方が安全です。',
+      },
+    ],
+    sources: [
+      {
+        title: 'Ohio State University VMC Basic Calorie Calculator',
+        url: 'https://vet.osu.edu/vmc/companion/our-services/nutrition-support-service/basic-calorie-calculator',
+      },
+      {
+        title: '飼い主のためのペットフード・ガイドライン（環境省）',
+        url: 'https://www.env.go.jp/nature/dobutsu/aigo/2_data/pamph/petfood_guide_1808.html',
       },
     ],
     relatedCta: {
@@ -1317,6 +1457,16 @@ export const COLUMNS: ColumnArticle[] = [
       {
         q: '同じフードを使っている犬が2頭いますが、食事量は同じにしていいですか？',
         a: '犬種・体重・年齢・避妊去勢・活動量が違えば必要カロリーも異なります。たとえば同じ体重でもシニア犬（1.4×RER）と未避妊の若い成犬（1.8×RER）では約3割近く差が出るため、必ず1頭ずつ計算して量を変えてあげてください。',
+      },
+    ],
+    sources: [
+      {
+        title: '飼い主のためのペットフード・ガイドライン（環境省）',
+        url: 'https://www.env.go.jp/nature/dobutsu/aigo/2_data/pamph/petfood_guide_1808.html',
+      },
+      {
+        title: 'WSAVA Global Nutrition Guidelines',
+        url: 'https://wsava.org/global-guidelines/global-nutrition-guidelines/',
       },
     ],
     relatedCta: {
@@ -1402,6 +1552,20 @@ export const COLUMNS: ColumnArticle[] = [
       {
         q: 'お腹がゆるいとき、整腸剤やヨーグルトを混ぜてもいいですか？',
         a: '乳製品（ヨーグルト）は乳糖不耐症や乳アレルゲンによってかえって下痢を悪化させる犬・猫がいるため、自己判断でのトッピングは控えてください。下痢や嘔吐が続く場合は早めに受診し、ペット用の整腸剤や消化器サポート食の処方を受けるのが安全です。',
+      },
+    ],
+    sources: [
+      {
+        title: 'WSAVA Global Nutrition Guidelines',
+        url: 'https://wsava.org/global-guidelines/global-nutrition-guidelines/',
+      },
+      {
+        title: '飼い主のためのペットフード・ガイドライン（環境省）',
+        url: 'https://www.env.go.jp/nature/dobutsu/aigo/2_data/pamph/petfood_guide_1808.html',
+      },
+      {
+        title: 'ペットフード公正取引協議会（原材料の表示）',
+        url: 'https://pffta.org/basic/08.html',
       },
     ],
     relatedCta: {

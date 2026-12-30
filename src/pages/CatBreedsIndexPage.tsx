@@ -127,6 +127,11 @@ export const CatBreedsIndexPage: React.FC = () => {
                   <p className="mt-1 text-xs text-ink-mute">
                     成猫体重目安：{rangeLabel}
                   </p>
+                  {breed.guideSummary && (
+                    <p className="mt-2 text-[11.5px] leading-relaxed text-ink-soft">
+                      {breed.guideSummary}
+                    </p>
+                  )}
                 </div>
 
                 {ref && (

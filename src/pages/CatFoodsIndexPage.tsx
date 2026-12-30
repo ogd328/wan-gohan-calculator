@@ -101,7 +101,10 @@ export const CatFoodsIndexPage: React.FC = () => {
           モグニャン・カナガン・ジャガー・グランツ・犬猫生活・ロイヤルカナン・ピュリナ ワン・ヒルズ・ニュートロなど人気{CAT_FOODS.length}商品の代謝エネルギー（kcal/100g）と体重4kg成猫時の1日給与量目安を比較できます。
         </p>
         <p className="mt-2 text-[11px] text-ink-mute">
-          ※比較・掲載順はメーカー公式情報をもとに中立的に並べています。各商品のショップリンクには広告（PR）を含みます。
+          ※比較・掲載順はメーカー公式情報をもとに中立的に並べています。
+          {SITE_CONFIG.affiliate.enabled
+            ? '各商品のショップリンクには広告（PR）を含みます。'
+            : ''}
         </p>
       </header>
 

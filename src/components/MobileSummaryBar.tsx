@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowDown } from 'lucide-react';
-import { fmtInt } from '../lib/calc';
+import { fmt, fmtInt } from '../lib/calc';
 import type { CalcResult } from '../types/dog';
 
 interface MobileSummaryBarProps {
@@ -37,7 +37,7 @@ export const MobileSummaryBar: React.FC<MobileSummaryBarProps> = ({
         <span className="block truncate font-numeral tabular-nums text-[10.5px] font-semibold text-mint">
           {calc.perMeal === null
             ? ''
-            : `1回 ${fmtInt(calc.perMeal)}g × ${calc.mealsPerDay}`}
+            : `1回 ${fmt(calc.perMeal, 1)}g × ${calc.mealsPerDay}`}
         </span>
       </div>
 

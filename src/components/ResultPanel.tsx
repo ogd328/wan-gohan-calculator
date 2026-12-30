@@ -161,7 +161,7 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
     detailLines.push(
       `主食フード：${fmt(calc.foodKcal, 1)} kcal/100g → 1日 ${fmtInt(
         calc.foodGrams
-      )} g（1日${calc.mealsPerDay}回 · 1回約${fmtInt(calc.perMeal ?? 0)} g）`
+      )} g（1日${calc.mealsPerDay}回 · 1回約${fmt(calc.perMeal ?? 0, 1)} g）`
     );
   }
   activeTreats.forEach(({ r, name }) => {
@@ -312,7 +312,7 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
             </span>
             <div className="mt-1.5 flex items-baseline gap-1">
               <strong className="font-numeral tabular-nums text-3xl font-extrabold leading-none text-mint">
-                {calc.perMeal === null ? '—' : fmtInt(calc.perMeal)}
+                {calc.perMeal === null ? '—' : fmt(calc.perMeal, 1)}
               </strong>
               <span className="text-xs font-bold text-ink-soft">g/回</span>
             </div>
@@ -390,8 +390,9 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
             <dd className="font-numeral tabular-nums text-right font-bold text-ink">
               {calc.foodGramsNoTreat === null
                 ? '—'
-                : `${fmtInt(calc.foodGramsNoTreat)}g/日 (1回${fmtInt(
-                    calc.perMealNoTreat ?? 0
+                : `${fmtInt(calc.foodGramsNoTreat)}g/日 (1回${fmt(
+                    calc.perMealNoTreat ?? 0,
+                    1
                   )}g)`}
             </dd>
           </div>
@@ -481,9 +482,11 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
               </div>
               <p className="mt-2.5 text-[11px] leading-relaxed text-ink-mute">
                 維持カロリーから1日約{fmtInt(calc.plan.custom.dailyDeficit)}
-                kcal差し引いて算出（脂肪1kg≒7,700kcal換算）。安全目安は
-                {isCat ? '週0.5〜1%' : '週1〜2%'}（約
-                {formatWeeks(calc.plan.weeksFast, calc.plan.weeksSlow)}）です。
+                kcal差し引いて算出（脂肪1kg≒7,700kcal換算）。
+                {isCat
+                  ? '当サイトの推奨目安は週0.5〜1%'
+                  : '安全目安は週1〜2%'}
+                （約{formatWeeks(calc.plan.weeksFast, calc.plan.weeksSlow)}）です。
               </p>
             </>
           ) : (
@@ -520,11 +523,12 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
                 </div>
               </div>
               <p className="mt-2.5 text-[11px] leading-relaxed text-ink-mute">
-                体重の{isCat ? '0.5〜1%' : '1〜2%'}／週の安全ペース（AAHA 2014 Weight Management
-                Guidelines）。
+                {isCat
+                  ? '猫は肝リピドーシス予防のため週0.5〜1%の緩やかなペースを推奨目安としています（AAHA 2014原典は週0.5〜2%）。'
+                  : '体重の1〜2%／週の安全ペース（AAHA 2014 Weight Management Guidelines）。'}
                 {calc.status === 'loss'
                   ? isCat
-                    ? '猫の減量時は目標体重のRER×0.8を基準にゆるやかに設定しています。'
+                    ? '減量時は目標体重のRER×0.8を基準に設定しています。'
                     : '減量時は目標体重の安静時カロリー（RER）を基準にしています。'
                   : '増量時は目標体重の維持カロリーの15%増を基準にしています。'}
               </p>

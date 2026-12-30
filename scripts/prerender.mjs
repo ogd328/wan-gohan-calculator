@@ -83,7 +83,17 @@ async function main() {
   // sitemap.xml & robots.txt
   const configuredSiteUrl = (process.env.VITE_SITE_URL || '').trim().replace(/\/+$/, '');
   const siteUrlForSitemap = configuredSiteUrl || 'https://shippogohan.com';
-  const today = new Date().toISOString().slice(0, 10);
+  const defaultLastmod = '2026-12-31';
+  const aiCatalog = getAiSeoCatalog();
+  const columnLastmodMap = new Map();
+  let latestColumnDate = defaultLastmod;
+  for (const col of aiCatalog.columns || []) {
+    if (col.updatedAt) {
+      columnLastmodMap.set(`/columns/${col.slug}/`, col.updatedAt);
+      if (col.updatedAt > latestColumnDate) latestColumnDate = col.updatedAt;
+    }
+  }
+  const today = defaultLastmod;
 
   const indexableRoutes = routes.filter((r) => !getPageMeta(r).noindex);
   const indexRoutes = new Set([
@@ -107,9 +117,13 @@ async function main() {
               : '0.3';
       const changefreq =
         route === '/' || route === '/cat/' || route === '/columns/' ? 'weekly' : 'monthly';
+      const lastmod =
+        route === '/columns/'
+          ? latestColumnDate
+          : columnLastmodMap.get(route) || defaultLastmod;
       return `  <url>
     <loc>${escapeXml(siteUrlForSitemap + route)}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${lastmod}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;
@@ -153,7 +167,6 @@ Sitemap: ${siteUrlForSitemap}/sitemap.xml
 `;
   await fs.writeFile(path.join(distDir, 'robots.txt'), robotsTxt, 'utf-8');
 
-  const aiCatalog = getAiSeoCatalog();
   const baseUrl = (aiCatalog.siteUrl || siteUrlForSitemap).replace(/\/+$/, '');
   const llmsTxt = buildLlmsTxt(aiCatalog, baseUrl, today);
   await fs.writeFile(path.join(distDir, 'llms.txt'), llmsTxt, 'utf-8');
