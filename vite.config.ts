@@ -59,9 +59,24 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: null,
-        globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2}'],
+        globPatterns: ['**/*.{js,css,ico,png,jpg,jpeg,svg,woff,woff2}'],
         globIgnores: ['**/ads.txt', '**/robots.txt', '**/sitemap.xml', '**/404.html', '**/llms.txt', '**/webmcp.js'],
         runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'pages-cache',
+              networkTimeoutSeconds: 3,
+              expiration: {
+                maxEntries: 40,
+                maxAgeSeconds: 60 * 60 * 24 * 7,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'CacheFirst',

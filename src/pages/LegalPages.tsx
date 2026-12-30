@@ -241,7 +241,7 @@ export const AboutPage: React.FC = () => {
               <p className="text-[11px] font-extrabold text-amber-brand">
                 🐾 看板犬ビスケと開発のきっかけ（運営者は獣医師ではない一飼い主です）
               </p>
-              <h2 className="font-display text-base font-extrabold leading-snug text-ink">
+              <h2 className="font-display text-[15px] font-extrabold leading-snug text-ink">
                 ロングコートチワワ<span className="inline-block">「ビスケ」</span><span className="inline-block">（4歳・去勢済）</span>との毎日の計量から<span className="inline-block">生まれました</span>
               </h2>
               <p className="text-xs leading-relaxed sm:text-sm">
