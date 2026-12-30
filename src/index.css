@@ -63,6 +63,10 @@
     word-break: auto-phrase;
   }
 
+  p, li, dd {
+    text-wrap: pretty;
+  }
+
   :focus-visible {
     outline: 3px solid rgba(235, 104, 36, 0.45);
     outline-offset: 2px;

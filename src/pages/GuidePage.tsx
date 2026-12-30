@@ -49,7 +49,7 @@ export const GuidePage: React.FC = () => {
           <h1 className="mt-1.5 font-display text-2xl font-extrabold text-ink sm:text-3xl">
             愛犬・愛猫の1日カロリー計算と正しいごはん量の決め方ガイド
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+          <p className="mt-3 text-sm leading-[1.85] text-ink-soft">
             ドッグフードやキャットフードの袋に書かれている給与量表はあくまで大まかな目安です。避妊・去勢の有無や毎日の運動量、おやつの個数・カロリー、ウェットフードの併用、減量目標に合わせて計算することで、その子にちょうどいい毎日のごはん量（g）が分かります。
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -87,7 +87,7 @@ export const GuidePage: React.FC = () => {
           <h2 className="font-display text-lg font-extrabold text-ink">
             1. 1日に必要なカロリー（RER × 維持係数）の仕組み
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+          <p className="mt-3 text-sm leading-[1.85] text-ink-soft">
             犬の必要カロリーは、まず生きているだけで消費する基礎エネルギーである
             <strong className="font-bold text-ink">安静時エネルギー要求量（RER）</strong>
             を求め、そこにライフステージごとの係数（DER係数）を掛けて計算します。
@@ -161,17 +161,22 @@ export const GuidePage: React.FC = () => {
           <h2 className="font-display text-lg font-extrabold text-ink">
             2. カロリーからフードのグラム数（g）と1回量を出す方法
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+          <p className="mt-3 text-sm leading-[1.85] text-ink-soft">
             1日の適正カロリーが決まったら、使っているドッグフードのパッケージ裏面にある「代謝エネルギー（100gあたり〇〇kcal）」で割ります。
           </p>
           <div className="mt-4 rounded-2xl bg-mint-soft px-4 py-3.5 text-sm font-bold text-mint">
             1日のドライフード量(g) ＝（1日の適正カロリー − おやつ分kcal − ウェット併用分kcal）÷ ドライフード100gあたりkcal × 100
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            計量カップ（容積）はフードの粒サイズや密度によって15〜40%の誤差が出やすいため、デジタルキッチンスケールで
-            <strong className="font-bold text-ink">グラム単位で測る</strong>
-            のが体重管理を成功させる一番の近道です。成犬・成猫は1日2〜3回（子犬・子猫や胃腸が繊細な子は1日3〜4回）に分けて与えましょう。ドライとウェットフードを併用する場合は、ウェットのグラム数ではなく「ウェット1食分のkcal」を差し引いて残りをドライで補います。
-          </p>
+          <div className="mt-4 space-y-3 text-sm leading-[1.85] text-ink-soft">
+            <p>
+              計量カップ（容積）はフードの粒サイズや密度によって15〜40%の誤差が出やすいため、デジタルキッチンスケールで
+              <strong className="font-bold text-ink">グラム単位で測る</strong>
+              のが体重管理を成功させる一番の近道です。成犬・成猫は1日2〜3回（子犬・子猫や胃腸が繊細な子は1日3〜4回）に分けて与えましょう。
+            </p>
+            <p>
+              ドライとウェットフードを併用する場合は、ウェットのグラム数ではなく「ウェット1食分のkcal」を差し引いて残りをドライで補います。
+            </p>
+          </div>
           <figure className="mt-5 overflow-hidden rounded-2xl border border-line bg-[#FAF6F1]">
             <img
               src="/images/bisuke/bisuke-scale.jpg"
@@ -181,8 +186,13 @@ export const GuidePage: React.FC = () => {
               loading="lazy"
               className="max-h-[420px] w-full object-contain"
             />
-            <figcaption className="border-t border-line-subtle bg-surface-soft px-4 py-2.5 text-[11px] font-medium text-ink-mute">
-              実際の計量の様子（ビスケ／ロングコートチワワ・4歳・去勢済・体重2.7〜3.0kg・1日3回合計45g）。感覚で透明カップですくってボウルへ注ぐと18g・20g・21.6g（撮影時）・24gと毎回ブレるため、デジタルスケール上で確かめて微調整しています。
+            <figcaption className="space-y-1 border-t border-line-subtle bg-surface-soft px-4 py-3 text-[11px] font-medium leading-[1.75] text-ink-mute">
+              <p>
+                実際の計量の様子：ビスケ（ロングコートチワワ・4歳・去勢済・体重2.7〜3.0kg・1日3回合計45g）。
+              </p>
+              <p>
+                感覚で透明カップですくってボウルへ注ぐと18g・20g・21.6g（撮影時）・24gと毎回ブレるため、デジタルスケール上で確かめて微調整しています。
+              </p>
             </figcaption>
           </figure>
         </section>
@@ -192,7 +202,7 @@ export const GuidePage: React.FC = () => {
           <h2 className="font-display text-lg font-extrabold text-ink">
             3. おやつ10%ルールと「おやつを多くあげる日」の主食調整
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+          <p className="mt-3 text-sm leading-[1.85] text-ink-soft">
             WSAVA（世界小動物獣医師会）の栄養ガイドラインでは、1日の総摂取カロリーのうち
             <strong className="font-bold text-ink">おやつやトッピングは10%以内</strong>
             に収めることが推奨されています。残りの90%以上を「総合栄養食」である主食から摂ることで、ビタミンやミネラルなどの栄養バランスが崩れるのを防ぎます。
@@ -209,14 +219,14 @@ export const GuidePage: React.FC = () => {
           <h2 className="font-display text-lg font-extrabold text-ink">
             4. 無理のないダイエット（犬 週1〜2%・猫 週0.5〜1%）と肝リピドーシス予防
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+          <p className="mt-3 text-sm leading-[1.85] text-ink-soft">
             AAHA 2014 ガイドライン（原典）では、安全な減量ペースの目安を
             <strong className="font-bold text-ink">犬は現在体重の週1〜2%・猫は週0.5〜2%</strong>
             としています。当サイトでは、猫の急激な減量や2日以上の絶食による「肝リピドーシス（脂肪肝）」への安全マージンを重視し、猫は
             <strong className="font-bold text-ink">週0.5〜1%</strong>
             を推奨目安として採用しています。
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+          <p className="mt-3 text-sm leading-[1.85] text-ink-soft">
             減量中に食事量が少なく見えておねだりしてしまう場合は、グラム数を無理に減らすのではなく、
             <AppLink to="/foods/?diet=1" className="font-bold text-mint underline">
               犬のダイエット用フード
@@ -234,7 +244,7 @@ export const GuidePage: React.FC = () => {
           <h2 className="font-display text-lg font-extrabold text-ink">
             5. ドッグフードを切り替えるときの7〜10日スケジュール
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+          <p className="mt-3 text-sm leading-[1.85] text-ink-soft">
             新しいフードをいきなり100%に切り替えると、軟便や嘔吐につながることがあります。7〜10日ほどかけて少しずつ割合を増やすのが安心です。
           </p>
 

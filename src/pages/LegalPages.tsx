@@ -207,14 +207,24 @@ export const AboutPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[180px_1fr]">
             <dt className="font-bold text-ink-mute">サイトの目的</dt>
-            <dd className="leading-relaxed text-ink-soft">
-              愛犬・愛猫の犬種/猫種・体重・おやつ・ウェット併用・フードのカロリーを踏まえた「毎日キッチンスケールで迷わず計量できるごはん量」を誰でもすぐ算出でき、健康的な体重管理をサポートすることを目的としています。
+            <dd className="space-y-1.5 leading-[1.8] text-ink-soft">
+              <p>
+                愛犬・愛猫の体重やフードのカロリー、その日のおやつ量に合わせて「毎日迷わずはかれるごはん量（g）」を計算できるツールです。
+              </p>
+              <p>
+                多頭飼いの切り替えやウェット併用、無理のない減量ペース確認まで、毎日の食事管理をシンプルに続けられることを目指しています。
+              </p>
             </dd>
           </div>
           <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[180px_1fr]">
             <dt className="font-bold text-ink-mute">データ確認方針</dt>
-            <dd className="leading-relaxed text-ink-soft">
-              エネルギー算出は WSAVA Global Nutrition Guidelines・Ohio State University VMC・AAHA 2014 Weight Management Guidelines を参照し、フードカロリーは各メーカー公式ページの公表値を確認して掲載しています。
+            <dd className="space-y-1.5 leading-[1.8] text-ink-soft">
+              <p>
+                カロリー計算は WSAVA・Ohio State University VMC・AAHA（2014）の公開栄養ガイドラインを参照しています。
+              </p>
+              <p>
+                市販フードのカロリーは、各メーカー公式サイトの公表値を確認して掲載しています。
+              </p>
             </dd>
           </div>
           <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[180px_1fr]">
@@ -227,50 +237,92 @@ export const AboutPage: React.FC = () => {
           </div>
         </dl>
 
-        <section className="rounded-2xl border border-amber-brand/25 bg-[#FFF9F0] p-5 sm:p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <section className="rounded-2xl border border-amber-brand/25 bg-[#FFF9F0] p-5 sm:p-7">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <img
               src="/images/bisuke/bisuke-portrait.jpg"
               alt="看板犬のロングコートチワワ・ビスケ"
               width={120}
               height={120}
               loading="lazy"
-              className="h-[112px] w-[112px] shrink-0 rounded-2xl border border-amber-brand/20 object-cover"
+              className="h-24 w-24 shrink-0 rounded-2xl border border-amber-brand/20 object-cover sm:h-28 sm:w-28"
             />
-            <div className="min-w-0 flex-1 space-y-2 text-sm leading-relaxed text-ink-soft">
-              <p className="text-[11px] font-extrabold text-amber-brand">
-                🐾 看板犬ビスケと開発のきっかけ（運営者は獣医師ではない一飼い主です）
-              </p>
-              <h2 className="font-display text-[15px] font-extrabold leading-snug text-ink">
-                ロングコートチワワ<span className="inline-block">「ビスケ」</span><span className="inline-block">（4歳・去勢済）</span>との毎日の計量から<span className="inline-block">生まれました</span>
+            <div className="min-w-0 flex-1 space-y-3">
+              <h2 className="font-display text-base font-extrabold leading-snug text-ink sm:text-lg">
+                看板犬「ビスケ」との毎日の計量から生まれました
               </h2>
-              <p className="text-xs leading-relaxed sm:text-sm">
-                ビスケは体重2.7〜3.0kgを行ったり来たりする超小型犬で、普段は「プロマネージ 成犬用 室内犬用（375kcal/100g）」を1日3回に分けて合計45g（主食約169kcal/日）あげています。毎日カップですくって感覚を掴みながらデジタルスケール上のボウルで確認すると、同じ感覚のつもりでも <strong>18g・20g・21.6g・24g</strong> と毎回ブレてしまいます。さらに「今日はおやつを多めにあげたいから、主食を何g減らせばいい？」を毎回手計算していた経験から、本サイトを開発・個人運用しています。
-              </p>
-              <p className="text-[11.5px] leading-relaxed text-ink-mute">
-                ※運営者は獣医師ではなく、犬と暮らす個人開発者です。体調管理や持病・療法食については必ずかかりつけの動物病院にご相談ください。
-              </p>
+              <dl className="grid grid-cols-1 gap-x-5 gap-y-2 rounded-xl border border-amber-brand/15 bg-white/85 p-3.5 text-xs sm:grid-cols-2">
+                <div>
+                  <dt className="font-bold text-ink-mute">犬種・年齢</dt>
+                  <dd className="mt-0.5 font-bold text-ink">ロングコートチワワ（4歳・去勢済み）</dd>
+                </div>
+                <div>
+                  <dt className="font-bold text-ink-mute">普段の体重</dt>
+                  <dd className="mt-0.5 font-bold text-ink">2.7〜3.0kg を行ったり来たり</dd>
+                </div>
+                <div>
+                  <dt className="font-bold text-ink-mute">いつもの主食</dt>
+                  <dd className="mt-0.5 font-bold text-ink">プロマネージ 成犬用 室内犬用（375kcal/100g）</dd>
+                </div>
+                <div>
+                  <dt className="font-bold text-ink-mute">1日の食事量</dt>
+                  <dd className="mt-0.5 font-bold text-ink">1日3回に分けて 合計45g（主食 約169kcal）</dd>
+                </div>
+              </dl>
             </div>
           </div>
+
+          <div className="mt-5 space-y-3.5 text-sm leading-[1.85] text-ink-soft">
+            <p>
+              毎日3回ごはんをあげるので、普段は透明カップで感覚を掴みながらすくい、
+              <br className="hidden sm:block" />
+              デジタルスケールに乗せたボウルへ注いで重さを確かめています。
+            </p>
+            <p>
+              ただ、同じくらい入れたつもりでも、はかりで見ると{' '}
+              <strong className="font-bold text-ink">18g・20g・21.6g・24g</strong>{' '}
+              とブレます。
+              <br className="hidden sm:block" />
+              超小型犬にとって数グラムの差は大きいため、毎回スケールで確認するようにしています。
+            </p>
+            <p>
+              もうひとつ手間だったのが、「おやつを多めにあげたい日、ごはんを何g減らせばいい？」という計算でした。
+              <br className="hidden sm:block" />
+              毎回電卓で逆算するのが面倒で、自分が毎日サッと使える道具として作り、個人で運用しています。
+            </p>
+          </div>
+
+          <p className="mt-4 border-t border-amber-brand/15 pt-3 text-xs leading-[1.75] text-ink-mute">
+            ※運営者は獣医師ではなく、犬と暮らすいち飼い主です。持病や体調の変化があるとき、療法食を使うときは、かかりつけの動物病院でご相談ください。
+          </p>
         </section>
 
-        <section className="space-y-2.5 border-t border-line-subtle pt-5 text-sm leading-relaxed text-ink-soft">
+        <section className="space-y-3.5 border-t border-line-subtle pt-6 text-sm leading-[1.85] text-ink-soft">
           <h2 className="font-display text-base font-extrabold text-ink">
             制作の背景と運営方針
           </h2>
           <p>
-            市販ペットフードのパッケージ裏面に書かれた給与量表は便利な反面、「避妊・去勢済みかどうか」「おやつを多めにあげたい日の主食調整」「ドライとウェットの併用計算」「肝リピドーシス等に配慮した安全な減量ペース」までは反映しづらい課題がありました。
+            フード袋の給与量表は目安として便利ですが、実際にはもう一歩細かい調整がほしい場面が多くあります。
+          </p>
+          <ul className="list-disc space-y-1.5 rounded-2xl bg-surface-soft/70 py-3.5 pr-4 pl-8 text-xs leading-[1.8] text-ink sm:text-sm">
+            <li>避妊・去勢手術後やシニア期の代謝に合わせたカロリー調整</li>
+            <li>おやつを多めにあげた日に、主食を何g減らすかの引き算</li>
+            <li>ドライフードとウェットフードを併用するときのグラム換算</li>
+            <li>猫の肝リピドーシス（脂肪肝）などに配慮した無理のない減量ペース</li>
+          </ul>
+          <p>
+            {SITE_CONFIG.siteName}では、こうした毎日の計算に加えて、最大6頭までの多頭飼い切り替え・体重グラフ記録・1ヶ月の食費目安までをひとつの画面で扱えるようにまとめています。
           </p>
           <p>
-            {SITE_CONFIG.siteName}では、愛犬・愛猫の多頭飼い管理から体重記録グラフ、1日・1ヶ月あたりの食費目安までをブラウザ上で完結でき（外部サーバーへの入力データ送信なし）、日々の食事管理を迷わず継続できるツールと解説コンテンツを継続的にアップデートしています。
+            入力したデータはすべてお使いのブラウザ内だけに保存され、外部サーバーには送信されません。
           </p>
         </section>
 
-        <section className="space-y-2.5 text-sm leading-relaxed text-ink-soft">
+        <section className="space-y-3 border-t border-line-subtle pt-6 text-sm leading-[1.8] text-ink-soft">
           <h2 className="font-display text-base font-extrabold text-ink">
             計算根拠と主な一次情報出典
           </h2>
-          <ul className="list-disc space-y-2 pl-5 text-xs sm:text-sm">
+          <ul className="list-disc space-y-3 pl-5 text-xs sm:text-sm">
             <li>
               <a
                 href="https://wsava.org/global-guidelines/global-nutrition-guidelines/"
@@ -280,7 +332,9 @@ export const AboutPage: React.FC = () => {
               >
                 WSAVA Global Nutrition Guidelines（世界小動物獣医師会）
               </a>
-              ：安静時エネルギー要求量（RER＝70×体重^0.75）、BCS評価、おやつ10%以内の栄養基準を参照。
+              <p className="mt-0.5 text-xs leading-[1.75] text-ink-soft sm:text-sm">
+                安静時エネルギー要求量（RER＝70×体重^0.75）、BCS評価、おやつ10%以内の栄養基準を参照。
+              </p>
             </li>
             <li>
               <a
@@ -291,7 +345,9 @@ export const AboutPage: React.FC = () => {
               >
                 Ohio State University VMC（オハイオ州立大学獣医医療センター）
               </a>
-              ：犬・猫のライフステージおよび避妊・去勢有無に応じた維持エネルギー係数（DER係数）を参照。
+              <p className="mt-0.5 text-xs leading-[1.75] text-ink-soft sm:text-sm">
+                犬・猫のライフステージおよび避妊・去勢有無に応じた維持エネルギー係数（DER係数）を参照。
+              </p>
             </li>
             <li>
               <a
@@ -302,21 +358,29 @@ export const AboutPage: React.FC = () => {
               >
                 AAHA 2014 Weight Management Guidelines（米国動物病院協会）
               </a>
-              ：原典の安全な減量速度は犬 週1〜2%・猫 週0.5〜2%。当サイトでは猫の肝リピドーシス予防の安全マージンをとって週0.5〜1%を推奨目安に設定しています。
+              <p className="mt-0.5 text-xs leading-[1.75] text-ink-soft sm:text-sm">
+                原典の安全な減量速度は犬 週1〜2%・猫 週0.5〜2%。
+                <br className="hidden sm:block" />
+                当サイトでは猫の肝リピドーシス予防の安全マージンをとって週0.5〜1%を推奨目安に設定しています。
+              </p>
             </li>
           </ul>
         </section>
 
-        <section className="space-y-2.5 text-sm leading-relaxed text-ink-soft">
+        <section className="space-y-3 border-t border-line-subtle pt-6 text-sm leading-[1.85] text-ink-soft">
           <h2 className="font-display text-base font-extrabold text-ink">
             掲載データの確認・更新プロセス
           </h2>
           <p>
-            掲載している市販ドッグフード（40商品）・キャットフード（16商品）の代謝エネルギー（kcal/100g）は、メーカー公式サイトおよび公式製品仕様の最新公表値を確認のうえ登録しています。リニューアル等による数値変更が判明した場合やユーザー様からご連絡いただいた場合は、順次確認のうえ更新を行っています（
+            掲載している市販ドッグフード（40商品）・キャットフード（16商品）の代謝エネルギー（kcal/100g）は、すべて各メーカー公式サイトの最新公表値を確認して登録しています。
+          </p>
+          <p>
+            商品リニューアル等で数値が変わっている場合や、追加してほしいフードがある場合は、ご連絡いただければ確認のうえ順次更新しています。
+          </p>
+          <p>
             <AppLink to="/contact/" className="font-bold text-accent-deep underline">
-              データ修正・掲載リクエスト窓口
+              データ修正・フード追加のリクエスト窓口へ
             </AppLink>
-            ）。
           </p>
         </section>
       </article>

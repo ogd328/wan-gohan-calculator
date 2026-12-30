@@ -105,7 +105,7 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
             {article.title}
           </h1>
 
-          <p className="mt-4 text-sm leading-relaxed text-ink-soft">
+          <p className="mt-4 text-sm leading-[1.85] text-ink-soft">
             {article.lead}
           </p>
 
@@ -185,7 +185,7 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
                 {section.heading}
               </h2>
 
-              <div className="mt-3 space-y-3 text-sm leading-relaxed text-ink-soft">
+              <div className="mt-3.5 space-y-4 text-sm leading-[1.85] text-ink-soft">
                 {section.paragraphs.map((p) => (
                   <p key={p}>{p}</p>
                 ))}
@@ -269,15 +269,17 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
                 className="h-[52px] w-[52px] shrink-0 rounded-2xl border border-amber-brand/20 object-cover"
               />
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-extrabold text-amber-brand">
-                  🐾 看板犬ビスケとの実体験メモ
+                <p className="text-[11px] font-bold text-amber-brand">
+                  飼い主の実体験メモ｜看板犬ビスケ
                 </p>
                 <h2 className="mt-1 font-display text-sm font-extrabold leading-snug text-ink sm:text-base">
                   {article.ownerNote.title}
                 </h2>
-                <p className="mt-2 text-xs leading-relaxed text-ink-soft sm:text-sm">
-                  {article.ownerNote.body}
-                </p>
+                <div className="mt-2.5 space-y-2.5 text-xs leading-[1.85] text-ink-soft sm:text-sm">
+                  {article.ownerNote.body.split('\n\n').map((para) => (
+                    <p key={para}>{para}</p>
+                  ))}
+                </div>
               </div>
             </div>
           </section>
