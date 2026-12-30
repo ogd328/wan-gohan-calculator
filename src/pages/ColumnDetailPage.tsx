@@ -272,7 +272,7 @@ export const ColumnDetailPage: React.FC<ColumnDetailPageProps> = ({ slug }) => {
                 <p className="text-[11px] font-extrabold text-amber-brand">
                   🐾 看板犬ビスケとの実体験メモ
                 </p>
-                <h2 className="mt-1 font-display text-sm font-extrabold text-ink sm:text-base">
+                <h2 className="mt-1 font-display text-sm font-extrabold leading-snug text-ink sm:text-base">
                   {article.ownerNote.title}
                 </h2>
                 <p className="mt-2 text-xs leading-relaxed text-ink-soft sm:text-sm">

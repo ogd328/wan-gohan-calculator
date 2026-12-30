@@ -237,12 +237,12 @@ export const AboutPage: React.FC = () => {
               loading="lazy"
               className="h-[112px] w-[112px] shrink-0 rounded-2xl border border-amber-brand/20 object-cover"
             />
-            <div className="space-y-2 text-sm leading-relaxed text-ink-soft">
+            <div className="min-w-0 flex-1 space-y-2 text-sm leading-relaxed text-ink-soft">
               <p className="text-[11px] font-extrabold text-amber-brand">
                 🐾 看板犬ビスケと開発のきっかけ（運営者は獣医師ではない一飼い主です）
               </p>
-              <h2 className="font-display text-base font-extrabold text-ink">
-                ロングコートチワワ「ビスケ」（4歳・去勢済）との毎日の計量から生まれました
+              <h2 className="font-display text-base font-extrabold leading-snug text-ink">
+                ロングコートチワワ<span className="inline-block">「ビスケ」</span><span className="inline-block">（4歳・去勢済）</span>との毎日の計量から<span className="inline-block">生まれました</span>
               </h2>
               <p className="text-xs leading-relaxed sm:text-sm">
                 ビスケは体重2.7〜3.0kgを行ったり来たりする超小型犬で、普段は「プロマネージ 成犬用 室内犬用（375kcal/100g）」を1日3回に分けて合計45g（主食約169kcal/日）あげています。毎日カップですくって感覚を掴みながらデジタルスケール上のボウルで確認すると、同じ感覚のつもりでも <strong>18g・20g・21.6g・24g</strong> と毎回ブレてしまいます。さらに「今日はおやつを多めにあげたいから、主食を何g減らせばいい？」を毎回手計算していた経験から、本サイトを開発・個人運用しています。

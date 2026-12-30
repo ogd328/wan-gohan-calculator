@@ -54,10 +54,13 @@
     background-repeat: no-repeat;
     color: var(--color-ink);
     line-height: 1.7;
+    line-break: strict;
   }
 
-  h1, h2, h3 {
-    text-wrap: balance;
+  h1, h2, h3, h4 {
+    line-break: strict;
+    overflow-wrap: break-word;
+    word-break: auto-phrase;
   }
 
   :focus-visible {
